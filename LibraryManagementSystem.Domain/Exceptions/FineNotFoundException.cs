@@ -1,7 +1,6 @@
 ﻿namespace LibraryManagementSystem.Domain.Exceptions;
 
-public class FineNotFoundException : DomainException
+public class FineNotFoundException : NotFoundException
 {
-	public FineNotFoundException(Guid fineId) : base($"Fine with id '{fineId}' was not found.") { }
-
+	public FineNotFoundException(Guid fineId) : base("Fine", fineId) { }
 }

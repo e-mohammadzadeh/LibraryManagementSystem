@@ -1,6 +1,6 @@
 ﻿namespace LibraryManagementSystem.Domain.Exceptions;
 
-public class PersonNotFoundException : DomainException
+public class PersonNotFoundException : NotFoundException
 {
-	public PersonNotFoundException(Guid id) : base($"Person with ID '{id}' was not found.") { }
+	public PersonNotFoundException(Guid id) : base("Person", id) { }
 }

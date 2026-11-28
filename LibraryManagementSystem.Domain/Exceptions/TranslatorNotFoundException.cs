@@ -1,8 +1,6 @@
 ﻿namespace LibraryManagementSystem.Domain.Exceptions;
 
-public class TranslatorNotFoundException : DomainException
+public class TranslatorNotFoundException : NotFoundException
 {
-	public TranslatorNotFoundException(Guid translatorId) : base($"Translator with id '{translatorId} was not found.")
-	{
-	}
+	public TranslatorNotFoundException(Guid translatorId) : base("Translator", translatorId) { }
 }

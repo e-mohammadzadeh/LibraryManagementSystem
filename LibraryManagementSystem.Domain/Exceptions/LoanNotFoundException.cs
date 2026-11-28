@@ -1,6 +1,6 @@
 ﻿namespace LibraryManagementSystem.Domain.Exceptions;
 
-public class LoanNotFoundException : DomainException
+public class LoanNotFoundException : NotFoundException
 {
-	public LoanNotFoundException(Guid loanId) : base($"Loan with Id {loanId} not found.") { }
+	public LoanNotFoundException(Guid loanId) : base("Loan", loanId) { }
 }

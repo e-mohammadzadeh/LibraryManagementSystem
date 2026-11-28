@@ -151,6 +151,7 @@ public static class Program
 		services.AddScoped<MenuService>();
 		services.AddScoped<IMenuService>(sp => sp.GetRequiredService<MenuService>());
 
+		services.AddScoped<PersonManagementService>();
 		services.AddScoped<AuthorManagementService>();
 		services.AddScoped<TranslatorManagementService>();
 		services.AddScoped<LoanManagementService>();
