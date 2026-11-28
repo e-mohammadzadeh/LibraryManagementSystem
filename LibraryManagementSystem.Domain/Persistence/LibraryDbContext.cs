@@ -1,4 +1,6 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
+using LibraryManagementSystem.Domain.Exceptions;
+using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Domain.Persistence;
@@ -25,5 +27,26 @@ public class LibraryDbContext : DbContext
 		base.OnModelCreating(modelBuilder);
 
 		modelBuilder.ApplyConfigurationsFromAssembly(typeof(LibraryDbContext).Assembly);
+	}
+
+
+	public override int SaveChanges(bool acceptAllChangesOnSuccess)
+	{
+		try
+		{
+			return base.SaveChanges(acceptAllChangesOnSuccess);
+		}
+		catch (DbUpdateConcurrencyException ex)
+		{
+			ChangeTracker.Clear();
+			throw new ConcurrencyConflictException("This record was changed by someone else. Reload it and try again.",
+				ex);
+		}
+		catch (DbUpdateException ex) when (ex.InnerException is SqlException sql &&
+		                                   DatabaseErrorTranslator.IsTranslatable(sql))
+		{
+			ChangeTracker.Clear();
+			throw DatabaseErrorTranslator.Translate(sql, ex);
+		}
 	}
 }
