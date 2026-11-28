@@ -1,7 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Mapping;
-using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -43,6 +42,8 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> AddBook(BookDto dto)
 	{
+		ArgumentNullException.ThrowIfNull(dto);
+
 		if (_bookRepository.Exists(b => b.Title == dto.Title))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
@@ -51,7 +52,7 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage) || (!Enum.IsDefined(dto.TranslatedLanguage)))
+		if (!Enum.IsDefined(dto.OriginalLanguage) || (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
 			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		var authorIds = dto.Authors.Select(a => a.Id).ToList();
@@ -112,6 +113,8 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> UpdateBook(BookDto dto, Guid? updatedBy = null)
 	{
+		ArgumentNullException.ThrowIfNull(dto);
+
 		var book = _bookRepository.GetById(dto.Id, EntityFilter.Active);
 		if (book is null || book.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.NotAvailableBook);
 
@@ -126,7 +129,8 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.TranslatedLanguage)) return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+		if (!Enum.IsDefined(dto.OriginalLanguage) || !Enum.IsDefined(dto.TranslatedLanguage))
+			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
 
@@ -184,7 +188,8 @@ public class BookManagementService : IBookManagementService
 		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails ?? "Book updated.");
 
 		tx.Commit();
-		return ServiceResult<BookDto>.Ok(book.ToDto(), Messages.BookUpdatedSuccessfully);
+		var refreshed = _bookRepository.GetById(dto.Id, EntityFilter.Active) ?? throw new BookNotFoundException(dto.Id);
+		return ServiceResult<BookDto>.Ok(refreshed.ToDto(), Messages.BookUpdatedSuccessfully);
 	}
 
 
@@ -198,6 +203,8 @@ public class BookManagementService : IBookManagementService
 		       (dto.Genre == book.Genre) &&
 		       (dto.Publisher == book.Publisher) &&
 		       (dto.TotalCopies == book.TotalCopies) &&
+		       (dto.OriginalLanguage == book.OriginalLanguage) &&
+		       (book.BookTranslators.All(bt => bt.TranslationLanguage == dto.TranslatedLanguage)) &&
 		       (dto.Description == book.Description);
 	}
 
@@ -238,71 +245,25 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public ServiceResult<BookDto> ReacquireBook(BookDto dto, Guid? restoredBy = null)
+	public ServiceResult<BookDto> RestoreBook(BookDto dto, Guid? restoredBy = null)
 	{
-		if (!_authorization.HasPermission(Permission.ReacquireBook))
+		if (!_authorization.HasPermission(Permission.RestoreBook))
 			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
 
 		var removed = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
 		if (removed is null) return ServiceResult<BookDto>.Fail(Messages.NoRemovedBookWithISBN);
 
-		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
-
-		if (!Enum.IsDefined(dto.OriginalLanguage) && !Enum.IsDefined(dto.TranslatedLanguage))
-			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
-
-		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
-
-		if (_bookRepository.Exists(b => b.Title == dto.Title, removed.Id))
+		if (_bookRepository.Exists(b => b.Title == removed.Title, removed.Id))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
-		if (dto.Authors.Count == 0) return ServiceResult<BookDto>.Fail(Messages.BookRequiresAtLeastOneAuthor);
-
-		if (dto.Authors.Count != dto.Authors.DistinctBy(a => a.Id).Count())
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateAuthorsNotAllowed);
-
-		List<Author> resolvedAuthors = [];
-		foreach (var contributor in dto.Authors)
-		{
-			var author = _authorRepository.GetById(contributor.Id, EntityFilter.Active);
-			if (author is null)
-				return ServiceResult<BookDto>.Fail(string.Format(Messages.AuthorNotFoundFormat, contributor.Id));
-			resolvedAuthors.Add(author);
-		}
-
-		if (dto.Translators.Count != dto.Translators.DistinctBy(t => t.Id).Count())
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateTranslatorsNotAllowed);
-
-		List<Translator> resolvedTranslators = [];
-		foreach (var contributor in dto.Translators)
-		{
-			var translator = _translatorRepository.GetById(contributor.Id, EntityFilter.Active);
-			if (translator is null)
-				return ServiceResult<BookDto>.Fail(string.Format(Messages.TranslatorNotFoundFormat, contributor.Id));
-			resolvedTranslators.Add(translator);
-		}
+		if (removed.BookAuthors.Any(ba => ba.Author.IsRemoved) ||
+		    removed.BookTranslators.Any(bt => bt.Translator.IsRemoved))
+			return ServiceResult<BookDto>.Fail(Messages.BookHasRemovedContributors);
 
 		using var tx = _unitOfWork.Begin();
 
 		_bookRepository.Restore(removed, restoredBy);
-
-		removed.Title = dto.Title;
-		removed.PublishDate = dto.PublishDate;
-		removed.Genre = dto.Genre;
-		removed.Publisher = dto.Publisher;
-		removed.OriginalLanguage = dto.OriginalLanguage;
-		removed.TotalCopies = dto.TotalCopies;
-		removed.AvailableCopies = dto.TotalCopies;
-		removed.Description = dto.Description;
-		removed.UpdatedByUserId = restoredBy;
-
-		ReplaceAuthors(removed, resolvedAuthors);
-		ReplaceTranslators(removed, resolvedTranslators, dto.TranslatedLanguage);
-
-		_bookRepository.Update(removed);
-
-		_auditLog.Record(AuditAction.BookReacquired, "Book", removed.Id, $"Book reacquired. ISBN: {dto.ISBN.Value}");
-
+		_auditLog.Record(AuditAction.BookRestored, "Book", removed.Id, $"Book reacquired. ISBN: {dto.ISBN}");
 		var restored = _bookRepository.GetById(removed.Id, EntityFilter.Active)
 		               ?? throw new BookNotFoundException(removed.Id);
 
@@ -321,12 +282,14 @@ public class BookManagementService : IBookManagementService
 			BookSearchField.BookName => b => b.Title,
 			BookSearchField.ISBN => b => b.ISBN,
 			BookSearchField.AuthorName => b =>
-				string.Join(", ", b.BookAuthors.Select(ba => $"{ba.Author.FirstName} {ba.Author.LastName}")),
+				string.Join(", ",
+					b.BookAuthors.Select(ba => $"{ba.Author.Person.FirstName} {ba.Author.Person.LastName}")),
 			BookSearchField.TranslatorName => b =>
 				b.BookTranslators.Count == 0
 					? null
 					: string.Join(", ",
-						b.BookTranslators.Select(bt => $"{bt.Translator.FirstName} {bt.Translator.LastName}")),
+						b.BookTranslators.Select(bt =>
+							$"{bt.Translator.Person.FirstName} {bt.Translator.Person.LastName}")),
 			BookSearchField.PublishDate => b => b.PublishDate.ToString("yyyy-MM-dd"),
 			BookSearchField.Genre => b => b.Genre.ToString(),
 			BookSearchField.Publisher => b => b.Publisher,
@@ -379,12 +342,13 @@ public class BookManagementService : IBookManagementService
 			BookSortField.AvailableCopies => ApplySort(books, book => book.AvailableCopies, sortDirection),
 			BookSortField.Author => ApplySort(books,
 				book => string.Join(", ",
-					book.BookAuthors.Select(ba => $"{ba.Author.FirstName} {ba.Author.LastName}").Order()),
+					book.BookAuthors.Select(ba => $"{ba.Author.Person.FirstName} {ba.Author.Person.LastName}").Order()),
 				sortDirection),
 
 			BookSortField.Translator => ApplySort(books,
 				book => string.Join(", ",
-					book.BookTranslators.Select(bt => $"{bt.Translator.FirstName} {bt.Translator.LastName}").Order()),
+					book.BookTranslators
+						.Select(bt => $"{bt.Translator.Person.FirstName} {bt.Translator.Person.LastName}").Order()),
 				sortDirection),
 
 			_ => throw new ArgumentOutOfRangeException(nameof(sortField))
@@ -433,7 +397,8 @@ public class BookManagementService : IBookManagementService
 		RemoveContributorFromBook(bookId, contributorId: translatorId, updatedBy, isAuthor: false);
 
 
-	private ServiceResult<BookDto> RemoveContributorFromBook(Guid bookId, Guid contributorId, Guid? updatedBy, bool isAuthor)
+	private ServiceResult<BookDto> RemoveContributorFromBook(Guid bookId, Guid contributorId, Guid? updatedBy,
+		bool isAuthor)
 	{
 		var book = _bookRepository.GetById(bookId, EntityFilter.Active);
 		if (book is null || book.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.NotAvailableBook);
@@ -538,6 +503,7 @@ public class BookManagementService : IBookManagementService
 		if (book.AvailableCopies <= 0) throw new InvalidOperationException("No copies are available.");
 		book.AvailableCopies--;
 		//TODO	(Web API)	Raise an event: a signal to the rest of the system that says "this book is now out of stock"
+		_bookRepository.Update(book);
 	}
 
 
@@ -550,6 +516,8 @@ public class BookManagementService : IBookManagementService
 			throw new InvalidOperationException("Cannot return a copy because all copies are already in the library.");
 
 		book.AvailableCopies++;
+
+		_bookRepository.Update(book);
 	}
 
 

@@ -2,6 +2,6 @@
 
 public class BookNotFoundException : DomainException
 {
-	public BookNotFoundException(Guid authorId) : base($"Book with id '{authorId}' was not found.") { }
+	public BookNotFoundException(Guid bookId) : base($"Book with id '{bookId}' was not found.") { }
 
 }

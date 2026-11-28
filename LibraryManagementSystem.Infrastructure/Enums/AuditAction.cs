@@ -22,7 +22,7 @@ public enum AuditAction
 	BookCreated,
 	BookUpdated,
 	BookRemoved,
-	BookReacquired,
+	BookRestored,
 	BookAuthorRemoved,
 	BookTranslatorRemoved,
 

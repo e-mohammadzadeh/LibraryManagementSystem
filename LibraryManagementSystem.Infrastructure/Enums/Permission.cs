@@ -21,7 +21,7 @@ public enum Permission
 	AddBook,
 	EditBook,
 	RemoveBook,
-	ReacquireBook,
+	RestoreBook,
 	SearchBook,
 	FullSortBook,
 	ViewBookDetails,

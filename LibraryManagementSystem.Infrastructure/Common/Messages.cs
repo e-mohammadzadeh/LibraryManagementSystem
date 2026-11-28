@@ -126,6 +126,7 @@ public static class Messages
 	// Update
 	public const string BookUpdatedSuccessfully = "Book updated successfully.";
 	public const string TotalCopiesUpdateInvalid = "Cannot update total copies because it would result in negative available copies.";
+	public const string BookHasRemovedContributors = "Cannot restore: this book has removed authors or translators. Restore them first.";
 
 	// Remove
 	public const string BookRemovedSuccessfully = "Book removed successfully.";
