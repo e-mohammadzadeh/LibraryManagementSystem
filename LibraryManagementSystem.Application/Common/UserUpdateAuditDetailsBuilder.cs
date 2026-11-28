@@ -17,23 +17,23 @@ public class UserUpdateAuditDetailsBuilder
 	{
 		var changes = new List<string>();
 
-		if (dto.FirstName != user.FirstName)
-			changes.Add($"Changed first name from '{user.FirstName}' to '{dto.FirstName}'.");
+		if (dto.FirstName != user.Person.FirstName)
+			changes.Add($"Changed first name from '{user.Person.FirstName}' to '{dto.FirstName}'.");
 
-		if (dto.LastName != user.LastName)
-			changes.Add($"Changed last name from '{user.LastName}' to '{dto.LastName}'.");
+		if (dto.LastName != user.Person.LastName)
+			changes.Add($"Changed last name from '{user.Person.LastName}' to '{dto.LastName}'.");
 
-		if (dto.NationalCode != user.NationalCode)
-			changes.Add($"Changed national code from '{user.NationalCode}' to '{dto.NationalCode}'.");
+		if (dto.NationalCode != user.Person.NationalCode)
+			changes.Add($"Changed national code from '{user.Person.NationalCode}' to '{dto.NationalCode}'.");
 
-		if (dto.Email != user.Email)
-			changes.Add($"Changed email from '{user.Email}' to '{dto.Email}'.");
+		if (dto.Email != user.Person.Email)
+			changes.Add($"Changed email from '{user.Person.Email}' to '{dto.Email}'.");
 
-		if (dto.PhoneNumber != user.PhoneNumber)
-			changes.Add($"Changed phone number from '{user.PhoneNumber}' to '{dto.PhoneNumber}'.");
+		if (dto.PhoneNumber != user.Person.PhoneNumber)
+			changes.Add($"Changed phone number from '{user.Person.PhoneNumber}' to '{dto.PhoneNumber}'.");
 
-		if (dto.BirthDate != user.BirthDate)
-			changes.Add($"Changed birth date from '{user.BirthDate:yyyy-MM-dd}' to '{dto.BirthDate:yyyy-MM-dd}'.");
+		if (dto.BirthDate != user.Person.BirthDate)
+			changes.Add($"Changed birth date from '{user.Person.BirthDate:yyyy-MM-dd}' to '{dto.BirthDate:yyyy-MM-dd}'.");
 
 		var roleName = _roleRepository.GetById(user.Id)?.Name;
 		if (roleName != dto.RoleName)

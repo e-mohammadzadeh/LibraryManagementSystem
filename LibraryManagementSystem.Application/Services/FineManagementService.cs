@@ -69,7 +69,7 @@ public class FineManagementService : IFineManagementService
 			{
 				_userService.FlagForRemoval(user.Id);
 				return ServiceResult<FineDto>.Warning(fine.ToDto(),
-					string.Format(Messages.UserEligibleForRemoval, user.FirstName, user.LastName));
+					string.Format(Messages.UserEligibleForRemoval, user.Person.FirstName, user.Person.LastName));
 			}
 		}
 

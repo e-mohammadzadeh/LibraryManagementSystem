@@ -52,7 +52,8 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage) || (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
+		if (!Enum.IsDefined(dto.OriginalLanguage) ||
+		    (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
 			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		var authorIds = dto.Authors.Select(a => a.Id).ToList();
@@ -129,7 +130,8 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage) || !Enum.IsDefined(dto.TranslatedLanguage))
+		if (!Enum.IsDefined(dto.OriginalLanguage) ||
+		    (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
 			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
@@ -234,6 +236,7 @@ public class BookManagementService : IBookManagementService
 		using var tx = _unitOfWork.Begin();
 
 		book.UpdatedByUserId = removedBy;
+		book.UpdatedAt = DateTime.UtcNow;
 		_bookRepository.Remove(book);
 
 		var removed = _bookRepository.GetById(bookId, EntityFilter.Removed);
@@ -247,6 +250,8 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> RestoreBook(BookDto dto, Guid? restoredBy = null)
 	{
+		ArgumentNullException.ThrowIfNull(dto);
+
 		if (!_authorization.HasPermission(Permission.RestoreBook))
 			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
 
@@ -312,6 +317,8 @@ public class BookManagementService : IBookManagementService
 
 	public IReadOnlyList<BookDto> SearchBooksByDate(DateOnly from, DateOnly to, Func<Book, DateOnly> selector)
 	{
+		ArgumentNullException.ThrowIfNull(selector);
+
 		if (from > to) throw new ArgumentException("'From' date cannot be later than 'To' date.");
 
 		return
@@ -335,7 +342,7 @@ public class BookManagementService : IBookManagementService
 		var sortedBooks = sortField switch
 		{
 			BookSortField.Title => ApplySort(books, book => book.Title, sortDirection),
-			BookSortField.ISBN => ApplySort(books, book => book.ISBN.Value, sortDirection),
+			BookSortField.ISBN => ApplySort(books, book => book.ISBN, sortDirection),
 			BookSortField.PublishDate => ApplySort(books, book => book.PublishDate, sortDirection),
 			BookSortField.Genre => ApplySort(books, book => book.Genre, sortDirection),
 			BookSortField.Publisher => ApplySort(books, book => book.Publisher, sortDirection),
@@ -386,8 +393,7 @@ public class BookManagementService : IBookManagementService
 		if (!_authorization.HasPermission(Permission.ViewRemovedBooks)) return [];
 		return [.. _bookRepository.GetAll(EntityFilter.Removed).Select(a => a.ToDto())];
 	}
-
-
+	
 
 	public void RemoveAuthor(Guid bookId, Guid authorId, Guid? updatedBy = null) =>
 		RemoveContributorFromBook(bookId, contributorId: authorId, updatedBy, isAuthor: true);
@@ -429,6 +435,7 @@ public class BookManagementService : IBookManagementService
 		}
 
 		book.UpdatedByUserId = updatedBy;
+		book.UpdatedAt = DateTime.UtcNow;
 
 		using var tx = _unitOfWork.Begin();
 		_bookRepository.Update(book);
@@ -491,8 +498,12 @@ public class BookManagementService : IBookManagementService
 	{
 		ArgumentNullException.ThrowIfNull(book);
 
-		foreach (var translatorId in book.BookTranslators.Select(bt => bt.TranslatorId).ToList())
-			RemoveTranslator(book.Id, translatorId);
+		if (book.BookTranslators.Count == 0)
+			return;
+
+		book.BookTranslators.Clear();
+		book.UpdatedAt = DateTime.UtcNow;
+		_bookRepository.Update(book);
 	}
 
 
@@ -516,7 +527,7 @@ public class BookManagementService : IBookManagementService
 			throw new InvalidOperationException("Cannot return a copy because all copies are already in the library.");
 
 		book.AvailableCopies++;
-
+		book.UpdatedAt = DateTime.UtcNow;
 		_bookRepository.Update(book);
 	}
 
@@ -524,6 +535,9 @@ public class BookManagementService : IBookManagementService
 
 	public static void AddAuthor(Book book, Author author)
 	{
+		ArgumentNullException.ThrowIfNull(book);
+		ArgumentNullException.ThrowIfNull(author);
+
 		if (book.BookAuthors.Any(ba => ba.AuthorId == author.Id)) return;
 		var ba = new BookAuthor
 		{
@@ -536,6 +550,9 @@ public class BookManagementService : IBookManagementService
 
 	public static void AddTranslator(Book book, Translator translator, Language? language)
 	{
+		ArgumentNullException.ThrowIfNull(book);
+		ArgumentNullException.ThrowIfNull(translator);
+
 		if (book.BookTranslators.Any(bt => bt.TranslatorId == translator.Id)) return;
 		var bt = new BookTranslator
 		{

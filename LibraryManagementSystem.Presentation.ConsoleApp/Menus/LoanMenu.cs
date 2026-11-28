@@ -226,7 +226,7 @@ public static class LoanMenu
 					SearchLoanAndDisplay(
 						p => ConsoleHelper.GetValidName(p, ValidationConstants.MinNameLength,
 							ValidationConstants.MaxNameLength), "Enter a member name to search",
-						loan => $"{loan.User.FirstName} {loan.User.LastName}",
+						loan => $"{loan.User.Person.FirstName} {loan.User.Person.LastName}",
 						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
 						activeOnly,
 						loanManagementService, session);
@@ -238,7 +238,7 @@ public static class LoanMenu
 					Console.Clear();
 					SearchLoanAndDisplay(ConsoleHelper.GetValidNationalCode,
 						"Enter a member national code to search",
-						loan => loan.User.NationalCode,
+						loan => loan.User.Person.NationalCode,
 						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
 						activeOnly, loanManagementService, session);
 					ConsoleHelper.Pause();

@@ -12,7 +12,7 @@ public static class FineMapper
 			Id = fine.Id,
 			LoanId = fine.LoanId,
 			UserId = fine.UserId,
-			UserFullName = $"{fine.Loan.User.FirstName} {fine.Loan.User.LastName}",
+			UserFullName = $"{fine.Loan.User.Person.FirstName} {fine.Loan.User.Person.LastName}",
 			BookName = fine.Loan.Book.Title,
 			OverdueDays = fine.OverdueDays,
 			Money = fine.Money,

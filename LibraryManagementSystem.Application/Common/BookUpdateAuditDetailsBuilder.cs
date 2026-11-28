@@ -40,12 +40,12 @@ public static class BookUpdateAuditDetailsBuilder
 		if (resolvedAuthors is not null)
 		{
 			var oldAuthors = book.BookAuthors
-				.Select(ba => $"{ba.Author.FirstName} {ba.Author.LastName}")
+				.Select(ba => $"{ba.Author.Person.FirstName} {ba.Author.Person.LastName}")
 				.OrderBy(name => name)
 				.ToList();
 
 			var newAuthors = resolvedAuthors
-				.Select(a => $"{a.FirstName} {a.LastName}")
+				.Select(a => $"{a.Person.FirstName} {a.Person.LastName}")
 				.OrderBy(name => name)
 				.ToList();
 
@@ -61,12 +61,12 @@ public static class BookUpdateAuditDetailsBuilder
 		if (resolvedTranslators is not null)
 		{
 			var oldTranslators = book.BookTranslators
-				.Select(bt => $"{bt.Translator.FirstName} {bt.Translator.LastName}")
+				.Select(bt => $"{bt.Translator.Person.FirstName} {bt.Translator.Person.LastName}")
 				.OrderBy(name => name)
 				.ToList();
 
 			var newTranslators = resolvedTranslators
-				.Select(t => $"{t.FirstName} {t.LastName}")
+				.Select(t => $"{t.Person.FirstName} {t.Person.LastName}")
 				.OrderBy(name => name)
 				.ToList();
 
