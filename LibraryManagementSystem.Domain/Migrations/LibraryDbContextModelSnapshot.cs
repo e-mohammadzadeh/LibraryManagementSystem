@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261123171329_InitialCreate";
+    public override string LastMigrationId => "20261128180041_InitialCreate";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -71,7 +71,8 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Biography")
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -82,6 +83,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsRemoved")
                     .HasColumnType("bit");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime2");
 
@@ -89,6 +93,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.ToTable("Authors");
             });
@@ -295,7 +302,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Person", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateOnly>("BirthDate")
@@ -389,7 +395,8 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Biography")
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -400,6 +407,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsRemoved")
                     .HasColumnType("bit");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime2");
 
@@ -407,6 +417,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.ToTable("Translators");
             });
@@ -440,6 +453,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<byte[]>("PasswordSalt")
                     .HasColumnType("varbinary(max)");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("PreviousLoginDate")
                     .HasColumnType("datetime2");
 
@@ -456,6 +472,9 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.HasIndex("RoleId");
 
@@ -474,7 +493,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("Author")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Author", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Author", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -559,7 +578,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("Translator")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Translator", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Translator", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -570,7 +589,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("User")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.User", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.User", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 

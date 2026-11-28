@@ -12,8 +12,8 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace LibraryManagementSystem.Domain.Migrations;
 
 [DbContext(typeof(LibraryDbContext))]
-[Migration("20261123171329_InitialCreate")]
-partial class _20261123171329_InitialCreate
+[Migration("20261128180041_InitialCreate")]
+partial class _20261128180041_InitialCreate
 {
     /// <inheritdoc />
     protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -69,7 +69,8 @@ partial class _20261123171329_InitialCreate
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Biography")
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -80,6 +81,9 @@ partial class _20261123171329_InitialCreate
                 b.Property<bool>("IsRemoved")
                     .HasColumnType("bit");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime2");
 
@@ -87,6 +91,9 @@ partial class _20261123171329_InitialCreate
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.ToTable("Authors");
             });
@@ -293,7 +300,6 @@ partial class _20261123171329_InitialCreate
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Person", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<DateOnly>("BirthDate")
@@ -387,7 +393,8 @@ partial class _20261123171329_InitialCreate
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<string>("Biography")
-                    .HasColumnType("nvarchar(max)");
+                    .HasMaxLength(2000)
+                    .HasColumnType("nvarchar(2000)");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -398,6 +405,9 @@ partial class _20261123171329_InitialCreate
                 b.Property<bool>("IsRemoved")
                     .HasColumnType("bit");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime2");
 
@@ -405,6 +415,9 @@ partial class _20261123171329_InitialCreate
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.ToTable("Translators");
             });
@@ -438,6 +451,9 @@ partial class _20261123171329_InitialCreate
                 b.Property<byte[]>("PasswordSalt")
                     .HasColumnType("varbinary(max)");
 
+                b.Property<Guid>("PersonId")
+                    .HasColumnType("uniqueidentifier");
+
                 b.Property<DateTime?>("PreviousLoginDate")
                     .HasColumnType("datetime2");
 
@@ -454,6 +470,9 @@ partial class _20261123171329_InitialCreate
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
+
+                b.HasIndex("PersonId")
+                    .IsUnique();
 
                 b.HasIndex("RoleId");
 
@@ -472,7 +491,7 @@ partial class _20261123171329_InitialCreate
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("Author")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Author", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Author", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -557,7 +576,7 @@ partial class _20261123171329_InitialCreate
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("Translator")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Translator", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.Translator", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
@@ -568,7 +587,7 @@ partial class _20261123171329_InitialCreate
             {
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Person", "Person")
                     .WithOne("User")
-                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.User", "Id")
+                    .HasForeignKey("LibraryManagementSystem.Domain.Entities.User", "PersonId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 

@@ -8,7 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace LibraryManagementSystem.Domain.Migrations;
 
 /// <inheritdoc />
-public partial class _20261123171329_InitialCreate : Migration
+public partial class _20261128180041_InitialCreate : Migration
 {
     /// <inheritdoc />
     protected override void Up(MigrationBuilder migrationBuilder)
@@ -74,19 +74,20 @@ public partial class _20261123171329_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                PersonId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeathDate = table.Column<DateOnly>(type: "date", nullable: true),
+                Biography = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
                 IsRemoved = table.Column<bool>(type: "bit", nullable: false),
                 CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                DeathDate = table.Column<DateOnly>(type: "date", nullable: true),
-                Biography = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_Authors", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_Authors_People_Id",
-                    column: x => x.Id,
+                    name: "FK_Authors_People_PersonId",
+                    column: x => x.PersonId,
                     principalTable: "People",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
@@ -97,19 +98,20 @@ public partial class _20261123171329_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                PersonId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                DeathDate = table.Column<DateOnly>(type: "date", nullable: true),
+                Biography = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: true),
                 IsRemoved = table.Column<bool>(type: "bit", nullable: false),
                 CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true),
-                DeathDate = table.Column<DateOnly>(type: "date", nullable: true),
-                Biography = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
             },
             constraints: table =>
             {
                 table.PrimaryKey("PK_Translators", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_Translators_People_Id",
-                    column: x => x.Id,
+                    name: "FK_Translators_People_PersonId",
+                    column: x => x.PersonId,
                     principalTable: "People",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
@@ -120,7 +122,9 @@ public partial class _20261123171329_InitialCreate : Migration
             columns: table => new
             {
                 Id = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                PersonId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
                 RoleId = table.Column<Guid>(type: "uniqueidentifier", nullable: false),
+                IsRemoved = table.Column<bool>(type: "bit", nullable: false),
                 IsActive = table.Column<bool>(type: "bit", nullable: false),
                 MembershipStartDate = table.Column<DateOnly>(type: "date", nullable: false),
                 MembershipExpiryDate = table.Column<DateOnly>(type: "date", nullable: false),
@@ -129,7 +133,6 @@ public partial class _20261123171329_InitialCreate : Migration
                 PasswordSalt = table.Column<byte[]>(type: "varbinary(max)", nullable: true),
                 LastLoginDate = table.Column<DateTime>(type: "datetime2", nullable: true),
                 PreviousLoginDate = table.Column<DateTime>(type: "datetime2", nullable: true),
-                IsRemoved = table.Column<bool>(type: "bit", nullable: false),
                 CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                 UpdatedAt = table.Column<DateTime>(type: "datetime2", nullable: true),
                 UpdatedByUserId = table.Column<Guid>(type: "uniqueidentifier", nullable: true)
@@ -138,8 +141,8 @@ public partial class _20261123171329_InitialCreate : Migration
             {
                 table.PrimaryKey("PK_Users", x => x.Id);
                 table.ForeignKey(
-                    name: "FK_Users_People_Id",
-                    column: x => x.Id,
+                    name: "FK_Users_People_PersonId",
+                    column: x => x.PersonId,
                     principalTable: "People",
                     principalColumn: "Id",
                     onDelete: ReferentialAction.Restrict);
@@ -319,6 +322,12 @@ public partial class _20261123171329_InitialCreate : Migration
             column: "PerformedByUserId");
 
         migrationBuilder.CreateIndex(
+            name: "IX_Authors_PersonId",
+            table: "Authors",
+            column: "PersonId",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
             name: "IX_BookAuthors_AuthorId",
             table: "BookAuthors",
             column: "AuthorId");
@@ -377,6 +386,18 @@ public partial class _20261123171329_InitialCreate : Migration
             name: "IX_Roles_Name",
             table: "Roles",
             column: "Name",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Translators_PersonId",
+            table: "Translators",
+            column: "PersonId",
+            unique: true);
+
+        migrationBuilder.CreateIndex(
+            name: "IX_Users_PersonId",
+            table: "Users",
+            column: "PersonId",
             unique: true);
 
         migrationBuilder.CreateIndex(
