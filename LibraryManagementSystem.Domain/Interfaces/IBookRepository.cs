@@ -17,4 +17,5 @@ public interface IBookRepository
 	bool ExistsIncludingRemoved(Expression<Func<Book, bool>> predicate, Guid? excludeId = null);
 	void Remove(Book book);
 	void Update(Book book);
+	void Restore(Book book, Guid? updatedByUserId = null);
 }

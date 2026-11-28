@@ -130,6 +130,22 @@ public class BookRepository : IBookRepository
 	}
 
 
+	public void Restore(Book book, Guid? updatedByUserId = null)
+	{
+		ArgumentNullException.ThrowIfNull(book);
+
+		var tracked = Context.Books.FirstOrDefault(b => b.Id == book.Id) ?? throw CreateNotFoundException(book.Id);
+		if (!tracked.IsRemoved) return;
+
+		tracked.IsRemoved = false;
+		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedByUserId = updatedByUserId;
+
+		Context.SaveChanges();
+		Context.ChangeTracker.Clear();
+	}
+
+
 	private static BookNotFoundException CreateNotFoundException(Guid id) => new(id);
 
 
@@ -208,7 +224,9 @@ public class BookRepository : IBookRepository
 			.AsNoTracking()
 			.Include(b => b.BookAuthors)
 			.ThenInclude(ba => ba.Author)
+			.ThenInclude(a => a.Person)
 			.Include(b => b.BookTranslators)
 			.ThenInclude(bt => bt.Translator)
+			.ThenInclude(t => t.Person)
 			.AsSplitQuery(), filter);
 }

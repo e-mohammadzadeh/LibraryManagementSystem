@@ -9,6 +9,7 @@ public class BookAuthorConfiguration :IEntityTypeConfiguration<BookAuthor>
 	public void Configure(EntityTypeBuilder<BookAuthor> builder)
 	{
 		builder.HasKey(ba => new { ba.BookId, ba.AuthorId });
+		builder.HasIndex(ba => ba.AuthorId);
 
 		builder.HasOne(ba => ba.Book)
 			.WithMany(b => b.BookAuthors)

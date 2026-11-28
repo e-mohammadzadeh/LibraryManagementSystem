@@ -22,6 +22,7 @@ public class BookTranslatorRepository : IBookTranslatorRepository
 		var query = _context.Set<BookTranslator>()
 			.AsNoTracking()
 			.Include(bt => bt.Translator)
+			.ThenInclude(t => t.Person)
 			.Where(bt => bt.BookId == id);
 
 		query = filter switch
@@ -40,8 +41,14 @@ public class BookTranslatorRepository : IBookTranslatorRepository
 	{
 		var query = _context.Set<BookTranslator>()
 			.AsNoTrackingWithIdentityResolution()
-			.Include(bt => bt.Book).ThenInclude(b => b.BookTranslators).ThenInclude(x => x.Translator)
-			.Include(bt => bt.Book).ThenInclude(b => b.BookAuthors).ThenInclude(x => x.Author)
+			.Include(bt => bt.Book)
+			.ThenInclude(b => b.BookTranslators)
+			.ThenInclude(x => x.Translator)
+			.ThenInclude(a => a.Person)
+			.Include(bt => bt.Book)
+			.ThenInclude(b => b.BookAuthors)
+			.ThenInclude(x => x.Author)
+			.ThenInclude(t => t.Person)
 			.AsSplitQuery()
 			.Where(bt => bt.TranslatorId == id);
 
