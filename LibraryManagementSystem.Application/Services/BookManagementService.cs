@@ -40,21 +40,29 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public ServiceResult<BookDto> AddBook(BookDto dto)
+	public ServiceResult<BookDto> AddBook(BookDto dto, Guid createdBy = null)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
-		if (_bookRepository.Exists(b => b.Title == dto.Title))
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
-
-		if (_bookRepository.ExistsIncludingRemoved(b => b.ISBN == dto.ISBN))
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
-
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage) ||
-		    (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
+		if (!Enum.IsDefined(dto.OriginalLanguage))
 			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+
+		if (dto.Translators.Count > 0)
+			if (dto.TranslatedLanguage is null || !Enum.IsDefined(dto.TranslatedLanguage.Value))
+				return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+
+		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
+
+		if (_bookRepository.Exists(b => b.ISBN == dto.ISBN))
+			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
+
+		var removedBook = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
+		if (removedBook is not null) return RestoreBook(dto, createdBy);
+
+		if (_bookRepository.Exists(b => b.Title == dto.Title))
+			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
 		var authorIds = dto.Authors.Select(a => a.Id).ToList();
 		if (authorIds.Count == 0) return ServiceResult<BookDto>.Fail(Messages.BookRequiresAtLeastOneAuthor);
@@ -65,7 +73,6 @@ public class BookManagementService : IBookManagementService
 		if (dto.Translators.Count != dto.Translators.DistinctBy(t => t.Id).Count())
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateTranslatorsNotAllowed);
 
-		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
 
 		var authors = new List<Author>();
 		foreach (var id in authorIds)
@@ -268,7 +275,7 @@ public class BookManagementService : IBookManagementService
 		using var tx = _unitOfWork.Begin();
 
 		_bookRepository.Restore(removed, restoredBy);
-		_auditLog.Record(AuditAction.BookRestored, "Book", removed.Id, $"Book reacquired. ISBN: {dto.ISBN}");
+		_auditLog.Record(AuditAction.BookRestored, "Book", removed.Id, $"Book restored. ISBN: {removed.ISBN}");
 		var restored = _bookRepository.GetById(removed.Id, EntityFilter.Active)
 		               ?? throw new BookNotFoundException(removed.Id);
 

@@ -18,7 +18,7 @@ public class BookDto
 	public int TotalCopies { get; set; }
 	public int AvailableCopies { get; init; }
 	public string? Description { get; set; }
-	public Language TranslatedLanguage { get; set; }
+	public Language? TranslatedLanguage { get; set; }
 	public DateTime CreatedAt { get; init; }
 	public DateTime UpdatedAt { get; init; }
 	public Guid UpdatedByUserId { get; init; }

@@ -43,7 +43,7 @@ public static class BookMenu
 				{
 					if (!authorization.HasPermission(Permission.AddBook)) break;
 					Console.Clear();
-					AddBook(authorManagementService, translatorManagementService, bookManagementService);
+					AddBook(authorManagementService, translatorManagementService, bookManagementService, session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -106,7 +106,8 @@ public static class BookMenu
 
 
 	private static void AddBook(AuthorManagementService authorManagementService,
-		TranslatorManagementService translatorManagementService, BookManagementService bookManagementService)
+		TranslatorManagementService translatorManagementService, BookManagementService bookManagementService,
+		ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING BOOK MENU " + new string('=', 36));
 
@@ -161,10 +162,10 @@ public static class BookMenu
 			OriginalLanguage = originalLanguage.Value,
 			TotalCopies = totalCopies.Value,
 			Description = description,
-			TranslatedLanguage = translatedLanguage!.Value
+			TranslatedLanguage = translatedLanguage
 		};
 
-		var result = bookManagementService.AddBook(x);
+		var result = bookManagementService.AddBook(x, session.CurrentUser.Id);
 
 		ConsoleHelper.ShowResult(result);
 	}
@@ -251,7 +252,8 @@ public static class BookMenu
 		{
 			ConsoleHelper.ClearConsole();
 			BookPrinter.PrintDetails(desiredBook);
-			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", menuService.GetChildren("books.edit"), Messages.EditMenuQuestion);
+			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", menuService.GetChildren("books.edit"),
+				Messages.EditMenuQuestion);
 			switch (selectedItem)
 			{
 				case null:
@@ -526,7 +528,7 @@ public static class BookMenu
 				Language language;
 				if (currentTranslators.Count > 0)
 				{
-					language = currentBook.TranslatedLanguage;
+					language = currentBook.TranslatedLanguage!.Value;
 				}
 				else
 				{
@@ -621,7 +623,8 @@ public static class BookMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING BOOK MENU", menuService.GetChildren("books.search"), Messages.SearchMenuQuestion);
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING BOOK MENU", menuService.GetChildren("books.search"),
+				Messages.SearchMenuQuestion);
 			if (selectedId is null) return;
 
 			if (selectedId.Equals("books.search.back", StringComparison.OrdinalIgnoreCase))
