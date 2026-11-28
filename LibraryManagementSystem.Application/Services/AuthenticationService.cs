@@ -101,14 +101,19 @@ public class AuthenticationService
 
 		var result = _passwordHasher.CreatePasswordHash(dto.Password);
 
-		var newUser = new User
+		var person = new Person
 		{
 			FirstName = dto.FirstName,
 			LastName = dto.LastName,
 			NationalCode = dto.NationalCode,
 			Email = dto.Email,
 			PhoneNumber = dto.PhoneNumber,
-			BirthDate = dto.BirthDate,
+			BirthDate = dto.BirthDate
+		};
+
+		var newUser = new User
+		{
+			Person = person,
 			Role = role!,
 			MembershipStartDate = DateOnly.FromDateTime(DateTime.Today)
 		};

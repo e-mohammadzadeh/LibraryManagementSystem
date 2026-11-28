@@ -17,7 +17,6 @@ public static class PersonUpdateAuditDetailsBuilder
 		AddIfChanged(changes, "phone number", contributor.PhoneNumber.Value, dto.PhoneNumber, sensitive: true);
 		AddIfChanged(changes, "birth date", contributor.BirthDate.ToString(ValidationConstants.DateFormat),
 			dto.BirthDate.ToString(ValidationConstants.DateFormat));
-		AddIfChanged(changes, "biography", contributor.Biography, dto.Biography);
 
 		return changes.Count > 0 ? string.Join(" ", changes) : null;
 	}

@@ -40,7 +40,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public ServiceResult<BookDto> AddBook(BookDto dto, Guid createdBy = null)
+	public ServiceResult<BookDto> AddBook(BookDto dto, Guid? createdBy = null)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
@@ -137,9 +137,12 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage) ||
-		    (dto.Translators.Count > 0 && !Enum.IsDefined(dto.TranslatedLanguage)))
+		if (!Enum.IsDefined(dto.OriginalLanguage))
 			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+
+		if (dto.Translators.Count > 0)
+			if (dto.TranslatedLanguage is null || !Enum.IsDefined(dto.TranslatedLanguage.Value))
+				return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
 
@@ -191,7 +194,7 @@ public class BookManagementService : IBookManagementService
 		book.UpdatedByUserId = updatedBy;
 
 		ReplaceAuthors(book, resolvedAuthors);
-		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage);
+		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage.Value);
 
 		_bookRepository.Update(book);
 		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails ?? "Book updated.");

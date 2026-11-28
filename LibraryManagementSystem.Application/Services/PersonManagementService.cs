@@ -27,11 +27,15 @@ public class PersonManagementService
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var existingPerson = _personRepository.GetByNationalCode(dto.NationalCode, EntityFilter.All);
-		if (existingPerson is not null) return ServiceResult<Person>.Ok(existingPerson, "Existing Person was found.");
-		
-		var duplicate = _uniquenessChecker.Check(dto.NationalCode, dto.Email, dto.PhoneNumber);
-		var duplicateMessage = GetDuplicateMessage(duplicate);
-		if (duplicateMessage is not null) return ServiceResult<Person>.Fail(duplicateMessage);
+		if (existingPerson is not null)
+		{
+			var duplicate = _uniquenessChecker.Check(existingPerson, dto.NationalCode, dto.Email, dto.PhoneNumber);
+			var duplicateMessage = GetDuplicateMessage(duplicate);
+			if (duplicateMessage is not null)
+				return ServiceResult<Person>.Fail(duplicateMessage);
+
+			return ServiceResult<Person>.Ok(existingPerson, "Existing Person was found.");
+		}
 
 		var person = new Person
 		{

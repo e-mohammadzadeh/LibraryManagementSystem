@@ -63,7 +63,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 	protected abstract IEnumerable<BookDto> GetBooks(Guid contributorId);
 
 
-	protected ServiceResult<ContributorDto> AddContributor(ContributorDto dto)
+	protected ServiceResult<ContributorDto> AddContributor(ContributorDto dto, Guid? restoredBy = null)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
@@ -78,9 +78,15 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 		var existing = _repository.GetByPersonId(person.Id, EntityFilter.All);
 		if (existing is not null)
-			return ServiceResult<ContributorDto>.Fail(existing.IsRemoved
-				? _messages.RemovedNeedsRestore
-				: _messages.AlreadyActive);
+		{
+			if (!existing.IsRemoved) return ServiceResult<ContributorDto>.Fail(_messages.AlreadyActive);
+
+			var restoreResult = RestoreRemovedContributor(existing, restoredBy);
+			if (!restoreResult.IsSuccess) return restoreResult;
+
+			tx.Commit();
+			return restoreResult;
+		}
 
 		var entity = new TEntity
 		{
@@ -169,27 +175,21 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 	}
 
 
-	protected ServiceResult<ContributorDto> RestoreContributor(Guid id, Guid? restoredBy)
+	private ServiceResult<ContributorDto> RestoreRemovedContributor(TEntity entity, Guid? restoredBy) 
 	{
 		if (!_authorization.HasPermission(Permission.RestoreContributor))
 			return ServiceResult<ContributorDto>.Fail(Messages.AccessDenied);
 
-		var entity = _repository.GetById(id, EntityFilter.Removed);
-		if (entity is null) return ServiceResult<ContributorDto>.Fail(_messages.RestoreFailed);
-
-		using var tx = _unitOfWork.Begin();
-
 		_repository.Restore(entity, restoredBy);
 
-		var restored = _repository.GetById(id, EntityFilter.Active);
-		if (restored is null) return ServiceResult<ContributorDto>.Fail(_messages.RestoreFailed);
+		var restored = _repository.GetById(entity.Id, EntityFilter.Active);
+		if (restored is null)
+			return ServiceResult<ContributorDto>.Fail(_messages.RestoreFailed);
 
-		_auditLog.Record(_audit.Restored, _audit.EntityName, id, $"{_audit.EntityName} role restored.");
+		_auditLog.Record(_audit.Restored, _audit.EntityName, entity.Id, $"{_audit.EntityName} role restored.");
 
-		tx.Commit();
 		return ServiceResult<ContributorDto>.Ok(restored.ToDto(), _messages.RestoredSuccessfully);
 	}
-
 
 
 	protected IReadOnlyList<ContributorDto> SearchContributors(string searchItem, ContributorSearchField field)

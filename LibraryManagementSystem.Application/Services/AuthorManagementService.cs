@@ -38,7 +38,7 @@ public class AuthorManagementService : ContributorManagementService<Author>
 		_bookAuthorRepository.GetByAuthorId(authorId, EntityFilter.Active).Select(ba => ba.Book.ToDto());
 
 
-	public ServiceResult<ContributorDto> AddAuthor(ContributorDto dto) => AddContributor(dto);
+	public ServiceResult<ContributorDto> AddAuthor(ContributorDto dto, Guid? restoredBy = null) => AddContributor(dto, restoredBy);
 
 
 	public ServiceResult<ContributorDto> UpdateAuthor(ContributorDto dto, Guid? updatedBy = null) =>
@@ -51,10 +51,6 @@ public class AuthorManagementService : ContributorManagementService<Author>
 
 	public IReadOnlyList<ContributorDto> SearchAuthor(string searchItem, ContributorSearchField field) =>
 		SearchContributors(searchItem, field);
-
-
-	public ServiceResult<ContributorDto> RestoreAuthor(Guid id, Guid? restoredBy = null) =>
-		RestoreContributor(id, restoredBy);
 
 
 	public IReadOnlyList<ContributorDto> GetAllAuthors(ContributorSortField sortField = ContributorSortField.FullName,

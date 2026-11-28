@@ -41,7 +41,7 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 		_bookTranslatorRepository.GetByTranslatorId(translatorId, EntityFilter.Active).Select(ba => ba.Book.ToDto());
 
 
-	public ServiceResult<ContributorDto> AddTranslator(ContributorDto dto) => AddContributor(dto);
+	public ServiceResult<ContributorDto> AddTranslator(ContributorDto dto, Guid? restoredBy = null) => AddContributor(dto, restoredBy);
 
 
 	public ServiceResult<ContributorDto> UpdateTranslator(ContributorDto dto, Guid? updatedBy = null) =>
@@ -54,10 +54,6 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 
 	public IReadOnlyList<ContributorDto> SearchTranslator(string searchItem, ContributorSearchField field) =>
 		SearchContributors(searchItem, field);
-
-
-	public ServiceResult<ContributorDto> RestoreTranslator(Guid id, Guid? restoredBy = null) =>
-		RestoreContributor(id, restoredBy);
 
 
 	public IReadOnlyList<ContributorDto> GetAllTranslators(
