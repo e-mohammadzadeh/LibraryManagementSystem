@@ -5,6 +5,11 @@ namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
 public sealed record Email
 {
+	public const int MaxLength = 254;
+
+	private static readonly Regex Pattern =
+		new(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
+
 	public string Value { get; }
 	private Email(string value) => Value = value;
 
@@ -12,9 +17,13 @@ public sealed record Email
 	public static Email Create(string value)
 	{
 		if (string.IsNullOrWhiteSpace(value)) throw new ValidationException("Email", "Email cannot be empty.");
-		return !Regex.IsMatch(value, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-			? throw new ValidationException("Email", "Email format is invalid.")
-			: new Email(value.Trim().ToLowerInvariant());
+
+		var normalized = value.Trim().ToLowerInvariant();
+		if (normalized.Length > MaxLength)
+			throw new ValidationException("Email", $"Email cannot be longer than {MaxLength} characters.");
+		if (!Pattern.IsMatch(normalized)) throw new ValidationException("Email", "Email format is invalid.");
+
+		return new Email(normalized);
 	}
 
 

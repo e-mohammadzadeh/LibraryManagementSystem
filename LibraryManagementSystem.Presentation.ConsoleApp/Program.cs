@@ -33,7 +33,7 @@ public static class Program
 			ErrorReporter.ShowDetails =
 				bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 			using var provider = BuildServiceProvider(configuration);
-			InitializeDatabase(provider);
+			InitializeDatabase(provider, configuration);
 
 			Console.Title = "Library Management System";
 			using (var scope = provider.CreateScope())
@@ -157,7 +157,7 @@ public static class Program
 	}
 
 
-	private static void InitializeDatabase(ServiceProvider provider)
+	private static void InitializeDatabase(ServiceProvider provider, IConfiguration configuration)
 	{
 		using (var scope = provider.CreateScope())
 		{
@@ -165,12 +165,12 @@ public static class Program
 		}
 
 		Console.WriteLine("Database ready!");
+		var password = configuration["Admin:InitialPassword"] ??
+		               throw new InvalidOperationException("Setting 'Admin:InitialPassword' was not found.");
 
-		using (var bootstrapScope = provider.CreateScope())
-		{
-			var userService = bootstrapScope.ServiceProvider.GetRequiredService<UserManagementService>();
-			AdminSeeder.EnsureAdmin(userService);
-		}
+		using var bootstrapScope = provider.CreateScope();
+		var userService = bootstrapScope.ServiceProvider.GetRequiredService<UserManagementService>();
+		AdminSeeder.EnsureAdmin(userService, password);
 	}
 
 

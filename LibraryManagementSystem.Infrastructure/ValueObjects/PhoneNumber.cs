@@ -5,6 +5,9 @@ namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
 public sealed record PhoneNumber
 {
+	private static readonly Regex Pattern =
+		new(@"^\+?[0-9]{7,15}$", RegexOptions.Compiled, TimeSpan.FromMilliseconds(100));
+
 	public string Value { get; }
 	private PhoneNumber(string value) => Value = value;
 
@@ -13,9 +16,12 @@ public sealed record PhoneNumber
 	{
 		if (string.IsNullOrWhiteSpace(value))
 			throw new ValidationException("Phone Number", "Phone number cannot be empty.");
-		return !Regex.IsMatch(value, @"^\+?[0-9]{7,15}$")
-			? throw new ValidationException("Phone Number", "Phone number format is invalid.")
-			: new PhoneNumber(value.Trim());
+
+		var normalized = new string(value.Where(c => !char.IsWhiteSpace(c) && c is not ('-' or '(' or ')')).ToArray());
+		if (!Pattern.IsMatch(normalized))
+			throw new ValidationException("Phone Number", "Phone number format is invalid.");
+
+		return new PhoneNumber(normalized);
 	}
 
 
