@@ -1,6 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Mapping;
-using LibraryManagementSystem.Domain.Exceptions;
-using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Enums;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Helpers;

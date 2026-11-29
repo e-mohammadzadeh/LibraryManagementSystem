@@ -25,6 +25,7 @@ public static class Program
 	private static void Main()
 	{
 		Console.OutputEncoding = Encoding.UTF8;
+		RegisterGlobalHandlers();
 
 		try
 		{
@@ -166,5 +167,26 @@ public static class Program
 			ValidateScopes = true,
 			ValidateOnBuild = true
 		});
+	}
+
+
+	private static void RegisterGlobalHandlers()
+	{
+		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+		{
+			if (e.ExceptionObject is Exception ex) ErrorReporter.Report(ex, "Unhandled");
+		};
+
+		TaskScheduler.UnobservedTaskException += (_, e) =>
+		{
+			ErrorReporter.Report(e.Exception, "UnobservedTask");
+			e.SetObserved();
+		};
+
+		Console.CancelKeyPress += (_, e) =>
+		{
+			e.Cancel = true;
+			Environment.Exit(0);
+		};
 	}
 }
