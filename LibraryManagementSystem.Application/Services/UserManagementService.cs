@@ -12,6 +12,7 @@ using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 
 
@@ -384,7 +385,7 @@ public class UserManagementService : IUserManagementService
 
 		if (passwordSalt.Length == 0) throw new ArgumentException("Password salt cannot be empty.");
 
-		var user = _userRepository.GetById(userId, EntityFilter.Active) ?? throw new UserNotFoundException(userId);
+		var user = _userRepository.GetById(userId, EntityFilter.Active) ?? throw new NotFoundException("User", userId);
 
 		user.PasswordHash = passwordHash;
 		user.PasswordSalt = passwordSalt;

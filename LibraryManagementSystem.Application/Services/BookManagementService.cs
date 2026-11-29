@@ -11,6 +11,7 @@ using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Services;
@@ -46,8 +47,7 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage))
-			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+		if (!Enum.IsDefined(dto.OriginalLanguage)) return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.Translators.Count > 0)
 			if (dto.TranslatedLanguage is null || !Enum.IsDefined(dto.TranslatedLanguage.Value))
@@ -112,7 +112,7 @@ public class BookManagementService : IBookManagementService
 		_bookRepository.Add(newBook);
 		_auditLog.Record(AuditAction.BookCreated, "Book", newBook.Id, "Book created.");
 		var saved = _bookRepository.GetById(newBook.Id, EntityFilter.All) ??
-		            throw new BookNotFoundException(newBook.Id);
+		            throw new NotFoundException("Book", newBook.Id);
 
 		tx.Commit();
 		return ServiceResult<BookDto>.Ok(saved.ToDto(), Messages.BookAddedSuccessfully);
@@ -137,8 +137,7 @@ public class BookManagementService : IBookManagementService
 
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
-		if (!Enum.IsDefined(dto.OriginalLanguage))
-			return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+		if (!Enum.IsDefined(dto.OriginalLanguage)) return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.Translators.Count > 0)
 			if (dto.TranslatedLanguage is null || !Enum.IsDefined(dto.TranslatedLanguage.Value))
@@ -200,7 +199,8 @@ public class BookManagementService : IBookManagementService
 		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails ?? "Book updated.");
 
 		tx.Commit();
-		var refreshed = _bookRepository.GetById(dto.Id, EntityFilter.Active) ?? throw new BookNotFoundException(dto.Id);
+		var refreshed = _bookRepository.GetById(dto.Id, EntityFilter.Active) ??
+		                throw new NotFoundException("Book", dto.Id);
 		return ServiceResult<BookDto>.Ok(refreshed.ToDto(), Messages.BookUpdatedSuccessfully);
 	}
 
@@ -280,7 +280,7 @@ public class BookManagementService : IBookManagementService
 		_bookRepository.Restore(removed, restoredBy);
 		_auditLog.Record(AuditAction.BookRestored, "Book", removed.Id, $"Book restored. ISBN: {removed.ISBN}");
 		var restored = _bookRepository.GetById(removed.Id, EntityFilter.Active)
-		               ?? throw new BookNotFoundException(removed.Id);
+		               ?? throw new NotFoundException("Book", removed.Id);
 
 		tx.Commit();
 		return ServiceResult<BookDto>.Ok(restored.ToDto(), Messages.BookReacquiredSuccessfully);
@@ -403,7 +403,7 @@ public class BookManagementService : IBookManagementService
 		if (!_authorization.HasPermission(Permission.ViewRemovedBooks)) return [];
 		return [.. _bookRepository.GetAll(EntityFilter.Removed).Select(a => a.ToDto())];
 	}
-	
+
 
 	public void RemoveAuthor(Guid bookId, Guid authorId, Guid? updatedBy = null) =>
 		RemoveContributorFromBook(bookId, contributorId: authorId, updatedBy, isAuthor: true);
@@ -458,7 +458,7 @@ public class BookManagementService : IBookManagementService
 		tx.Commit();
 
 		var refreshed = _bookRepository.GetById(bookId, EntityFilter.Active)
-		                ?? throw new BookNotFoundException(bookId);
+		                ?? throw new NotFoundException("Book", bookId);
 		return ServiceResult<BookDto>.Ok(refreshed.ToDto(),
 			isAuthor ? Messages.AuthorRemovedFromBook : Messages.TranslatorRemovedFromBook);
 	}
@@ -508,8 +508,7 @@ public class BookManagementService : IBookManagementService
 	{
 		ArgumentNullException.ThrowIfNull(book);
 
-		if (book.BookTranslators.Count == 0)
-			return;
+		if (book.BookTranslators.Count == 0) return;
 
 		book.BookTranslators.Clear();
 		book.UpdatedAt = DateTime.UtcNow;

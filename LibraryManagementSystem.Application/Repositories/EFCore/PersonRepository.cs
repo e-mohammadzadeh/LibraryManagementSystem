@@ -5,6 +5,7 @@ using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
@@ -89,7 +90,7 @@ public class PersonRepository : IPersonRepository
 		ArgumentNullException.ThrowIfNull(person);
 
 		var tracked = _context.Set<Person>()
-			.Find(person.Id) ?? throw new PersonNotFoundException(person.Id);
+			.Find(person.Id) ?? throw new NotFoundException("Person", person.Id);
 
 		tracked.FirstName = person.FirstName;
 		tracked.LastName = person.LastName;

@@ -5,6 +5,7 @@ using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
@@ -66,7 +67,7 @@ public class LoanRepository : ILoanRepository
 	{
 		ArgumentNullException.ThrowIfNull(loan);
 
-		var tracked = Context.Loans.FirstOrDefault(l => l.Id == loan.Id) ?? throw new LoanNotFoundException(loan.Id);
+		var tracked = Context.Loans.FirstOrDefault(l => l.Id == loan.Id) ?? throw new NotFoundException("Loan", loan.Id);
 
 		tracked.DueDate = loan.DueDate;
 		tracked.ReturnDate = loan.ReturnDate;

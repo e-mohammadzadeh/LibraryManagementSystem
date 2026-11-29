@@ -5,6 +5,7 @@ using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
@@ -75,7 +76,7 @@ public class FineRepository : IFineRepository
 	{
 		ArgumentNullException.ThrowIfNull(fine);
 
-		var tracked = Context.Fines.FirstOrDefault(f => f.Id == fine.Id) ?? throw new FineNotFoundException(fine.Id);
+		var tracked = Context.Fines.FirstOrDefault(f => f.Id == fine.Id) ?? throw new NotFoundException("Fine", fine.Id);
 
 		tracked.OverdueDays = fine.OverdueDays;
 		tracked.Money = fine.Money;
