@@ -10,6 +10,6 @@ public interface ILoanRepository
 	IReadOnlyList<Loan> GetAll(LoanFilter filter);
 	IReadOnlyList<Loan> GetByUserId(Guid userId, LoanFilter filter);
 	IReadOnlyList<Loan> GetByBookId(Guid bookId, LoanFilter filter);
-	IReadOnlyList<Loan> GetLoansByBookAndUser(Guid bookId, Guid userId, LoanFilter filter);
+	IReadOnlyList<Loan> GetByBookAndUser(Guid bookId, Guid userId, LoanFilter filter);
 	void Update(Loan loan);
 }

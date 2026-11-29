@@ -28,7 +28,6 @@ public class LoanRepository : ILoanRepository
 		loan.ReturnDate = null;
 		loan.Status = LoanStatus.Borrowed;
 		loan.IsOverdue = false;
-		loan.IsActive = true;
 		loan.CreatedAt = DateTime.UtcNow;
 
 		var book = loan.Book;
@@ -59,7 +58,7 @@ public class LoanRepository : ILoanRepository
 		[.. Query(filter).Where(l => l.BookId == id).OrderByDescending(l => l.CreatedAt)];
 
 
-	public IReadOnlyList<Loan> GetLoansByBookAndUser(Guid bookId, Guid userId, LoanFilter filter = LoanFilter.Active) =>
+	public IReadOnlyList<Loan> GetByBookAndUser(Guid bookId, Guid userId, LoanFilter filter = LoanFilter.Active) =>
 		[.. Query(filter).Where(l => l.BookId == bookId && l.UserId == userId).OrderByDescending(l => l.CreatedAt)];
 
 

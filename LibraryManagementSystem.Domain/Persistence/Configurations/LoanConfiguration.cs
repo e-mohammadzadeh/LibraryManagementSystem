@@ -10,6 +10,8 @@ public class LoanConfiguration : IEntityTypeConfiguration<Loan>
 	{
 		builder.HasKey(l => l.Id);
 
+		builder.Property(l => l.Id).ValueGeneratedNever();
+
 		builder.HasOne(l => l.Book)
 			.WithMany()
 			.HasForeignKey(l => l.BookId)
@@ -23,9 +25,13 @@ public class LoanConfiguration : IEntityTypeConfiguration<Loan>
 		builder.Property(l => l.BorrowDate).IsRequired();
 		builder.Property(l => l.DueDate).IsRequired();
 		builder.Property(l => l.Status).IsRequired();
-		builder.Property(l => l.Action).IsRequired();
 		builder.Property(l => l.RenewalCount).IsRequired();
 		builder.Property(l => l.IsOverdue).IsRequired();
-		builder.Property(l => l.IsActive).IsRequired();
+
+		builder.HasIndex(l => l.UserId);
+		builder.HasIndex(l => l.BookId);
+
+		builder.HasIndex(l => l.Status);
+		builder.HasIndex(l => l.DueDate);
 	}
 }

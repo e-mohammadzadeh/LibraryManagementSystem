@@ -26,17 +26,24 @@ public class PersonManagementService
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
+		dto.NationalCode = TextNormalizer.NormalizeNationalCode(dto.NationalCode);
+
 		var existingPerson = _personRepository.GetByNationalCode(dto.NationalCode, EntityFilter.All);
 		if (existingPerson is not null)
 		{
-			var duplicate = _uniquenessChecker.Check(existingPerson, dto.NationalCode, dto.Email, dto.PhoneNumber);
-			var duplicateMessage = GetDuplicateMessage(duplicate);
-			if (duplicateMessage is not null)
-				return ServiceResult<Person>.Fail(duplicateMessage);
+			var existingDuplicate =
+				GetDuplicateMessage(_uniquenessChecker.Check(existingPerson, dto.NationalCode, dto.Email,
+					dto.PhoneNumber));
 
-			return ServiceResult<Person>.Ok(existingPerson, "Existing Person was found.");
+			return existingDuplicate is not null
+				? ServiceResult<Person>.Fail(existingDuplicate)
+				: ServiceResult<Person>.Ok(existingPerson, "Existing person found. Stored details are used.");
 		}
 
+		var duplicateMessage = GetDuplicateMessage(_uniquenessChecker.Check(dto.NationalCode, dto.Email, dto.PhoneNumber));
+		if (duplicateMessage is not null)
+			return ServiceResult<Person>.Fail(duplicateMessage);
+		
 		var person = new Person
 		{
 			FirstName = dto.FirstName,

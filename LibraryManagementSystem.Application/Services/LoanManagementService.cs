@@ -65,7 +65,7 @@ public class LoanManagementService
 
 		if (book.AvailableCopies <= 0) return ServiceResult<LoanDto>.Fail(Messages.NotEnoughCopiesAvailable);
 
-		if (_loanRepository.GetLoansByBookAndUser(dto.BookId, dto.UserId, LoanFilter.Active).Count > 0)
+		if (_loanRepository.GetByBookAndUser(dto.BookId, dto.UserId, LoanFilter.Active).Count > 0)
 			return ServiceResult<LoanDto>.Fail(Messages.BookAlreadyBorrowed);
 
 		var loan = new Loan
@@ -216,7 +216,7 @@ public class LoanManagementService
 	{
 		return
 		[
-			.._loanRepository.GetLoansByBookAndUser(bookId, session.CurrentUser.Id, LoanFilter.All)
+			.._loanRepository.GetByBookAndUser(bookId, session.CurrentUser.Id, LoanFilter.All)
 				.Select(loan => loan.ToDto())
 		];
 	}
