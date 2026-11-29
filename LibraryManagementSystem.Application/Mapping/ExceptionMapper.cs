@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Domain.Exceptions;
+using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.Data.SqlClient;

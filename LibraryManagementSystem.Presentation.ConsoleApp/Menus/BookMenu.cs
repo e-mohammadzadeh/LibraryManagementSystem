@@ -7,6 +7,7 @@ using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -286,7 +287,7 @@ public static class BookMenu
 						{
 							desiredBook.ISBN = ISBN.Create(value);
 						}
-						catch (ArgumentException)
+						catch (ValidationException ex)
 						{
 							ConsoleHelper.ShowError("Invalid ISBN. Please enter a valid ISBN.");
 							ConsoleHelper.Pause();
