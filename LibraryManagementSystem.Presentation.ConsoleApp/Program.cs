@@ -30,7 +30,12 @@ public static class Program
 		try
 		{
 			var configuration = LoadConfiguration();
+			ErrorReporter.ShowDetails =
+				bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 			using var provider = BuildServiceProvider(configuration);
+			InitializeDatabase(provider);
+
+			Console.Title = "Library Management System";
 			using (var scope = provider.CreateScope())
 			{
 				var context = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
@@ -38,53 +43,35 @@ public static class Program
 			}
 
 			Console.WriteLine("Database ready!");
-			Console.Title = "Library Management System";
-
-			using (var bootstrapScope = provider.CreateScope())
-			{
-				var userService = bootstrapScope.ServiceProvider.GetRequiredService<UserManagementService>();
-				AdminSeeder.EnsureAdmin(userService);
-			}
-
-			while (true)
-			{
-				using var scope = provider.CreateScope();
-				var sp = scope.ServiceProvider;
-
-				// ── Resolve what the menus need ───────────
-				var currentUserSession = sp.GetRequiredService<ICurrentUserSession>();
-				var authorization = sp.GetRequiredService<IAuthorizationService>();
-				var authService = sp.GetRequiredService<AuthenticationService>();
-				var authorService = sp.GetRequiredService<AuthorManagementService>();
-				var translatorService = sp.GetRequiredService<TranslatorManagementService>();
-				var userService = sp.GetRequiredService<UserManagementService>();
-				var bookService = sp.GetRequiredService<BookManagementService>();
-				var loanService = sp.GetRequiredService<LoanManagementService>();
-				var fineService = sp.GetRequiredService<IFineManagementService>();
-				var statisticsService = sp.GetRequiredService<LibraryStatisticsService>();
-				var auditLogService = sp.GetRequiredService<IAuditLogManagementService>();
-				var roleService = sp.GetRequiredService<RoleManagementService>();
-				var menuService = sp.GetRequiredService<IMenuService>();
-
-				Console.Clear();
-				var loggedInUser = LoginMenu.ShowLoginMenu(authService);
-				ConsoleHelper.Pause();
-				if (loggedInUser is null) return;
-
-				var result = MainMenu.MainMenuController(authorService, translatorService, userService, bookService,
-					loanService, fineService, authService, currentUserSession, authorization, statisticsService,
-					auditLogService, roleService, menuService);
-
-				if (result == MainMenuResult.Exit) return;
-				ConsoleHelper.Pause();
-			}
+			RunApplication(provider);
 		}
 		catch (Exception ex)
 		{
-			ConsoleHelper.ShowError("\n" + new string('=', 50) + "\nFATAL ERROR DURING STARTUP OR EXECUTION:\n" +
-			                        ex.Message + "\n" + ex + "\n" + new string('=', 50));
+			ErrorReporter.Report(ex, "Startup");
+			ConsoleHelper.ShowInfo($"The application could not start: {ex.Message}");
 			ConsoleHelper.Pause();
 		}
+	}
+
+
+	private static void RegisterGlobalHandlers()
+	{
+		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+		{
+			if (e.ExceptionObject is Exception ex) ErrorReporter.Report(ex, "Unhandled");
+		};
+
+		TaskScheduler.UnobservedTaskException += (_, e) =>
+		{
+			ErrorReporter.Report(e.Exception, "UnobservedTask");
+			e.SetObserved();
+		};
+
+		Console.CancelKeyPress += (_, e) =>
+		{
+			e.Cancel = true;
+			Environment.Exit(0);
+		};
 	}
 
 
@@ -170,23 +157,68 @@ public static class Program
 	}
 
 
-	private static void RegisterGlobalHandlers()
+	private static void InitializeDatabase(ServiceProvider provider)
 	{
-		AppDomain.CurrentDomain.UnhandledException += (_, e) =>
+		using (var scope = provider.CreateScope())
 		{
-			if (e.ExceptionObject is Exception ex) ErrorReporter.Report(ex, "Unhandled");
-		};
+			scope.ServiceProvider.GetRequiredService<LibraryDbContext>().Database.Migrate();
+		}
 
-		TaskScheduler.UnobservedTaskException += (_, e) =>
-		{
-			ErrorReporter.Report(e.Exception, "UnobservedTask");
-			e.SetObserved();
-		};
+		Console.WriteLine("Database ready!");
 
-		Console.CancelKeyPress += (_, e) =>
+		using (var bootstrapScope = provider.CreateScope())
 		{
-			e.Cancel = true;
-			Environment.Exit(0);
-		};
+			var userService = bootstrapScope.ServiceProvider.GetRequiredService<UserManagementService>();
+			AdminSeeder.EnsureAdmin(userService);
+		}
+	}
+
+
+	private static void RunApplication(ServiceProvider provider)
+	{
+		while (true)
+		{
+			using var scope = provider.CreateScope();
+			if (!RunSession(scope.ServiceProvider)) return;
+		}
+	}
+
+
+	private static bool RunSession(IServiceProvider sp)
+	{
+		var currentUserSession = sp.GetRequiredService<ICurrentUserSession>();
+		var authorization = sp.GetRequiredService<IAuthorizationService>();
+		var authService = sp.GetRequiredService<AuthenticationService>();
+		var authorService = sp.GetRequiredService<AuthorManagementService>();
+		var translatorService = sp.GetRequiredService<TranslatorManagementService>();
+		var userService = sp.GetRequiredService<UserManagementService>();
+		var bookService = sp.GetRequiredService<BookManagementService>();
+		var loanService = sp.GetRequiredService<LoanManagementService>();
+		var fineService = sp.GetRequiredService<IFineManagementService>();
+		var statisticsService = sp.GetRequiredService<LibraryStatisticsService>();
+		var auditLogService = sp.GetRequiredService<IAuditLogManagementService>();
+		var roleService = sp.GetRequiredService<RoleManagementService>();
+		var menuService = sp.GetRequiredService<IMenuService>();
+
+		Console.Clear();
+		if (!SafeRun.TryGet(() => LoginMenu.ShowLoginMenu(authService), "Login", out var loggedInUser)) return true;
+
+		ConsoleHelper.Pause();
+		if (loggedInUser is null) return false;
+
+		while (true)
+		{
+			if (SafeRun.TryGet(() => MainMenu.MainMenuController(authorService, translatorService, userService,
+				    bookService, loanService, fineService, authService, currentUserSession, authorization,
+				    statisticsService, auditLogService, roleService, menuService), "Main menu", out var result))
+			{
+				if (result == MainMenuResult.Exit) return false;
+
+				ConsoleHelper.Pause();
+				return true;
+			}
+
+			if (ConsoleHelper.ReadYesNo("Return to the main menu?") != true) return true;
+		}
 	}
 }
