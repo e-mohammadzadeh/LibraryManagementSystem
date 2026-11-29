@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Infrastructure.Enums;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.Data.SqlClient;
 
 namespace LibraryManagementSystem.Application.Mapping;

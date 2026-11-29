@@ -1,6 +1,5 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class UserNotFoundException : NotFoundException
-{
-	public UserNotFoundException(Guid userId) : base("User", userId) { }
-}
+namespace LibraryManagementSystem.Domain.Exceptions;
+
+public class UserNotFoundException(Guid id) : NotFoundException("User", id);

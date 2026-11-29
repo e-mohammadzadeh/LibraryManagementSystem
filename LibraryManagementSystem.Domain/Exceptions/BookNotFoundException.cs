@@ -1,6 +1,5 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class BookNotFoundException : NotFoundException
-{
-	public BookNotFoundException(Guid bookId) : base("Book", bookId) { }
-}
+namespace LibraryManagementSystem.Domain.Exceptions;
+
+public class BookNotFoundException(Guid id) : NotFoundException("Book", id);

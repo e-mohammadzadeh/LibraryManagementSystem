@@ -1,6 +1,5 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class AuthorNotFoundException : NotFoundException
-{
-	public AuthorNotFoundException(Guid authorId) : base("Author", authorId) { }
-}
+namespace LibraryManagementSystem.Domain.Exceptions;
+
+public class AuthorNotFoundException(Guid id) : NotFoundException("Author", id);

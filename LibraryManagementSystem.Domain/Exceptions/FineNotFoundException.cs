@@ -1,6 +1,5 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class FineNotFoundException : NotFoundException
-{
-	public FineNotFoundException(Guid fineId) : base("Fine", fineId) { }
-}
+namespace LibraryManagementSystem.Domain.Exceptions;
+
+public class FineNotFoundException(Guid id) : NotFoundException("Fine", id);

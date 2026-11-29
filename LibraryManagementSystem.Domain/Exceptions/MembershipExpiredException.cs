@@ -1,4 +1,6 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
+
+namespace LibraryManagementSystem.Domain.Exceptions;
 
 public class MembershipExpiredException : DomainException
 {

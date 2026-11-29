@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.Data.SqlClient;
 
 namespace LibraryManagementSystem.Domain.Exceptions;

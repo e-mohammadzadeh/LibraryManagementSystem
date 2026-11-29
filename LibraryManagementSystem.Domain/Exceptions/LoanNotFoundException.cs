@@ -1,6 +1,5 @@
-﻿namespace LibraryManagementSystem.Domain.Exceptions;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class LoanNotFoundException : NotFoundException
-{
-	public LoanNotFoundException(Guid loanId) : base("Loan", loanId) { }
-}
+namespace LibraryManagementSystem.Domain.Exceptions;
+
+public class LoanNotFoundException(Guid id) : NotFoundException("Loan", id);
