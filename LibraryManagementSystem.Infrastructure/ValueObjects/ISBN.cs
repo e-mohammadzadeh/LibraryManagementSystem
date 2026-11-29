@@ -1,4 +1,6 @@
-﻿namespace LibraryManagementSystem.Infrastructure.ValueObjects;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
+
+namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
 public sealed record ISBN
 {
@@ -9,19 +11,19 @@ public sealed record ISBN
 
 	public static ISBN Create(string value)
 	{
-		if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("ISBN cannot be empty.", nameof(value));
+		if (string.IsNullOrWhiteSpace(value)) throw new ValidationException("ISBN", "ISBN cannot be empty.");
 
 		var normalized = value.Replace("-", "").Replace(" ", "").ToUpperInvariant();
 
 		if (normalized.Length != 10 && normalized.Length != 13)
-			throw new ArgumentException("ISBN must be 10 or 13 characters long.", nameof(value));
+			throw new ValidationException("ISBN", "ISBN must be 10 or 13 characters long.");
 
 		var isValid = normalized.Length == 10
 			? IsValidIsbn10(normalized)
 			: IsValidIsbn13(normalized);
 
 		return !isValid
-			? throw new ArgumentException("ISBN checksum is invalid.", nameof(value))
+			? throw new ValidationException("ISBN", "ISBN checksum is invalid.")
 			: new ISBN(normalized);
 	}
 

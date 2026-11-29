@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
@@ -11,9 +12,9 @@ public sealed record PhoneNumber
 	public static PhoneNumber Create(string value)
 	{
 		if (string.IsNullOrWhiteSpace(value))
-			throw new ArgumentException("Phone number cannot be empty.", nameof(value));
+			throw new ValidationException("Phone Number", "Phone number cannot be empty.");
 		return !Regex.IsMatch(value, @"^\+?[0-9]{7,15}$")
-			? throw new ArgumentException("Phone number format is invalid.", nameof(value))
+			? throw new ValidationException("Phone Number", "Phone number format is invalid.")
 			: new PhoneNumber(value.Trim());
 	}
 

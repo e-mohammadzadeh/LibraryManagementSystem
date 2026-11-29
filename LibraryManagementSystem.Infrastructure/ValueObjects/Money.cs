@@ -1,4 +1,6 @@
-﻿namespace LibraryManagementSystem.Infrastructure.ValueObjects;
+﻿using LibraryManagementSystem.Infrastructure.Exceptions;
+
+namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
 public sealed record Money
 {
@@ -9,7 +11,7 @@ public sealed record Money
 	public static Money Create(decimal amount)
 	{
 		return amount < 0
-			? throw new ArgumentException("Money amount cannot be negative.", nameof(amount))
+			? throw new ValidationException("Money","Money amount cannot be negative.")
 			: new Money(decimal.Round(amount, 2, MidpointRounding.AwayFromZero));
 	}
 

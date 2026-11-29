@@ -1,4 +1,5 @@
 ﻿using System.Text.RegularExpressions;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
@@ -10,9 +11,9 @@ public sealed record Email
 
 	public static Email Create(string value)
 	{
-		if (string.IsNullOrWhiteSpace(value)) throw new ArgumentException("Email cannot be empty.", nameof(value));
+		if (string.IsNullOrWhiteSpace(value)) throw new ValidationException("Email", "Email cannot be empty.");
 		return !Regex.IsMatch(value, @"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-			? throw new ArgumentException("Email format is invalid.", nameof(value))
+			? throw new ValidationException("Email", "Email format is invalid.")
 			: new Email(value.Trim().ToLowerInvariant());
 	}
 

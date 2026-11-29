@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Infrastructure.Enums;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Infrastructure.ValueObjects;
 
@@ -11,7 +12,7 @@ public record BookGenre
 	public static BookGenre Create(Genre value)
 	{
 		return !Enum.IsDefined(value)
-			? throw new ArgumentException("Genre value is not a recognized genre.", nameof(value))
+			? throw new ValidationException("Genre", "Genre value is not a recognized genre.")
 			: new BookGenre(value);
 	}
 
