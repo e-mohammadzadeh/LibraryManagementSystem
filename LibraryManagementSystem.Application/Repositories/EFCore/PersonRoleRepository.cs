@@ -3,6 +3,7 @@ using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
@@ -114,10 +115,9 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 
 
-	protected T GetTrackedById(Guid id)
-	{
-		return Context.Set<T>().FirstOrDefault(e => e.Id == id) ?? throw CreateNotFoundException(id);
-	}
+	protected T GetTrackedById(Guid id) =>
+		Context.Set<T>().FirstOrDefault(e => e.Id == id) ?? throw new NotFoundException(typeof(T).Name, id);
+	
 
 
 	protected void SaveRoleUpdate(IPersonRoleEntity tracked, IPersonRoleEntity updated)
@@ -128,9 +128,6 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();
 	}
-
-
-	protected abstract Exception CreateNotFoundException(Guid id);
 
 
 	protected static IQueryable<T> ApplyFilter(IQueryable<T> query, EntityFilter filter)

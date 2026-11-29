@@ -3,6 +3,7 @@ using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
@@ -56,9 +57,6 @@ public class UserRepository : PersonRoleRepository<User>, IUserRepository
 		Context.Set<User>()
 			.AsNoTracking()
 			.Any(u => !u.IsRemoved && u.RoleId == roleId && u.IsActive);
-
-
-	protected override Exception CreateNotFoundException(Guid id) => new UserNotFoundException(id);
 
 
 	protected override IQueryable<User> Query(EntityFilter filter) =>

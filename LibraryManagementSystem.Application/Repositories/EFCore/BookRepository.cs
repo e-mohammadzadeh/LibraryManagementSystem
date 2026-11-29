@@ -3,9 +3,10 @@ using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
+using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using LibraryManagementSystem.Infrastructure.ValueObjects;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
@@ -146,7 +147,7 @@ public class BookRepository : IBookRepository
 	}
 
 
-	private static BookNotFoundException CreateNotFoundException(Guid id) => new(id);
+	private static NotFoundException CreateNotFoundException(Guid id) => new("Book", id);
 
 
 	private static IQueryable<Book> ApplyFilter(IQueryable<Book> query, EntityFilter filter)
