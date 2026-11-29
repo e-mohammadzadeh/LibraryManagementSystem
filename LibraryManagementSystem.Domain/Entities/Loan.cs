@@ -14,7 +14,6 @@ public class Loan
 	public DateOnly? ReturnDate { get; set; }
 	public LoanStatus Status { get; set; }
 	public int RenewalCount { get; set; }
-	public bool IsOverdue { get; set; }
 	public DateTime CreatedAt { get; set; }
 	public DateTime? UpdatedAt { get; set; }
 	public Guid? UpdatedByUserId { get; set; }

@@ -26,7 +26,6 @@ public class LoanConfiguration : IEntityTypeConfiguration<Loan>
 		builder.Property(l => l.DueDate).IsRequired();
 		builder.Property(l => l.Status).IsRequired();
 		builder.Property(l => l.RenewalCount).IsRequired();
-		builder.Property(l => l.IsOverdue).IsRequired();
 
 		builder.HasIndex(l => l.UserId);
 		builder.HasIndex(l => l.BookId);

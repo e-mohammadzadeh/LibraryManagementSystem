@@ -57,7 +57,7 @@ public class LoanManagementService
 		if (CountLoans(dto.UserId, LoanFilter.Active) >= ValidationConstants.MaxActiveLoansPerUser)
 			return ServiceResult<LoanDto>.Fail(Messages.MaximumLoansReached);
 
-		if (_loanRepository.GetByUserId(dto.UserId, LoanFilter.Active).Any(l => l.IsOverdue))
+		if (_loanRepository.GetByUserId(dto.UserId, LoanFilter.Overdue).Count > 0)
 			return ServiceResult<LoanDto>.Fail(Messages.BorrowBlockedDueToOverdue);
 
 		var book = _bookRepository.GetById(dto.BookId, EntityFilter.Active);
@@ -68,12 +68,17 @@ public class LoanManagementService
 		if (_loanRepository.GetByBookAndUser(dto.BookId, dto.UserId, LoanFilter.Active).Count > 0)
 			return ServiceResult<LoanDto>.Fail(Messages.BookAlreadyBorrowed);
 
+		var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
 		var loan = new Loan
 		{
-			Book = book,
 			BookId = book.Id,
-			User = user,
-			UserId = user.Id
+			UserId = user.Id,
+			BorrowDate = today,
+			DueDate = today.AddDays(ValidationConstants.LoanPeriodDays),
+			ReturnDate = null,
+			Status = LoanStatus.Borrowed,
+			RenewalCount = 0
 		};
 
 		_bookService.BorrowCopy(dto.BookId);
@@ -94,12 +99,18 @@ public class LoanManagementService
 		if (session.IsSelfServiceMember && session.CurrentUser.Id != loan.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.ReturnOwnLoans);
 
-		MarkAsReturned(loanId);
-		_bookService.ReturnCopy(loan.BookId);
-		_loanRepository.Update(loan);
-		_bookRepository.Update(loan.Book);
+		if (loan.ReturnDate is not null || loan.Status != LoanStatus.Borrowed)
+			return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
 
+		loan.ReturnDate = DateOnly.FromDateTime(DateTime.UtcNow);
+		loan.Status = LoanStatus.Returned;
+		loan.UpdatedByUserId = session.CurrentUser.Id;
+
+		_loanRepository.Update(loan);
+		_bookService.ReturnCopy(loan.BookId);
 		_userAutoRemovalService.TryAutoRemove(loan.UserId);
+
+
 		_auditLog.Record(AuditAction.LoanReturned, "Loan", loanId, "Loan returned.");
 
 		var fineResult = _fineManagementService.CreateFineForLoan(loanId);
@@ -219,18 +230,6 @@ public class LoanManagementService
 			.._loanRepository.GetByBookAndUser(bookId, session.CurrentUser.Id, LoanFilter.All)
 				.Select(loan => loan.ToDto())
 		];
-	}
-
-
-	private void MarkAsReturned(Guid loanId, DateOnly? returnDate = null)
-	{
-		var loan = _loanRepository.GetById(loanId, LoanFilter.Active);
-		if (loan is null) return;
-
-		if (loan.ReturnDate is not null) throw new InvalidOperationException("This loan has already been returned.");
-
-		loan.ReturnDate = returnDate ?? DateOnly.FromDateTime(DateTime.Today);
-		loan.Status = LoanStatus.Returned;
 	}
 
 
