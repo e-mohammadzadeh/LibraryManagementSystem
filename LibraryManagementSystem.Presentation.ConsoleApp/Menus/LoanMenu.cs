@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -185,14 +186,9 @@ public static class LoanMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING LOAN MENU", menuService.GetChildren("loans.search"), Messages.SearchMenuQuestion);
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING LOAN MENU", menuService.GetChildren("loans.search"),
+				Messages.SearchMenuQuestion);
 			if (selectedId is null) return;
-
-			if (selectedId.Equals("loans.search.back", StringComparison.OrdinalIgnoreCase))
-			{
-				ConsoleHelper.ShowInfo(string.Format(Messages.SearchCancelled, "Loan"));
-				return;
-			}
 
 			switch (selectedId.ToLowerInvariant())
 			{
@@ -200,11 +196,8 @@ public static class LoanMenu
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						p => ConsoleHelper.GetValidName(p, ValidationConstants.MinBookNameLength,
-							ValidationConstants.MaxBookNameLength), "Enter a book title to search",
-						loan => loan.Book.Title,
-						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
-						activeOnly,
+						criteria => criteria.BookTitle = ConsoleHelper.GetValidName("Enter a book title to search",
+							ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength), activeOnly,
 						loanManagementService, session);
 					ConsoleHelper.Pause();
 					break;
@@ -212,10 +205,8 @@ public static class LoanMenu
 				case "loans.search.isbn":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(p => ConsoleHelper.ReadString(p), "Enter a book ISBN to search",
-						loan => loan.Book.ISBN,
-						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
-						activeOnly,
+					SearchLoanAndDisplay(
+						criteria => criteria.ISBN = ConsoleHelper.ReadString("Enter a book ISBN to search"), activeOnly,
 						loanManagementService, session);
 					ConsoleHelper.Pause();
 					break;
@@ -223,33 +214,36 @@ public static class LoanMenu
 				case "loans.search.name":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(
-						p => ConsoleHelper.GetValidName(p, ValidationConstants.MinNameLength,
-							ValidationConstants.MaxNameLength), "Enter a member name to search",
-						loan => $"{loan.User.Person.FirstName} {loan.User.Person.LastName}",
-						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
-						activeOnly,
-						loanManagementService, session);
+					SearchLoanAndDisplay(criteria =>
+					{
+						var name = ConsoleHelper.GetValidName("Enter a member name to search",
+							ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
+
+						if (string.IsNullOrWhiteSpace(name)) return;
+
+						var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
+						criteria.UserFirstName = parts[0];
+						if (parts.Length > 1) criteria.UserLastName = parts[1];
+					}, activeOnly, loanManagementService, session);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.search.national-code":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(ConsoleHelper.GetValidNationalCode,
-						"Enter a member national code to search",
-						loan => loan.User.Person.NationalCode,
-						(search, value) => value.Contains(search, StringComparison.OrdinalIgnoreCase),
-						activeOnly, loanManagementService, session);
+					SearchLoanAndDisplay(
+						criteria => criteria.NationalCode =
+							ConsoleHelper.GetValidNationalCode("Enter a member national code to search"), activeOnly,
+						loanManagementService, session);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.search.status":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(ConsoleHelper.ReadLoanStatus, "Enter loan status",
-						loan => loan.Status, (search, value) => search == value,
-						activeOnly, loanManagementService, session);
+					SearchLoanAndDisplay(
+						criteria => criteria.Status = ConsoleHelper.ReadLoanStatus("Enter loan status"), activeOnly,
+						loanManagementService, session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -263,35 +257,18 @@ public static class LoanMenu
 	}
 
 
-	private static void SearchLoanAndDisplay<T>(Func<string, T?> reader, string prompt, Func<Loan, T?> selector,
-		Func<T, T, bool> comparer, bool activeOnly, LoanManagementService loanManagementService,
-		ICurrentUserSession session)
-		where T : class
+	private static void SearchLoanAndDisplay(Action<LoanSearchCriteria> configureCriteria, bool activeOnly,
+		LoanManagementService loanManagementService, ICurrentUserSession session)
 	{
-		var searchTerm = reader(prompt);
-		if (searchTerm is null) return;
+		var criteria = new LoanSearchCriteria();
+		configureCriteria(criteria);
 
-		var results = activeOnly
-			? loanManagementService.SearchLoans(searchTerm, selector, comparer, session, LoanFilter.Active)
-			: loanManagementService.SearchLoans(searchTerm, selector, comparer, session, LoanFilter.All);
+		var filter = activeOnly ? LoanFilter.Active : LoanFilter.All;
 
+		var results = loanManagementService.SearchLoan(criteria, session, filter);
 		DisplayLoanResults(results);
 	}
 
-
-	private static void SearchLoanAndDisplay<T>(Func<string, T?> reader, string prompt, Func<Loan, T?> selector,
-		Func<T, T, bool> comparer, bool activeOnly, LoanManagementService loanManagementService,
-		ICurrentUserSession session)
-		where T : struct
-	{
-		var searchTerm = reader(prompt);
-		if (!searchTerm.HasValue) return;
-
-		var results = activeOnly
-			? loanManagementService.SearchLoans(searchTerm.Value, selector, comparer, session, LoanFilter.Active)
-			: loanManagementService.SearchLoans(searchTerm.Value, selector, comparer, session, LoanFilter.All);
-		DisplayLoanResults(results);
-	}
 
 
 	private static void DisplayLoanResults(IReadOnlyList<LoanDto> results)
@@ -309,7 +286,8 @@ public static class LoanMenu
 
 	private static void ViewLoans(LoanManagementService loanManagementService, IMenuService menuService,
 		UserManagementService userManagementService, BookManagementService bookManagementService,
-		ICurrentUserSession session, IAuthorizationService authorization, LibraryStatisticsService statisticsService)
+		ICurrentUserSession session, IAuthorizationService authorization,
+		LibraryStatisticsService statisticsService)
 	{
 		while (true)
 		{
@@ -411,7 +389,8 @@ public static class LoanMenu
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayLoans(loanManagementService.GetLoanByBook(book.Id, session, filter.Value), Messages.NotAvailableLoan);
+		DisplayLoans(loanManagementService.GetLoanByBook(book.Id, session, filter.Value),
+			Messages.NotAvailableLoan);
 	}
 
 

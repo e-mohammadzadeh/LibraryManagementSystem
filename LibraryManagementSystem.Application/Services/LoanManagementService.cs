@@ -1,4 +1,6 @@
-﻿using LibraryManagementSystem.Application.Mapping;
+﻿using System.Linq.Expressions;
+using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Rules;
@@ -139,10 +141,12 @@ public class LoanManagementService
 		if (_fineRepository.HasFines(loan.UserId, FineFilter.Unpaid))
 			return ServiceResult<LoanDto>.Fail(Messages.UserHasUnpaidFines);
 
-		ReturnBook(loan.Id, session);
+		loan.DueDate = loan.DueDate.AddDays(ValidationConstants.LoanPeriodDays);
+		loan.RenewalCount++;
+		loan.UpdatedByUserId = session.CurrentUser.Id;
+
 		_loanRepository.Update(loan);
-		BorrowBook(dto, session);
-		_loanRepository.Update(loan);
+		_auditLog.Record(AuditAction.LoanRenewed, "Loan", loan.Id, "Loan renewed.");
 
 		return ServiceResult<LoanDto>.Ok(loan.ToDto(), Messages.RenewedSuccessfully);
 	}
@@ -171,55 +175,30 @@ public class LoanManagementService
 	}
 
 
-	public IReadOnlyList<LoanDto> SearchLoans<T>(T? searchTerm, Func<Loan, T?> selector, Func<T, T, bool> comparer,
-		ICurrentUserSession session, LoanFilter filter) where T : class
+	public IReadOnlyList<LoanDto> SearchLoan(LoanSearchCriteria criteria, ICurrentUserSession session,
+		LoanFilter filter)
 	{
-		// TODO	(EF)	When EF is added, move search filtering to ILoanRepository.Search<T>() to allow SQL-level filtering instead of in-memory LINQ.
-		return searchTerm is null ? [] : SearchLoansInternal(searchTerm, selector, comparer, session, filter);
-	}
+		ArgumentNullException.ThrowIfNull(criteria);
+		ArgumentNullException.ThrowIfNull(session);
 
+		Expression<Func<Loan, bool>> predicate = loan =>
+			(string.IsNullOrWhiteSpace(criteria.BookTitle) || loan.Book.Title.Contains(criteria.BookTitle)) &&
+			(string.IsNullOrWhiteSpace(criteria.ISBN) || loan.Book.ISBN.Value.Contains(criteria.ISBN)) &&
+			(string.IsNullOrWhiteSpace(criteria.UserFirstName) ||
+			 loan.User.Person.FirstName.Contains(criteria.UserFirstName)) &&
+			(string.IsNullOrWhiteSpace(criteria.UserLastName) ||
+			 loan.User.Person.LastName.Contains(criteria.UserLastName)) &&
+			(string.IsNullOrWhiteSpace(criteria.NationalCode) ||
+			 loan.User.Person.NationalCode.Contains(criteria.NationalCode)) &&
+			(!criteria.Status.HasValue || loan.Status == criteria.Status) &&
+			(!criteria.BorrowDateFrom.HasValue || loan.BorrowDate >= criteria.BorrowDateFrom) &&
+			(!criteria.BorrowDateTo.HasValue || loan.BorrowDate <= criteria.BorrowDateTo) &&
+			(!criteria.DueDateFrom.HasValue || loan.DueDate >= criteria.DueDateFrom) &&
+			(!criteria.DueDateTo.HasValue || loan.DueDate <= criteria.DueDateTo);
 
-	public IReadOnlyList<LoanDto> SearchLoans<T>(T? searchTerm, Func<Loan, T?> selector, Func<T, T, bool> comparer,
-		ICurrentUserSession session, LoanFilter filter) where T : struct
-	{
-		return !searchTerm.HasValue ? [] : SearchLoansInternal(searchTerm.Value, selector, comparer, session, filter);
-	}
+		Guid? userId = session.IsSelfServiceMember ? session.CurrentUser.Id : null;
 
-
-	private IReadOnlyList<LoanDto> SearchLoansInternal<T>(T searchTerm, Func<Loan, T?> selector,
-		Func<T, T, bool> comparer, ICurrentUserSession session, LoanFilter filter) where T : class
-	{
-		IEnumerable<Loan> source = session.IsSelfServiceMember
-			? _loanRepository.GetByUserId(session.CurrentUser.Id, filter)
-			: _loanRepository.GetAll(filter);
-
-		return
-		[
-			.. source.Where(l =>
-			{
-				var value = selector(l);
-				return value != null && comparer(searchTerm, value);
-			}).Select(loan => loan.ToDto())
-		];
-	}
-
-
-	private IReadOnlyList<LoanDto> SearchLoansInternal<T>(T searchTerm, Func<Loan, T?> selector,
-		Func<T, T, bool> comparer, ICurrentUserSession session, LoanFilter filter) where T : struct
-	{
-		IEnumerable<Loan> source = session.IsSelfServiceMember
-			? _loanRepository.GetByUserId(session.CurrentUser.Id, filter)
-			: _loanRepository.GetAll(filter);
-
-		return
-		[
-			.. source
-				.Where(loan =>
-				{
-					var value = selector(loan);
-					return value.HasValue && comparer(searchTerm, value.Value);
-				}).Select(loan => loan.ToDto())
-		];
+		return [.. _loanRepository.Search(predicate, userId, filter).Select(loan => loan.ToDto())];
 	}
 
 
@@ -233,8 +212,5 @@ public class LoanManagementService
 	}
 
 
-	private int CountLoans(Guid? userId, LoanFilter filter)
-	{
-		return _loanRepository.GetByUserId(userId!.Value, filter).Count;
-	}
+	private int CountLoans(Guid userId, LoanFilter filter) { return _loanRepository.GetByUserId(userId, filter).Count; }
 }

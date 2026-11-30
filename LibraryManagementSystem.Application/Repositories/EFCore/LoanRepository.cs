@@ -5,6 +5,7 @@ using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
@@ -46,6 +47,18 @@ public class LoanRepository : ILoanRepository
 
 	public IReadOnlyList<Loan> GetByBookAndUser(Guid bookId, Guid userId, LoanFilter filter = LoanFilter.Active) =>
 		[.. Query(filter).Where(l => l.BookId == bookId && l.UserId == userId).OrderByDescending(l => l.CreatedAt)];
+
+
+	public IReadOnlyList<Loan> Search(Expression<Func<Loan, bool>> predicate, Guid? userId,
+		LoanFilter filter = LoanFilter.Active)
+	{
+		ArgumentNullException.ThrowIfNull(predicate);
+
+		var query = Query(filter);
+		if (userId.HasValue) query = query.Where(l => l.UserId == userId.Value);
+
+		return [.. query.Where(predicate).OrderByDescending(l => l.CreatedAt)];
+	}
 
 
 	public void Update(Loan loan)
