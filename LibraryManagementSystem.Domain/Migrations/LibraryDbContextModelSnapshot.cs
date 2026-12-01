@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128180041_InitialCreate";
+    public override string LastMigrationId => "20261201202900_SyncEntitiesAndConfigs";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -30,7 +30,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.AuditLog", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<int>("Action")
@@ -103,7 +102,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Book", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<int>("AvailableCopies")
@@ -196,11 +194,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Fine", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
-
-                b.Property<int>("Action")
-                    .HasColumnType("int");
 
                 b.Property<DateTime>("CreatedAt")
                     .HasColumnType("datetime2");
@@ -248,11 +242,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Loan", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
-
-                b.Property<int>("Action")
-                    .HasColumnType("int");
 
                 b.Property<Guid>("BookId")
                     .HasColumnType("uniqueidentifier");
@@ -265,12 +255,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
 
                 b.Property<DateOnly>("DueDate")
                     .HasColumnType("date");
-
-                b.Property<bool>("IsActive")
-                    .HasColumnType("bit");
-
-                b.Property<bool>("IsOverdue")
-                    .HasColumnType("bit");
 
                 b.Property<int>("RenewalCount")
                     .HasColumnType("int");
@@ -293,6 +277,10 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.HasIndex("BookId");
+
+                b.HasIndex("DueDate");
+
+                b.HasIndex("Status");
 
                 b.HasIndex("UserId");
 
@@ -358,7 +346,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Role", b =>
             {
                 b.Property<Guid>("Id")
-                    .ValueGeneratedOnAdd()
                     .HasColumnType("uniqueidentifier");
 
                 b.Property<int>("Name")
