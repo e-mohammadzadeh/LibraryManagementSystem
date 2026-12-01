@@ -98,39 +98,4 @@ public class FineRepository : IFineRepository
 			_ => throw new ArgumentOutOfRangeException(nameof(filter), filter, null)
 		};
 	}
-
-
-
-	public static class FineCalculator
-	{
-		public static decimal CalculateAmount(int overdueDays)
-		{
-			if (overdueDays <= 0) return 0m;
-
-			var fixedDays = Math.Min(
-				overdueDays,
-				ValidationConstants.FixedRateDays);
-
-			var total = fixedDays * ValidationConstants.InitialDailyRate;
-
-			if (overdueDays <= ValidationConstants.FixedRateDays)
-				return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
-
-			var geometricDays = overdueDays - ValidationConstants.FixedRateDays;
-
-			var dailyRate = ValidationConstants.InitialDailyRate;
-
-			for (var day = 0; day < geometricDays; day++)
-			{
-				total += dailyRate;
-
-				if (total >= ValidationConstants.MaxUnpaidFineThreshold)
-					return ValidationConstants.MaxUnpaidFineThreshold;
-
-				dailyRate *= ValidationConstants.GeometricRatio;
-			}
-
-			return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
-		}
-	}
 }

@@ -7,6 +7,7 @@ using LibraryManagementSystem.Infrastructure.DTOs.Fine;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using LibraryManagementSystem.Infrastructure.ValueObjects;
 
 namespace LibraryManagementSystem.Application.Services;
 
@@ -45,23 +46,27 @@ public class FineManagementService : IFineManagementService
 
 		if (loan.ReturnDate <= loan.DueDate) return ServiceResult<FineDto>.Fail(Messages.NoFine);
 
-		var existing = _fineRepository.GetByLoanId(loanId, FineFilter.Unpaid);
+		var existing = _fineRepository.GetByLoanId(loanId, FineFilter.All);
 		if (existing.Count > 0) return ServiceResult<FineDto>.Fail(Messages.FineAlreadyExists);
+
+		var overdueDays = loan.ReturnDate.Value.DayNumber - loan.DueDate.DayNumber;
 
 		var fine = new Fine
 		{
-			Loan = loan,
 			LoanId = loanId,
 			UserId = loan.UserId,
-			OverdueDays = loan.ReturnDate.Value.DayNumber - loan.DueDate.DayNumber,
+			OverdueDays = overdueDays,
+			Money = Money.Create(CalculateAmount(overdueDays)),
+			Status = FineStatus.Unpaid,
+			PaidAt = null,
 			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
 		};
 
 		_fineRepository.Add(fine);
-
+		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
 		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
-		if (fine.Money >= ValidationConstants.MaxUnpaidFineThreshold ||
-		    totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
+		
+		if (totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
 		{
 			var user = _userRepository.GetById(loan.UserId, EntityFilter.Active);
 			if (user is not null && !user.ShouldRemove)
@@ -71,9 +76,7 @@ public class FineManagementService : IFineManagementService
 					string.Format(Messages.UserEligibleForRemoval, user.Person.FirstName, user.Person.LastName));
 			}
 		}
-
-		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
-
+		
 		return ServiceResult<FineDto>.Ok(fine.ToDto(), Messages.FineCreatedSuccessfully);
 	}
 
@@ -160,15 +163,54 @@ public class FineManagementService : IFineManagementService
 		}
 
 		fine.Status = FineStatus.Paid;
-		fine.PaidAt = DateOnly.FromDateTime(DateTime.Today);
-		fine.UpdatedAt = DateTime.Now;
+		fine.PaidAt = DateOnly.FromDateTime(DateTime.UtcNow);
 	}
 
 
 	private static void Waive(Fine fine)
 	{
-		if (fine.Status == FineStatus.Paid) throw new InvalidOperationException("Cannot waive an already paid fine.");
-		fine.Status = FineStatus.Waived;
-		fine.UpdatedAt = DateTime.Now;
+		switch (fine.Status)
+		{
+			case FineStatus.Paid:
+				throw new InvalidOperationException("Cannot waive an already paid fine.");
+			case FineStatus.Waived:
+				throw new InvalidOperationException("Fine has already been waived.");
+			default:
+				fine.Status = FineStatus.Waived;
+				fine.PaidAt = null;
+				break;
+		}
+	}
+
+
+
+	public static decimal CalculateAmount(int overdueDays) {
+		if (overdueDays <= 0)
+			return 0m;
+
+		var fixedDays = Math.Min(
+			overdueDays,
+			ValidationConstants.FixedRateDays);
+
+		var total = fixedDays * ValidationConstants.InitialDailyRate;
+
+		if (overdueDays <= ValidationConstants.FixedRateDays)
+			return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
+
+		var geometricDays = overdueDays - ValidationConstants.FixedRateDays;
+
+		var dailyRate = ValidationConstants.InitialDailyRate;
+
+		for (var day = 0; day < geometricDays; day++)
+		{
+			total += dailyRate;
+
+			if (total >= ValidationConstants.MaxUnpaidFineThreshold)
+				return ValidationConstants.MaxUnpaidFineThreshold;
+
+			dailyRate *= ValidationConstants.GeometricRatio;
+		}
+
+		return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
 	}
 }
