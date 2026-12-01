@@ -14,8 +14,6 @@ public class FineDto
 	public Money Money { get; init; } = null!;
 	public FineStatus Status { get; init; }
 	public string Reason { get; init; } = null!;
-	public FineHistoryAction Action { get; init; }
-	public string ActionDisplay => Action.GetDefaultDescription();
 	public DateTime CreatedAt { get; init; }
 	public DateTime? UpdatedAt { get; init; }
 	public DateOnly? PaidAt { get; init; }

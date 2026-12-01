@@ -310,8 +310,8 @@ public static class Messages
 	public const string EnterEmailPrompt = "Enter your email address";
 	public const string EnterPasswordPrompt = "Enter your {0} password";
 	public const string PasswordConfirmation = "Confirm new password";
-	public const string FineIdForPay = "Enter Fine ID to pay";
-	public const string FineIdForWaive = "Enter Fine ID to waive";
+	public const string FineNumberForPay = "Enter Fine number to pay";
+	public const string FineNumberForWaive = "Enter Fine number to waive";
 	public const string ConfirmToPay = "Are you sure you want to pay this fine";
 	public const string ConfirmToWaive = "Are you sure you want to waive this fine";
 	public const string EnterYearForRenewMembership = "Enter number of years to renew (default 1)";

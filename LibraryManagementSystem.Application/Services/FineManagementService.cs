@@ -107,7 +107,7 @@ public class FineManagementService : IFineManagementService
 	}
 
 
-	public ServiceResult<FineDto> WaiveFine(Guid fineId)
+	public ServiceResult<FineDto> WaiveFine(Guid fineId, ICurrentUserSession session)
 	{
 		if (!_authorization.HasPermission(Permission.WaiveFine))
 			return ServiceResult<FineDto>.Fail(Messages.AdminOnlyWaive);
@@ -118,6 +118,7 @@ public class FineManagementService : IFineManagementService
 		try
 		{
 			Waive(fine);
+			fine.UpdatedByUserId = session.CurrentUser.Id;
 			_fineRepository.Update(fine);
 
 			Pay(fine);

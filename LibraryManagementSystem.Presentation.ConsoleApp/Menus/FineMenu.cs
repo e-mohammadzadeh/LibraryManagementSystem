@@ -13,7 +13,7 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 public static class FineMenu
 {
 	public static void FineMenuController(IFineManagementService fineManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session,
+		IUserManagementService userManagementService, ICurrentUserSession session,
 		LibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
 	{
 		if (!authorization.HasAnyPermission(Permission.ViewFine,
@@ -86,7 +86,7 @@ public static class FineMenu
 		Console.Clear();
 		FinePrinter.PrintTable(unpaidFines);
 
-		var selection = ConsoleHelper.ReadInt(Messages.FineIdForPay, 1, unpaidFines.Count);
+		var selection = ConsoleHelper.ReadInt(Messages.FineNumberForPay, 1, unpaidFines.Count);
 		if (selection is null) return;
 
 		var fineToPay = unpaidFines[selection.Value - 1];
@@ -112,7 +112,7 @@ public static class FineMenu
 		Console.Clear();
 		FinePrinter.PrintTable(unpaidFines);
 
-		var selection = ConsoleHelper.ReadInt(Messages.FineIdForWaive, 1, unpaidFines.Count);
+		var selection = ConsoleHelper.ReadInt(Messages.FineNumberForWaive, 1, unpaidFines.Count);
 		if (selection is null) return;
 
 		var fineToWaive = unpaidFines[selection.Value - 1];
@@ -120,13 +120,13 @@ public static class FineMenu
 		var confirm = ConsoleHelper.ReadYesNo(Messages.ConfirmToWaive);
 		if (confirm != true) return;
 
-		var waiveResult = fineManagementService.WaiveFine(fineToWaive.Id);
+		var waiveResult = fineManagementService.WaiveFine(fineToWaive.Id, session);
 		ConsoleHelper.ShowResult(waiveResult);
 	}
 
 
 	private static void ViewFines(IFineManagementService fineManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+		IUserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
 	{
 		while (true)
 		{
@@ -197,7 +197,7 @@ public static class FineMenu
 
 
 	private static void BrowseFinesByUser(IFineManagementService fineManagementService,
-		UserManagementService userManagementService, IMenuService menuService)
+		IUserManagementService userManagementService, IMenuService menuService)
 	{
 		var user = MenuHelper.SelectUser(userManagementService.GetAllUsers(),
 			users => UserPrinter.PrintTable(users));
