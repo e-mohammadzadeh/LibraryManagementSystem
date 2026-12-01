@@ -11,6 +11,8 @@ public class FineConfiguration : IEntityTypeConfiguration<Fine>
 	{
 		builder.HasKey(f => f.Id);
 
+		builder.Property(f => f.Id).ValueGeneratedNever();
+
 		builder.HasOne(f => f.Loan)
 			.WithMany()
 			.HasForeignKey(f => f.LoanId)
@@ -22,12 +24,12 @@ public class FineConfiguration : IEntityTypeConfiguration<Fine>
 			.OnDelete(DeleteBehavior.Restrict);
 
 		builder.HasIndex(f => f.LoanId).IsUnique();
+		builder.HasIndex(f => f.UserId);
 		builder.Property(f => f.OverdueDays).IsRequired();
 		builder.Property(f => f.Money).HasConversion(money => money.Amount, amount => Money.Create(amount))
 			.HasPrecision(18, 2).IsRequired();
 		builder.Property(f => f.Status).IsRequired();
 		builder.Property(f => f.PaidAt);
 		builder.Property(f => f.Reason).IsRequired().HasMaxLength(500);
-		builder.Property(f => f.Action).IsRequired();
 	}
 }

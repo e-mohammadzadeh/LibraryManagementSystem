@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -24,19 +23,10 @@ public class FineRepository : IFineRepository
 		ArgumentNullException.ThrowIfNull(fine);
 
 		fine.Id = Guid.CreateVersion7();
-		fine.Money = Money.Create(FineCalculator(fine.OverdueDays));
-		fine.Status = FineStatus.Unpaid;
-		fine.PaidAt = null;
 		fine.CreatedAt = DateTime.UtcNow;
-
-		var loan = fine.Loan;
-		fine.Loan = null!;
 
 		Context.Fines.Add(fine);
 		Context.SaveChanges();
-		Context.Entry(fine).State = EntityState.Detached;
-
-		fine.Loan = loan;
 	}
 
 
@@ -56,12 +46,12 @@ public class FineRepository : IFineRepository
 		[.. Query(filter).Where(f => f.UserId == id).OrderByDescending(f => f.CreatedAt)];
 
 
-	public decimal GetAmount(Guid userId, FineFilter filter = FineFilter.Unpaid)
+	public decimal GetTotalAmount(Guid userId, FineFilter filter = FineFilter.Unpaid)
 	{
 		var amounts = ApplyFilter(Context.Fines.AsNoTracking(), filter)
 			.Where(f => f.UserId == userId)
 			.Select(f => f.Money)
-			.ToList();
+			.AsEnumerable();
 
 		return amounts.Sum(m => (decimal)m);
 	}
@@ -76,14 +66,14 @@ public class FineRepository : IFineRepository
 	{
 		ArgumentNullException.ThrowIfNull(fine);
 
-		var tracked = Context.Fines.FirstOrDefault(f => f.Id == fine.Id) ?? throw new NotFoundException("Fine", fine.Id);
+		var tracked = Context.Fines.FirstOrDefault(f => f.Id == fine.Id) ??
+		              throw new NotFoundException("Fine", fine.Id);
 
 		tracked.OverdueDays = fine.OverdueDays;
 		tracked.Money = fine.Money;
 		tracked.Status = fine.Status;
 		tracked.PaidAt = fine.PaidAt;
 		tracked.Reason = fine.Reason;
-		tracked.Action = fine.Action;
 		tracked.UpdatedAt = DateTime.UtcNow;
 		tracked.UpdatedByUserId = fine.UpdatedByUserId;
 
@@ -110,21 +100,37 @@ public class FineRepository : IFineRepository
 	}
 
 
-	private static decimal FineCalculator(int overdueDays)
+
+	public static class FineCalculator
 	{
-		if (overdueDays <= 0) return 0m;
+		public static decimal CalculateAmount(int overdueDays)
+		{
+			if (overdueDays <= 0) return 0m;
 
-		var flatTotal = Math.Min(overdueDays, ValidationConstants.FixedRateDays) * ValidationConstants.InitialDailyRate;
+			var fixedDays = Math.Min(
+				overdueDays,
+				ValidationConstants.FixedRateDays);
 
-		if (overdueDays <= ValidationConstants.FixedRateDays)
-			return Math.Min(flatTotal, ValidationConstants.MaxUnpaidFineThreshold);
+			var total = fixedDays * ValidationConstants.InitialDailyRate;
 
-		var geometricDays = overdueDays - ValidationConstants.FixedRateDays;
-		var geometricTotal = ValidationConstants.InitialDailyRate *
-		                     ((decimal)Math.Pow((double)ValidationConstants.GeometricRatio, geometricDays) - 1m) /
-		                     (ValidationConstants.GeometricRatio - 1m);
+			if (overdueDays <= ValidationConstants.FixedRateDays)
+				return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
 
-		var total = flatTotal + geometricTotal;
-		return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
+			var geometricDays = overdueDays - ValidationConstants.FixedRateDays;
+
+			var dailyRate = ValidationConstants.InitialDailyRate;
+
+			for (var day = 0; day < geometricDays; day++)
+			{
+				total += dailyRate;
+
+				if (total >= ValidationConstants.MaxUnpaidFineThreshold)
+					return ValidationConstants.MaxUnpaidFineThreshold;
+
+				dailyRate *= ValidationConstants.GeometricRatio;
+			}
+
+			return Math.Min(total, ValidationConstants.MaxUnpaidFineThreshold);
+		}
 	}
 }

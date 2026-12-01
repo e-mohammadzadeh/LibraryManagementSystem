@@ -14,7 +14,6 @@ public class Fine
 	public FineStatus Status { get; set; }
 	public DateOnly? PaidAt { get; set; }
 	public string Reason { get; set; } = string.Empty;
-	public FineHistoryAction Action { get; set; }
 	public DateTime CreatedAt { get; set; }
 	public DateTime? UpdatedAt { get; set; }
 	public Guid? UpdatedByUserId { get; set; }

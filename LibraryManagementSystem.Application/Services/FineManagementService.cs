@@ -55,12 +55,11 @@ public class FineManagementService : IFineManagementService
 			UserId = loan.UserId,
 			OverdueDays = loan.ReturnDate.Value.DayNumber - loan.DueDate.DayNumber,
 			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
-			Action = FineHistoryAction.CreateFine
 		};
 
 		_fineRepository.Add(fine);
 
-		var totalUnpaid = _fineRepository.GetAmount(loan.UserId, FineFilter.Unpaid);
+		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
 		if (fine.Money >= ValidationConstants.MaxUnpaidFineThreshold ||
 		    totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
 		{
@@ -147,7 +146,7 @@ public class FineManagementService : IFineManagementService
 		[.. _fineRepository.GetByUserId(userId, filter).Select(fine => fine.ToDto())];
 
 
-	public decimal GetTotalUnpaidAmount(Guid userId) => _fineRepository.GetAmount(userId, FineFilter.Unpaid);
+	public decimal GetTotalUnpaidAmount(Guid userId) => _fineRepository.GetTotalAmount(userId, FineFilter.Unpaid);
 
 
 	private static void Pay(Fine fine)
@@ -163,7 +162,6 @@ public class FineManagementService : IFineManagementService
 		fine.Status = FineStatus.Paid;
 		fine.PaidAt = DateOnly.FromDateTime(DateTime.Today);
 		fine.UpdatedAt = DateTime.Now;
-		fine.Action = FineHistoryAction.FinePaid;
 	}
 
 
@@ -172,6 +170,5 @@ public class FineManagementService : IFineManagementService
 		if (fine.Status == FineStatus.Paid) throw new InvalidOperationException("Cannot waive an already paid fine.");
 		fine.Status = FineStatus.Waived;
 		fine.UpdatedAt = DateTime.Now;
-		fine.Action = FineHistoryAction.FineWaived;
 	}
 }
