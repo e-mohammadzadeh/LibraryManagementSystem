@@ -201,16 +201,16 @@ public static class Program
 		var menuService = sp.GetRequiredService<IMenuService>();
 
 		Console.Clear();
-		if (!SafeRun.TryGet(() => LoginMenu.ShowLoginMenu(authService), "Login", out var loggedInUser)) return true;
+		var loggedInUser = LoginMenu.ShowLoginMenu(authService);
 
 		ConsoleHelper.Pause();
 		if (loggedInUser is null) return false;
 
 		while (true)
 		{
-			if (SafeRun.TryGet(() => MainMenu.MainMenuController(authorService, translatorService, userService,
-				    bookService, loanService, fineService, authService, currentUserSession, authorization,
-				    statisticsService, auditLogService, roleService, menuService), "Main menu", out var result))
+			var result = MainMenu.MainMenuController(authorService, translatorService, userService,
+				bookService, loanService, fineService, authService, currentUserSession, authorization,
+				statisticsService, auditLogService, roleService, menuService);
 			{
 				if (result == MainMenuResult.Exit) return false;
 

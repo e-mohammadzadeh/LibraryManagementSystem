@@ -1,19 +1,23 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.Enums;
 
 namespace LibraryManagementSystem.Domain.Rules;
 
 public class LoanRenewalRules
 {
-	public static bool CanRenew(Loan loan, out string errorMessage)
-	{
-		if (loan.ReturnDate.HasValue)
+	public static bool CanRenew(Loan loan, out string errorMessage) {
+		ArgumentNullException.ThrowIfNull(loan);
+
+		if (loan.Status != LoanStatus.Borrowed || loan.ReturnDate.HasValue)
 		{
-			errorMessage = "Returned books cannot be renewed.";
+			errorMessage = "Only borrowed loans can be renewed.";
 			return false;
 		}
 
-		if (loan.IsOverdue)
+		var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
+		if (loan.DueDate < today)
 		{
 			errorMessage = "Overdue loans cannot be renewed. Please return the book and pay any applicable fine.";
 			return false;

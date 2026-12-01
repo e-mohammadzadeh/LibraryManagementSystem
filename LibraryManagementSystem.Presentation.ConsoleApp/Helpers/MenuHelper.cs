@@ -281,15 +281,9 @@ public static class MenuHelper
 		ICurrentUserSession session)
 	{
 		ConsoleHelper.ClearConsole();
-
-		var shown = SafeRun.Try(() =>
-		{
-			if (authorization.CanAccessStatistics())
-				Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				PrintCurrentUserOnly(session.CurrentUser);
-		}, "Menu header");
-
-		if (!shown) PrintCurrentUserOnly(session.CurrentUser);
+		if (authorization.CanAccessStatistics())
+			Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
+		else
+			PrintCurrentUserOnly(session.CurrentUser);
 	}
 }

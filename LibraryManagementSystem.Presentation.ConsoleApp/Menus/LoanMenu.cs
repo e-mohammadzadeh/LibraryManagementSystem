@@ -29,11 +29,7 @@ public static class LoanMenu
 		var continueProgram = true;
 		while (continueProgram)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (LoanMenuList(menuService))
 			{
 				case "loans.borrow":

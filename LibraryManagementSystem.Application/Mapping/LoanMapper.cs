@@ -21,7 +21,6 @@ public static class LoanMapper
 			ReturnDate = loan.ReturnDate,
 			Status = loan.Status,
 			RenewalCount = loan.RenewalCount,
-			IsOverdue = loan.IsOverdue,
 			CreatedAt = loan.CreatedAt,
 			UpdatedAt = loan.UpdatedAt
 		};

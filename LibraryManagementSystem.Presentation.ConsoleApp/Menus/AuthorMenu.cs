@@ -39,35 +39,31 @@ public class AuthorMenu
 				case "authors.add":
 				{
 					if (!authorization.HasPermission(Permission.AddContributor)) break;
-					SafeRun.Screen(() => AddAuthor(authorManagementService), "Add author");
+					AddAuthor(authorManagementService);
 					break;
 				}
 				case "authors.edit":
 				{
 					if (!authorization.HasPermission(Permission.EditContributor)) break;
-					SafeRun.Screen(() => EditAuthor(authorManagementService, authorization, session, menuService),
-						"Edit author");
+					EditAuthor(authorManagementService, authorization, session, menuService);
 					break;
 				}
 				case "authors.remove":
 				{
 					if (!authorization.HasPermission(Permission.RemoveContributor)) break;
-					SafeRun.Screen(() => RemoveAuthor(authorManagementService, authorization, session),
-						"Remove author");
+					RemoveAuthor(authorManagementService, authorization, session);
 					break;
 				}
 				case "authors.search":
 				{
 					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
 						break;
-					SafeRun.Screen(() => SearchAuthor(authorManagementService, authorization, menuService),
-						"Search authors");
+					SearchAuthor(authorManagementService, authorization, menuService);
 					break;
 				}
 				case "authors.sort":
 				{
-					SafeRun.Screen(() => SortAuthors(authorManagementService, menuService, authorization),
-						"Sort authors");
+					SortAuthors(authorManagementService, menuService, authorization);
 					break;
 				}
 				case "authors.view":
@@ -75,9 +71,7 @@ public class AuthorMenu
 					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
 						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
 						break;
-					SafeRun.Screen(
-						() => ViewAuthors(authorManagementService, menuService, authorization, session,
-							statisticsService), "View authors");
+					ViewAuthors(authorManagementService, menuService, authorization, session, statisticsService);
 					break;
 				}
 				case "authors.back":

@@ -26,7 +26,7 @@ public static class AuditLogMenu
 					if (!authorization.HasPermission(Permission.ViewAuditLog))
 						break;
 
-					SafeRun.Screen(() => AuditLogPrinter.PrintTable(auditLogManagementService.GetAll()), "View audit log");
+					AuditLogPrinter.PrintTable(auditLogManagementService.GetAll());
 					break;
 				}
 				case "auditLog.back":
