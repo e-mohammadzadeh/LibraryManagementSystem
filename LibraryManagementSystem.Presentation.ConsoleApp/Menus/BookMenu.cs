@@ -33,60 +33,48 @@ public static class BookMenu
 
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (BookMenuList(menuService))
 			{
 				case "books.add":
 				{
 					if (!authorization.HasPermission(Permission.AddBook)) break;
-					Console.Clear();
-					AddBook(authorManagementService, translatorManagementService, bookManagementService, session);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(
+						() => AddBook(authorManagementService, translatorManagementService, bookManagementService,
+							session), "Add book");
 					break;
 				}
 				case "books.edit":
 				{
 					if (!authorization.HasPermission(Permission.EditBook)) break;
-					Console.Clear();
-					EditBook(authorManagementService, menuService, translatorManagementService, bookManagementService,
-						session);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => EditBook(authorManagementService, menuService, translatorManagementService,
+						bookManagementService,
+						session), "Edit book");
 					break;
 				}
 				case "books.remove":
 				{
 					if (!authorization.HasPermission(Permission.RemoveBook)) break;
-					Console.Clear();
-					RemoveBook(bookManagementService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => RemoveBook(bookManagementService), "Remove book");
 					break;
 				}
 				case "books.search":
 				{
 					if (!authorization.HasPermission(Permission.SearchBook)) break;
-					Console.Clear();
-					SearchBook(bookManagementService, authorization, menuService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => SearchBook(bookManagementService, authorization, menuService), "Search books");
 					break;
 				}
 				case "books.sort":
 				{
-					Console.Clear();
-					SortBook(bookManagementService, authorization, menuService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => SortBook(bookManagementService, authorization, menuService), "Sort books");
 					break;
 				}
 				case "books.view":
 				{
 					if (!authorization.HasAnyPermission(Permission.ViewBookDetails, Permission.ViewAllBooks)) return;
-					Console.Clear();
-					ViewBooks(bookManagementService, loanManagementService, authorization, session, statisticsService,
-						menuService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => ViewBooks(bookManagementService, loanManagementService, authorization, session,
+						statisticsService,
+						menuService), "View books");
 					break;
 				}
 				case "books.back":
@@ -255,34 +243,43 @@ public static class BookMenu
 			BookPrinter.PrintDetails(desiredBook);
 			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", menuService.GetChildren("books.edit"),
 				Messages.EditMenuQuestion);
-			switch (selectedItem)
-			{
-				case null:
-					return;
-				case "books.edit.back":
-					ConsoleHelper.ShowInfo(string.Format(Messages.EditCancelled, "Book"));
-					return;
-			}
 
 			var updated = true;
 
 			switch (selectedItem)
 			{
+				case null:
+					return;
+
+				case "books.edit.back":
+				{
+					ConsoleHelper.ShowInfo(string.Format(Messages.EditCancelled, "Book"));
+					return;
+				}
 				case "books.edit.title":
 				{
-					var value = ConsoleHelper.GetValidName("\nEnter the new book name",
-						ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength);
-					if (value != null)
-						desiredBook.Title = value;
-					else
-						updated = false;
+					SafeRun.Screen(() =>
+					{
+						var value = ConsoleHelper.GetValidName("\nEnter the new book name",
+							ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength);
+						if (value != null)
+							desiredBook.Title = value;
+						else
+							updated = false;
+					}, "Edit book title");
 					break;
 				}
 				case "books.edit.isbn":
 				{
-					var value = ConsoleHelper.ReadISBN("\nEnter the new ISBN");
-					if (value != null)
+					SafeRun.Screen(() =>
 					{
+						var value = ConsoleHelper.ReadISBN("\nEnter the new ISBN");
+						if (value is null)
+						{
+							updated = false;
+							return;
+						}
+
 						try
 						{
 							desiredBook.ISBN = ISBN.Create(value);
@@ -290,89 +287,119 @@ public static class BookMenu
 						catch (ValidationException ex)
 						{
 							ConsoleHelper.ShowError("Invalid ISBN. Please enter a valid ISBN.");
-							ConsoleHelper.Pause();
-							continue;
+							updated = false;
 						}
-					}
-					else
-						updated = false;
-
+					}, "Edit book ISBN");
 					break;
 				}
 				case "books.edit.authors":
 				{
-					var value = AuthorSubMenu(desiredBook.Id, authorManagementService, bookManagementService,
-						menuService);
-					if (value != null)
-						desiredBook.Authors = value;
+					if (SafeRun.TryGet(
+						    () => AuthorSubMenu(desiredBook.Id, authorManagementService, bookManagementService,
+							    menuService), "Edit book authors", out var authors))
+					{
+						if (authors is not null)
+							desiredBook.Authors = authors;
+						else
+							updated = false;
+					}
 					else
+					{
 						updated = false;
+					}
+
 					break;
 				}
 				case "books.edit.translator":
 				{
-					var value = TranslatorSubMenu(desiredBook.Id, translatorManagementService, menuService,
-						bookManagementService);
-					if (value != null)
+					if (SafeRun.TryGet(
+						    () => TranslatorSubMenu(desiredBook.Id, translatorManagementService, menuService,
+							    bookManagementService), "Edit book translators", out var translators))
 					{
-						var (newTranslators, newLanguage) = value.Value;
-						desiredBook.Translators = newTranslators;
-						if (newLanguage != null) desiredBook.TranslatedLanguage = newLanguage.Value;
+						if (translators is not null)
+						{
+							var (newTranslators, newLanguage) = translators.Value;
+							desiredBook.Translators = newTranslators;
+							if (newLanguage is not null) desiredBook.TranslatedLanguage = newLanguage;
+						}
+						else
+						{
+							updated = false;
+						}
 					}
 					else
+					{
 						updated = false;
+					}
 
 					break;
 				}
 				case "books.edit.publish-date":
 				{
-					var value = ConsoleHelper.GetValidDate("\nEnter the new publish date");
-					if (value != null)
-						desiredBook.PublishDate = value.Value;
-					else
+					if (!SafeRun.Try(() =>
+					    {
+						    var value = ConsoleHelper.GetValidDate("\nEnter the new publish date");
+						    if (value != null)
+							    desiredBook.PublishDate = value.Value;
+						    else
+							    updated = false;
+					    }, "Edit book publish date"))
 						updated = false;
 					break;
 				}
 				case "books.edit.total-copies":
 				{
-					var value = ConsoleHelper.ReadInt("\nEnter the new total copies", ValidationConstants.MinBookCopies,
-						ValidationConstants.MaxBookCopies);
-					if (value != null)
-						desiredBook.TotalCopies = value.Value;
-					else
+					if (!SafeRun.Try(() =>
+					    {
+						    var value = ConsoleHelper.ReadInt("\nEnter the new total copies",
+							    ValidationConstants.MinBookCopies,
+							    ValidationConstants.MaxBookCopies);
+						    if (value != null)
+							    desiredBook.TotalCopies = value.Value;
+						    else
+							    updated = false;
+					    }, "Edit book total copies"))
 						updated = false;
-
 					break;
 				}
 				case "books.edit.genre":
 				{
-					ConsoleHelper.DisplayGenres();
-					var genreId = ConsoleHelper.ReadInt("\nEnter the new genre id", 1,
-						Enum.GetValues<Genre>().Length + 1);
-					if (genreId != null)
-						desiredBook.Genre = BookGenre.Create((Genre)(genreId - 1));
-					else
+					if (!SafeRun.Try(() =>
+					    {
+						    var genre = ConsoleHelper.ReadGenre("\nSelect the new genre");
+						    if (genre is not null)
+							    desiredBook.Genre = BookGenre.Create(genre.Value);
+						    else
+							    updated = false;
+					    }, "Edit book genre"))
 						updated = false;
 					break;
 				}
 				case "books.edit.publisher":
 				{
-					var value = ConsoleHelper.GetValidName("\nEnter the new publisher",
-						ValidationConstants.MinPublisherNameLength, ValidationConstants.MaxPublisherNameLength);
-					if (value != null)
-						desiredBook.Publisher = value;
-					else
+					if (!SafeRun.Try(() =>
+					    {
+						    var value = ConsoleHelper.GetValidName("\nEnter the new publisher",
+							    ValidationConstants.MinPublisherNameLength, ValidationConstants.MaxPublisherNameLength);
+						    if (value != null)
+							    desiredBook.Publisher = value;
+						    else
+							    updated = false;
+					    }, "Edit book publisher"))
 						updated = false;
 					break;
 				}
 				case "books.edit.description":
 				{
-					var value = ConsoleHelper.ReadString("\nEnter the new description");
-					if (value != null)
-						desiredBook.Description = value;
-					else
+					if (!SafeRun.Try(() =>
+					    {
+						    var value = ConsoleHelper.ReadString("\nEnter the new description");
+						    if (value != null)
+							    desiredBook.Description = value;
+						    else
+							    updated = false;
+					    }, "Edit book description"))
 						updated = false;
-
 					break;
 				}
 				default:
@@ -384,15 +411,17 @@ public static class BookMenu
 
 			if (updated)
 			{
-				var result = bookManagementService.UpdateBook(desiredBook, session.CurrentUser.Id);
-				ConsoleHelper.ShowResult(result);
+				if (SafeRun.TryGet(() => bookManagementService.UpdateBook(desiredBook, session.CurrentUser.Id),
+					    "Update book", out var result))
+					ConsoleHelper.ShowResult(result);
 			}
 
 			var choice = ConsoleHelper.ReadYesNo(Messages.EditContinuesQuestion);
 			if (choice != true) return;
 
-			var refreshedBook = bookManagementService.GetBookById(desiredBook.Id);
-			if (refreshedBook is not null) desiredBook = refreshedBook;
+			if (SafeRun.TryGet(() => bookManagementService.GetBookById(desiredBook.Id), "Reload book",
+				    out var refreshedBook) && refreshedBook is not null)
+				desiredBook = refreshedBook;
 		}
 	}
 
@@ -508,7 +537,9 @@ public static class BookMenu
 		{
 			case "books.edit.translator.add":
 			{
-				var allTranslators = translatorManagementService.GetAllTranslators();
+				if (!SafeRun.TryGet(() => translatorManagementService.GetAllTranslators(), "Edit book - add translator",
+					    out var allTranslators) || allTranslators is null)
+					return null;
 				if (allTranslators.Count == 0)
 				{
 					ConsoleHelper.ShowWarning(Messages.NotAvailableTranslator);
@@ -557,7 +588,9 @@ public static class BookMenu
 			}
 			case "books.edit.translator.replace":
 			{
-				var allTranslators = translatorManagementService.GetAllTranslators();
+				if (!SafeRun.TryGet(() => translatorManagementService.GetAllTranslators(),
+					    "Edit book - replace translator", out var allTranslators) || allTranslators is null)
+					return null;
 				if (allTranslators.Count == 0)
 				{
 					ConsoleHelper.ShowWarning(Messages.NotAvailableTranslator);

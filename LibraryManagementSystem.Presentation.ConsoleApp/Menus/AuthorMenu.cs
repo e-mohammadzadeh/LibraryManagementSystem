@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Authorization;
+﻿using System.Runtime.InteropServices;
+using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
@@ -32,52 +33,41 @@ public class AuthorMenu
 
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (AuthorMenuList(menuService))
 			{
 				case "authors.add":
 				{
 					if (!authorization.HasPermission(Permission.AddContributor)) break;
-
-					Console.Clear();
-					AddAuthor(authorManagementService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => AddAuthor(authorManagementService), "Add author");
 					break;
 				}
 				case "authors.edit":
 				{
 					if (!authorization.HasPermission(Permission.EditContributor)) break;
-					Console.Clear();
-					EditAuthor(authorManagementService, authorization, session, menuService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => EditAuthor(authorManagementService, authorization, session, menuService),
+						"Edit author");
 					break;
 				}
 				case "authors.remove":
 				{
 					if (!authorization.HasPermission(Permission.RemoveContributor)) break;
-					Console.Clear();
-					RemoveAuthor(authorManagementService, authorization, session);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => RemoveAuthor(authorManagementService, authorization, session),
+						"Remove author");
 					break;
 				}
 				case "authors.search":
 				{
 					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
 						break;
-					Console.Clear();
-					SearchAuthor(authorManagementService, authorization, menuService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => SearchAuthor(authorManagementService, authorization, menuService),
+						"Search authors");
 					break;
 				}
 				case "authors.sort":
 				{
-					Console.Clear();
-					SortAuthors(authorManagementService, menuService, authorization);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(() => SortAuthors(authorManagementService, menuService, authorization),
+						"Sort authors");
 					break;
 				}
 				case "authors.view":
@@ -85,9 +75,9 @@ public class AuthorMenu
 					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
 						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
 						break;
-					Console.Clear();
-					ViewAuthors(authorManagementService, menuService, authorization, session, statisticsService);
-					ConsoleHelper.Pause();
+					SafeRun.Screen(
+						() => ViewAuthors(authorManagementService, menuService, authorization, session,
+							statisticsService), "View authors");
 					break;
 				}
 				case "authors.back":

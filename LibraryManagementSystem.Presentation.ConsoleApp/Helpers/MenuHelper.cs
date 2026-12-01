@@ -148,7 +148,8 @@ public static class MenuHelper
 	}
 
 
-	public static string? DisplayMenu(string title, IReadOnlyList<MenuOptionDto> items, string prompt = Messages.MainMenuQuestion)
+	public static string? DisplayMenu(string title, IReadOnlyList<MenuOptionDto> items,
+		string prompt = Messages.MainMenuQuestion)
 	{
 		if (items.Count == 0) return null;
 
@@ -273,5 +274,22 @@ public static class MenuHelper
 			2 => SortDirection.Descending,
 			_ => null
 		};
+	}
+
+
+	public static void PrintHeader(IAuthorizationService authorization, LibraryStatisticsService statisticsService,
+		ICurrentUserSession session)
+	{
+		ConsoleHelper.ClearConsole();
+
+		var shown = SafeRun.Try(() =>
+		{
+			if (authorization.CanAccessStatistics())
+				Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
+			else
+				PrintCurrentUserOnly(session.CurrentUser);
+		}, "Menu header");
+
+		if (!shown) PrintCurrentUserOnly(session.CurrentUser);
 	}
 }

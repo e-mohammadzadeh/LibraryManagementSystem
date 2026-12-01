@@ -33,4 +33,20 @@ public static class SafeRun
 			return false;
 		}
 	}
+
+
+	public static void Screen(Action action, string operation)
+	{
+		Console.Clear();
+		try
+		{
+			action();
+		}
+		catch (Exception ex)
+		{
+			ErrorReporter.Report(ex, operation);
+		}
+
+		ConsoleHelper.Pause();
+	}
 }

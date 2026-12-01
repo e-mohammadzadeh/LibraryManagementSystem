@@ -18,21 +18,15 @@ public static class AuditLogMenu
 
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (AuditLogMenuList(menuService))
 			{
 				case "auditLog.view":
 				{
 					if (!authorization.HasPermission(Permission.ViewAuditLog))
 						break;
-					Console.Clear();
-					var auditLogs = auditLogManagementService.GetAll();
-					AuditLogPrinter.PrintTable(auditLogs);
-					ConsoleHelper.Pause();
+
+					SafeRun.Screen(() => AuditLogPrinter.PrintTable(auditLogManagementService.GetAll()), "View audit log");
 					break;
 				}
 				case "auditLog.back":
