@@ -9,6 +9,8 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 	public void Configure(EntityTypeBuilder<AuditLog> builder)
 	{
 		builder.HasKey(a => a.Id);
+		builder.Property(a => a.Id).ValueGeneratedNever();
+
 		builder.Property(a => a.PerformedByUserId).IsRequired(false);
 		builder.Property(a => a.OccurredAt).IsRequired();
 		builder.Property(a => a.Action).IsRequired();

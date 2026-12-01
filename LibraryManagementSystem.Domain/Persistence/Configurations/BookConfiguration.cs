@@ -10,6 +10,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 	public void Configure(EntityTypeBuilder<Book> builder)
 	{
 		builder.HasKey(b => b.Id);
+		builder.Property(b => b.Id).ValueGeneratedNever();
 
 		builder.Property(b => b.Title).IsRequired().HasMaxLength(300);
 		builder.Property(b => b.ISBN).HasConversion(isbn => isbn.Value, value => ISBN.Create(value)).IsRequired()
@@ -23,5 +24,11 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 		builder.Property(b => b.Description).HasMaxLength(2000);
 		builder.Property(b => b.TotalCopies).IsRequired();
 		builder.Property(b => b.AvailableCopies).IsRequired();
+
+		builder.Property(b => b.IsRemoved).IsRequired();
+		builder.Property(b => b.CreatedAt).IsRequired();
+
+		builder.Property(b => b.UpdatedAt).IsRequired(false);
+		builder.Property(b => b.UpdatedByUserId).IsRequired(false);
 	}
 }

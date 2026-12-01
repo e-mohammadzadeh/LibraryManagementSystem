@@ -10,7 +10,6 @@ public class FineConfiguration : IEntityTypeConfiguration<Fine>
 	public void Configure(EntityTypeBuilder<Fine> builder)
 	{
 		builder.HasKey(f => f.Id);
-
 		builder.Property(f => f.Id).ValueGeneratedNever();
 
 		builder.HasOne(f => f.Loan)

@@ -18,5 +18,7 @@ public class BookTranslatorConfiguration : IEntityTypeConfiguration<BookTranslat
 		builder.HasOne(bt => bt.Translator)
 			.WithMany(t => t.BookTranslators)
 			.HasForeignKey(bt => bt.TranslatorId);
+
+		builder.Property(bt => bt.TranslationLanguage).IsRequired(false);
 	}
 }

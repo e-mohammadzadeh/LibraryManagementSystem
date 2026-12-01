@@ -59,7 +59,7 @@ public class AuditLogManagementService : IAuditLogManagementService
 	{
 		var auditLog = new AuditLog
 		{
-			PerformedByUserId = performedByUserId,
+			PerformedByUserId = performedByUserId == Guid.Empty ? null : performedByUserId,
 			Action = action,
 			EntityType = entityType,
 			EntityId = entityId,
