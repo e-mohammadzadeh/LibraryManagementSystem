@@ -19,11 +19,7 @@ public static class MainMenu
 	{
 		while (true)
 		{
-			Console.Clear();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (MainMenuList(menuService))
 			{
 				case "authors":

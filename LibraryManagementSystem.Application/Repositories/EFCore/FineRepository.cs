@@ -1,11 +1,9 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
-using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
-using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
@@ -84,7 +82,11 @@ public class FineRepository : IFineRepository
 	private IQueryable<Fine> Query(FineFilter filter) =>
 		ApplyFilter(Context.Fines
 			.AsNoTracking()
-			.Include(f => f.Loan), filter);
+			.Include(f => f.Loan)
+			.ThenInclude(l => l.User)
+			.ThenInclude(u => u.Person)
+			.Include(f => f.Loan)
+			.ThenInclude(l => l.Book), filter);
 
 
 	private static IQueryable<Fine> ApplyFilter(IQueryable<Fine> query, FineFilter filter)

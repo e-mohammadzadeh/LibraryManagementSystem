@@ -27,14 +27,13 @@ public class UserManagementService : IUserManagementService
 	private readonly IPasswordHasher _passwordHasher;
 	private readonly IAuthorizationService _authorization;
 	private readonly IAuditLogManagementService _auditLog;
-	protected readonly PersonUniquenessChecker _uniquenessChecker;
 	private readonly IUnitOfWork _unitOfWork;
 
 
 	public UserManagementService(PersonManagementService personService, IUserRepository userRepository,
 		IRoleRepository roleRepository, ILoanRepository loanRepository, IFineRepository fineRepository,
 		IPasswordHasher passwordHasher, IAuthorizationService authorization, IAuditLogManagementService auditLog,
-		PersonUniquenessChecker uniquenessChecker, IUnitOfWork unitOfWork)
+		IUnitOfWork unitOfWork)
 	{
 		_personService = personService;
 		_userRepository = userRepository;
@@ -44,7 +43,6 @@ public class UserManagementService : IUserManagementService
 		_passwordHasher = passwordHasher;
 		_authorization = authorization;
 		_auditLog = auditLog;
-		_uniquenessChecker = uniquenessChecker;
 		_unitOfWork = unitOfWork;
 	}
 
