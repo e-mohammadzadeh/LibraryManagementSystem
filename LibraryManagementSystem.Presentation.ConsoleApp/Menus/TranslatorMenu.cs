@@ -58,21 +58,23 @@ public class TranslatorMenu
 				}
 				case "translators.search":
 				{
-					Console.Clear();
+					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
+						break;
 					SearchTranslator(translatorManagementService, authorization, menuService);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "translators.sort":
 				{
-					Console.Clear();
 					SortTranslators(translatorManagementService, menuService, authorization);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "translators.view":
 				{
-					Console.Clear();
+					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
+						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
+						break;
 					ViewTranslators(translatorManagementService, menuService, authorization, session,
 						statisticsService);
 					ConsoleHelper.Pause();

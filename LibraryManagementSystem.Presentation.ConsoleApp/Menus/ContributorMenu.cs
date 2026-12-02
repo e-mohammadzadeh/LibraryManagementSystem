@@ -243,7 +243,6 @@ public abstract class ContributorMenu
 		while (true)
 		{
 			Console.Clear();
-
 			var selectedItem = MenuHelper.DisplayMenu($"SEARCHING {contributorName.ToUpper()} MENU",
 				menuService.GetChildren($"{menuIdPrefix}.search"), Messages.SearchMenuQuestion);
 
@@ -330,13 +329,6 @@ public abstract class ContributorMenu
 
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
-
 			var selectedItem = MenuHelper.DisplayMenu($"VIEW {contributorName.ToUpperInvariant()} MENU",
 				menuService.GetChildren($"{menuIdPrefix}.view"));
 
@@ -346,19 +338,18 @@ public abstract class ContributorMenu
 					return;
 
 				case var _ when selectedItem == $"{menuIdPrefix}.view.back":
+				{
 					ConsoleHelper.ShowInfo(backMessage);
 					return;
+				}
 
 				case var _ when selectedItem == $"{menuIdPrefix}.view.{contributorNameLower}-details":
 				{
 					if (!authorization.HasPermission(Permission.ViewContributorDetails)) break;
 
 					Console.Clear();
-
 					var contributor = selectContributor();
-
 					if (contributor is not null) ContributorPrinter.PrintDetails(contributor);
-
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -376,9 +367,7 @@ public abstract class ContributorMenu
 					if (!authorization.HasPermission(Permission.ViewAllContributors)) break;
 
 					Console.Clear();
-
 					var contributors = getAllContributors();
-
 					if (contributors.Count == 0)
 						ConsoleHelper.ShowWarning(unavailableMessage);
 					else if (authorization.HasPermission(Permission.ViewContributorDetails))
@@ -395,9 +384,7 @@ public abstract class ContributorMenu
 					if (!authorization.HasPermission(Permission.ViewRemovedContributors)) break;
 
 					Console.Clear();
-
 					var removedContributors = getRemovedContributors();
-
 					if (removedContributors.Count == 0)
 						ConsoleHelper.ShowWarning(unavailableRemovedMessage);
 					else

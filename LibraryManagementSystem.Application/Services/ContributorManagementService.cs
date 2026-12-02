@@ -111,7 +111,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		var dateValidation = Validator.ContributorDateValidator(dto.BirthDate, dto.DeathDate);
 		if (!dateValidation.IsValid) return ServiceResult<ContributorDto>.Fail(dateValidation.ErrorMessage!);
 
-		var entity = _repository.GetByPersonId(dto.Id, EntityFilter.Active);
+		var entity = _repository.GetById(dto.Id, EntityFilter.Active);
 		if (entity is null) return ServiceResult<ContributorDto>.Fail(_messages.UpdateFailed);
 
 		var person = entity.Person;
@@ -239,7 +239,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 			ContributorSortField.LastName => dto => dto.LastName,
 			ContributorSortField.FullName => dto => $"{dto.FirstName} {dto.LastName}",
 			ContributorSortField.NationalCode => dto => dto.NationalCode,
-			ContributorSortField.Email => dto => dto.Email,
+			ContributorSortField.Email => dto => dto.Email.Value,
 			ContributorSortField.BirthDate => dto => dto.BirthDate,
 			ContributorSortField.BookCount => dto => GetBooks(dto.Id).Count(),
 			_ => throw new ArgumentOutOfRangeException(nameof(sortField))

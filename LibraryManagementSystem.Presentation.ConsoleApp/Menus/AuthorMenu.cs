@@ -38,19 +38,25 @@ public class AuthorMenu
 				case "authors.add":
 				{
 					if (!authorization.HasPermission(Permission.AddContributor)) break;
+					Console.Clear();
 					AddAuthor(authorManagementService);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.edit":
 				{
 					if (!authorization.HasPermission(Permission.EditContributor)) break;
+					Console.Clear();
 					EditAuthor(authorManagementService, authorization, session, menuService);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.remove":
 				{
 					if (!authorization.HasPermission(Permission.RemoveContributor)) break;
+					Console.Clear();
 					RemoveAuthor(authorManagementService, authorization, session);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.search":
@@ -58,11 +64,13 @@ public class AuthorMenu
 					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
 						break;
 					SearchAuthor(authorManagementService, authorization, menuService);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.sort":
 				{
 					SortAuthors(authorManagementService, menuService, authorization);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.view":
@@ -71,6 +79,7 @@ public class AuthorMenu
 						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
 						break;
 					ViewAuthors(authorManagementService, menuService, authorization, session, statisticsService);
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.back":

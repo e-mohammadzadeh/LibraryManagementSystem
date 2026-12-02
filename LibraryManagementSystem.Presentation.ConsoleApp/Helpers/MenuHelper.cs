@@ -206,7 +206,6 @@ public static class MenuHelper
 		while (true)
 		{
 			Console.Clear();
-
 			var selectedId = DisplayMenu(menuTitle, menuService.GetChildren(sortMenuId), Messages.SortFieldQuestion);
 			if (selectedId is null) return;
 			if (IsBack(selectedId, backMenuId, sortMenuId))

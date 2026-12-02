@@ -111,7 +111,9 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 
 	protected virtual IQueryable<T> Query(EntityFilter filter) =>
-		ApplyFilter(Context.Set<T>().AsNoTracking().Include(e => e.Person), filter);
+		ApplyFilter(Context.Set<T>()
+			.AsNoTracking()
+			.Include(e => e.Person), filter);
 
 
 

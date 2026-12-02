@@ -41,8 +41,6 @@ public class ContributorPrinter
 			return;
 		}
 
-		Console.Clear();
-
 		string[] headers = includeDetails
 			? ["#", "First Name", "Last Name", "National Code", "Email", "Phone Number", "Birth Date", "Biography", "Books (ISBN)"]
 			: ["#", "First Name", "Last Name", "Email", "Biography"];
