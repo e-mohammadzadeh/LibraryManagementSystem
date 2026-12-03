@@ -85,7 +85,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 			if (!restoreResult.IsSuccess) return restoreResult;
 
 			tx.Commit();
-			return restoreResult;
+			return ServiceResult<ContributorDto>.Warning(restoreResult.Data!, Messages.RemovedPersonRestored);
 		}
 
 		var entity = new TEntity

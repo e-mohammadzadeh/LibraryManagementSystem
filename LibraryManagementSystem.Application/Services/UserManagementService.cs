@@ -13,6 +13,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 
 namespace LibraryManagementSystem.Application.Services;
@@ -47,9 +48,10 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public ServiceResult<UserDto> AddUser(UserDto dto)
+	public ServiceResult<UserDto> AddUser(UserDto dto, ICurrentUserSession session)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
+		ArgumentNullException.ThrowIfNull(session);
 
 		if (!_authorization.HasPermission(Permission.AddUser))
 			return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
@@ -73,8 +75,16 @@ public class UserManagementService : IUserManagementService
 		if (existingUser is not null)
 		{
 			if (!existingUser.IsRemoved) return ServiceResult<UserDto>.Fail("This person already has a user account");
+			if (!session.IsAdmin) return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+			if (existingUser.RoleId != role.Id)
+				return ServiceResult<UserDto>.Fail(
+					"This person already has a removed account with a different role. Restore the existing role first.");
 
-			return ServiceResult<UserDto>.Fail("This user account has been removed and requires admin restoration.");
+			var restoreResult = RestoreUser(existingUser, session.CurrentUser.Id);
+			if (!restoreResult.IsSuccess) return restoreResult;
+
+			tx.Commit();
+			return ServiceResult<UserDto>.Warning(restoreResult.Data!, Messages.RemovedPersonRestored);
 		}
 
 		var passwordResult = _passwordHasher.CreatePasswordHash(dto.Password);
@@ -423,23 +433,17 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public ServiceResult<UserDto> RestoreUser(Guid userId, ICurrentUserSession session, Guid? updatedByUserId = null)
+	private ServiceResult<UserDto> RestoreUser(User user, Guid? updatedByUserId = null)
 	{
-		if (!session.IsAdmin) return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+		ArgumentNullException.ThrowIfNull(user);
 
-		var user = _userRepository.GetById(userId, EntityFilter.Removed);
-		if (user is null) return ServiceResult<UserDto>.Fail(Messages.UserRestoreFailed);
-
-		using var tx = _unitOfWork.Begin();
-
+		if (!user.IsRemoved) return ServiceResult<UserDto>.Fail(Messages.UserRestoreFailed);
 		_userRepository.Restore(user, updatedByUserId);
 
-		var restoredUser = _userRepository.GetById(userId, EntityFilter.Active);
+		var restoredUser = _userRepository.GetById(user.Id, EntityFilter.Active);
 		if (restoredUser is null) return ServiceResult<UserDto>.Fail(Messages.UserRestoreFailed);
 
-		_auditLog.Record(AuditAction.UserRestored, "User", userId, "User restored.");
-
-		tx.Commit();
+		_auditLog.Record(AuditAction.UserRestored, "User", user.Id, "User restored.");
 		return ServiceResult<UserDto>.Ok(restoredUser.ToDto(), Messages.UserRestoredSuccessfully);
 	}
 

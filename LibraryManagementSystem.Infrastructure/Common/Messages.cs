@@ -160,6 +160,9 @@ public static class Messages
 
 
 	// 7. PERSON (Member/Admin/Manager/Author/Translator) MESSAGES ────────────────────────────────────────────────────────────
+	// Restore
+	public const string RemovedPersonRestored = "A previously removed person with this national code was found and restored. The existing personal information has been retained. The newly submitted personal information was not applied.";
+
 	// Duplicate
 	public const string DuplicateNationalCodeMessage = "A person with this national code already exists.";
 	public const string DuplicateEmailMessage = "A person with this email already exists.";

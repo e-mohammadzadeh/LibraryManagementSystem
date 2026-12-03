@@ -329,6 +329,7 @@ public abstract class ContributorMenu
 
 		while (true)
 		{
+			Console.Clear();
 			var selectedItem = MenuHelper.DisplayMenu($"VIEW {contributorName.ToUpperInvariant()} MENU",
 				menuService.GetChildren($"{menuIdPrefix}.view"));
 

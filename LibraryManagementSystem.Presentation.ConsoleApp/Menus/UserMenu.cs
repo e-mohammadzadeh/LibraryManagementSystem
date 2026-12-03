@@ -28,17 +28,13 @@ public static class UserMenu
 
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (UserMenuList(menuService))
 			{
 				case "users.register":
 				{
 					Console.Clear();
-					AddUser(userManagementService, roleManagementService, authorization);
+					AddUser(userManagementService, roleManagementService, authorization, session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -115,7 +111,7 @@ public static class UserMenu
 
 
 	private static void AddUser(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, IAuthorizationService authorization)
+		RoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session)
 	{
 		if (!authorization.HasPermission(Permission.AddUser))
 		{
@@ -127,7 +123,7 @@ public static class UserMenu
 		var userDto = PromptForUserDto(userManagementService, roleManagementService);
 		if (userDto is null) return;
 
-		var result = userManagementService.AddUser(userDto);
+		var result = userManagementService.AddUser(userDto, session);
 		ConsoleHelper.ShowResult(result);
 	}
 
