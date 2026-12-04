@@ -13,11 +13,13 @@ public class BookTranslatorConfiguration : IEntityTypeConfiguration<BookTranslat
 
 		builder.HasOne(bt => bt.Book)
 			.WithMany(b => b.BookTranslators)
-			.HasForeignKey(bt => bt.BookId);
+			.HasForeignKey(bt => bt.BookId)
+			.OnDelete(DeleteBehavior.Cascade);
 
 		builder.HasOne(bt => bt.Translator)
 			.WithMany(t => t.BookTranslators)
-			.HasForeignKey(bt => bt.TranslatorId);
+			.HasForeignKey(bt => bt.TranslatorId)
+			.OnDelete(DeleteBehavior.Restrict);
 
 		builder.Property(bt => bt.TranslationLanguage).IsRequired(false);
 	}

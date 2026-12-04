@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Services;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Books;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
@@ -358,6 +359,34 @@ public static class BookMenu
 						desiredBook.Publisher = value;
 					else
 						updated = false;
+					break;
+				}
+				case "books.edit.original-language":
+				{
+					Console.WriteLine("Original language of selected book is: " + desiredBook.OriginalLanguage);
+					var language = ConsoleHelper.ReadLanguage("Select the new original language");
+					if (language != null)
+						desiredBook.OriginalLanguage = language.Value;
+					else
+						updated = false;
+					break;
+				}
+				case "books.edit.translated-language":
+				{
+					if (desiredBook.Translators.Count > 0)
+					{
+						Console.WriteLine("Translated language of selected book is: " + (desiredBook.TranslatedLanguage?.ToString() ?? "N/A"));
+						var language = ConsoleHelper.ReadLanguage("Select the new translated language");
+						if (language != null)
+							desiredBook.TranslatedLanguage = language;
+						else
+							updated = false;
+					}
+					else
+					{
+						ConsoleHelper.ShowWarning("This book has no translators. There is no translated language to edit.");
+						updated = false;
+					}
 					break;
 				}
 				case "books.edit.description":

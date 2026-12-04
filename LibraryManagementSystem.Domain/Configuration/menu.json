@@ -404,6 +404,14 @@
 									"label": "Publisher"
 								},
 								{
+									"id": "books.edit.original-language",
+									"label": "Original Language"
+								},
+								{
+									"id": "books.edit.translated-language",
+									"label": "Translated Language"
+								},
+								{
 									"id": "books.edit.description",
 									"label": "Description"
 								},
