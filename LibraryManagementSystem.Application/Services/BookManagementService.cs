@@ -101,6 +101,7 @@ public class BookManagementService : IBookManagementService
 			Genre = dto.Genre,
 			Publisher = dto.Publisher,
 			OriginalLanguage = dto.OriginalLanguage,
+			
 			TotalCopies = dto.TotalCopies,
 			Description = dto.Description
 		};

@@ -40,6 +40,8 @@ public class UserRepository : PersonRoleRepository<User>, IUserRepository
 		tracked.MembershipStartDate = user.MembershipStartDate;
 		tracked.MembershipExpiryDate = user.MembershipExpiryDate;
 		tracked.ShouldRemove = user.ShouldRemove;
+		tracked.LastLoginDate = user.LastLoginDate;
+		tracked.PreviousLoginDate = user.PreviousLoginDate;
 
 		SaveRoleUpdate(tracked, user);
 	}

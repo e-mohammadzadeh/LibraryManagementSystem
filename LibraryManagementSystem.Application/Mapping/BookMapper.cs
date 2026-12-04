@@ -18,6 +18,7 @@ public static class BookMapper
 			Genre = book.Genre,
 			Publisher = book.Publisher,
 			OriginalLanguage = book.OriginalLanguage,
+			TranslatedLanguage = book.BookTranslators.Select(bt => bt.TranslationLanguage).FirstOrDefault(),
 			TotalCopies = book.TotalCopies,
 			AvailableCopies = book.AvailableCopies,
 			Description = book.Description!,

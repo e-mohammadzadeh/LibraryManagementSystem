@@ -41,6 +41,8 @@ public static class BookPrinter
 			("Total Copies", [details.TotalCopies.ToString()]),
 			("Available Copies", [details.AvailableCopies.ToString()]),
 			("Description", string.IsNullOrWhiteSpace(details.Description) ? ["—"] : details.Description.Split('\n')),
+			("Original Language", [details.OriginalLanguage.ToString()]),
+			("Translated Language", [details.TranslatedLanguage?.ToString() ?? "N/A"]),
 			("Created At", [details.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
 			("Updated At", [details.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
 		};

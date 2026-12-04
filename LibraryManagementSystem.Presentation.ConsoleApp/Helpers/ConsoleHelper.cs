@@ -216,7 +216,7 @@ public static class ConsoleHelper
 
 		foreach (var part in parts)
 		{
-			if (!int.TryParse(part, out var number)) return (false, null, $"{part} is not a valid GUID.");
+			if (!int.TryParse(part, out var number)) return (false, null, $"{part} is not a valid ID.");
 			var index = number - 1;
 			if (index < 0 || index >= validOptions.Count)
 				return (false, null,
