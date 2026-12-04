@@ -78,7 +78,7 @@ public class BookManagementService : IBookManagementService
 		var translatorIds = dto.Translators.Select(t => t.Id).ToList();
 		if (dto.Translators.Count != dto.Translators.DistinctBy(t => t.Id).Count())
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateTranslatorsNotAllowed);
-		
+
 		var authors = new List<Author>();
 		foreach (var id in authorIds)
 		{
@@ -312,6 +312,11 @@ public class BookManagementService : IBookManagementService
 			BookSearchField.PublishDate => b => b.PublishDate.ToString("yyyy-MM-dd"),
 			BookSearchField.Genre => b => b.Genre.ToString(),
 			BookSearchField.Publisher => b => b.Publisher,
+			BookSearchField.OriginalLanguage => b => b.OriginalLanguage.ToString(),
+			BookSearchField.TranslatedLanguage => b =>
+				b.BookTranslators.Count == 0
+					? null
+					: b.BookTranslators.Select(bt => bt.TranslationLanguage).FirstOrDefault().ToString(),
 			_ => throw new ArgumentOutOfRangeException(nameof(field))
 		};
 
@@ -358,7 +363,7 @@ public class BookManagementService : IBookManagementService
 			BookSortField.Title => ApplySort(books, book => book.Title, sortDirection),
 			BookSortField.ISBN => ApplySort(books, book => book.ISBN, sortDirection),
 			BookSortField.PublishDate => ApplySort(books, book => book.PublishDate, sortDirection),
-			BookSortField.Genre => ApplySort(books, book => book.Genre, sortDirection),
+			BookSortField.Genre => ApplySort(books, book => book.Genre.ToString(), sortDirection),
 			BookSortField.Publisher => ApplySort(books, book => book.Publisher, sortDirection),
 			BookSortField.AvailableCopies => ApplySort(books, book => book.AvailableCopies, sortDirection),
 			BookSortField.Author => ApplySort(books,

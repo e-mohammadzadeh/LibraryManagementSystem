@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Authorization;
+﻿using System.Reflection.Metadata.Ecma335;
+using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -364,7 +365,8 @@ public static class BookMenu
 				{
 					if (desiredBook.Translators.Count > 0)
 					{
-						Console.WriteLine("Translated language of selected book is: " + (desiredBook.TranslatedLanguage?.ToString() ?? "N/A"));
+						Console.WriteLine("Translated language of selected book is: " +
+						                  (desiredBook.TranslatedLanguage?.ToString() ?? "N/A"));
 						var language = ConsoleHelper.ReadLanguage("Select the new translated language");
 						if (language != null)
 							desiredBook.TranslatedLanguage = language;
@@ -373,9 +375,11 @@ public static class BookMenu
 					}
 					else
 					{
-						ConsoleHelper.ShowWarning("This book has no translators. There is no translated language to edit.");
+						ConsoleHelper.ShowWarning(
+							"This book has no translators. There is no translated language to edit.");
 						updated = false;
 					}
+
 					break;
 				}
 				case "books.edit.publisher":
@@ -723,6 +727,26 @@ public static class BookMenu
 					var searchTerm = ConsoleHelper.ReadString("Enter a publisher to search");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
 					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.Publisher);
+					DisplayBookResults(results, authorization);
+					ConsoleHelper.Pause();
+					break;
+				}
+				case "books.search.original-language":
+				{
+					var searchTerm = ConsoleHelper.ReadLanguage("Select a language to search between original ones");
+					if (searchTerm is null) continue;
+					var results = bookManagementService.SearchBooks(searchTerm.Value.ToString(),
+						BookSearchField.OriginalLanguage);
+					DisplayBookResults(results, authorization);
+					ConsoleHelper.Pause();
+					break;
+				}
+				case "books.search.translated-language":
+				{
+					var searchTerm = ConsoleHelper.ReadLanguage("Select a language to search between translated ones");
+					if (searchTerm is null) continue;
+					var results = bookManagementService.SearchBooks(searchTerm.Value.ToString(),
+						BookSearchField.TranslatedLanguage);
 					DisplayBookResults(results, authorization);
 					ConsoleHelper.Pause();
 					break;

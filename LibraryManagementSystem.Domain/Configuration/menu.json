@@ -481,6 +481,14 @@
 									"label": "Publisher"
 								},
 								{
+									"id": "books.search.original-language",
+									"label": "Original Language"
+								},
+								{
+									"id": "books.search.translated-language",
+									"label": "Translated Language"
+								},
+								{
 									"id": "books.search.back",
 									"label": "Back"
 								}

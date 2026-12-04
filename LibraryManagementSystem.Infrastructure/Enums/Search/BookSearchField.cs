@@ -8,5 +8,7 @@ public enum BookSearchField
 	TranslatorName,
 	PublishDate,
 	Genre,
-	Publisher
+	Publisher,
+	OriginalLanguage,
+	TranslatedLanguage
 }
