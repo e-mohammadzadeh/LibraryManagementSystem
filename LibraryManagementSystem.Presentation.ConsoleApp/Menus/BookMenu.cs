@@ -343,20 +343,9 @@ public static class BookMenu
 				}
 				case "books.edit.genre":
 				{
-					ConsoleHelper.DisplayGenres();
 					var genre = ConsoleHelper.ReadGenre("\nEnter the new genre");
 					if (genre != null)
 						desiredBook.Genre = BookGenre.Create((genre.Value));
-					else
-						updated = false;
-					break;
-				}
-				case "books.edit.publisher":
-				{
-					var value = ConsoleHelper.GetValidName("\nEnter the new publisher",
-						ValidationConstants.MinPublisherNameLength, ValidationConstants.MaxPublisherNameLength);
-					if (value != null)
-						desiredBook.Publisher = value;
 					else
 						updated = false;
 					break;
@@ -387,6 +376,16 @@ public static class BookMenu
 						ConsoleHelper.ShowWarning("This book has no translators. There is no translated language to edit.");
 						updated = false;
 					}
+					break;
+				}
+				case "books.edit.publisher":
+				{
+					var value = ConsoleHelper.GetValidName("\nEnter the new publisher",
+						ValidationConstants.MinPublisherNameLength, ValidationConstants.MaxPublisherNameLength);
+					if (value != null)
+						desiredBook.Publisher = value;
+					else
+						updated = false;
 					break;
 				}
 				case "books.edit.description":
@@ -444,7 +443,7 @@ public static class BookMenu
 		var currentAuthors = currentBook.Authors;
 
 		var items = menuService.GetChildren("books.edit.authors");
-		var selectedItem = MenuHelper.DisplayMenu("AUTHOR MENU", items, Messages.EditMenuQuestion);
+		var selectedItem = MenuHelper.DisplayMenu("EDIT AUTHOR MENU", items, Messages.EditMenuQuestion);
 		if (selectedItem is null) return null;
 
 		switch (selectedItem)
@@ -525,7 +524,7 @@ public static class BookMenu
 		var currentTranslators = currentBook.Translators;
 
 		var items = menuService.GetChildren("books.edit.translator");
-		var selectedItem = MenuHelper.DisplayMenu("TRANSLATOR MENU", items, Messages.EditMenuQuestion);
+		var selectedItem = MenuHelper.DisplayMenu("EDIT TRANSLATOR MENU", items, Messages.EditMenuQuestion);
 		if (selectedItem is null) return null;
 
 		switch (selectedItem)

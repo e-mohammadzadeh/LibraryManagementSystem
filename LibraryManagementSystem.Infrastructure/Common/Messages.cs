@@ -121,7 +121,6 @@ public static class Messages
 	public const string AuthorCreationFailed = "Failed to retrieve the newly created author.";
 	public const string BookRequiresAtLeastOneAuthor = "A book must have at least one author.";
 	public const string NoRemovedBookWithISBN = "No removed book was found with this ISBN. Use Add Book to create a new record.";
-	public const string BookReacquiredSuccessfully = "Book reacquired successfully.";
 
 	// Update
 	public const string BookUpdatedSuccessfully = "Book updated successfully.";
@@ -155,6 +154,12 @@ public static class Messages
 	public const string InvalidLanguage = "Invalid language. Please select a valid language.";
 	public const string WrongTotalCopies = "Total copies must be greater than zero.";
 	public const string InvalidIdSelection = "ID {0} is not in the available list. Please select from the list above.";
+
+	//Restore
+	public const string BookRestoredSuccessfully = "Book restored successfully.";
+	public const string AlreadyActiveBook = "This ISBN already has an active book.";
+	public const string RemovedBookRestored = "A previously removed book with this ISBN was found and restored. The existing information has been retained. The newly submitted information was not applied.";
+
 
 
 

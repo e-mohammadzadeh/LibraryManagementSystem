@@ -24,9 +24,7 @@ public class AuthorManagementService : ContributorManagementService<Author>
 		: base(authorRepository, personService, authorization, auditLog, new ContributorMessages(
 				Messages.AuthorAddedSuccessfully, Messages.AuthorUpdateFailed, Messages.AuthorUpdatedSuccessfully,
 				Messages.AuthorRemoveFailed, Messages.AuthorRestoredSuccessfully, Messages.AuthorRestoreFailed,
-				Messages.AuthorHasAssociatedBooks, Messages.AuthorRemovedSuccessfully,
-				"This person already has an active author role.",
-				"This author role has been removed and requires admin restoration."),
+				Messages.AuthorHasAssociatedBooks, Messages.AuthorRemovedSuccessfully),
 			new ContributorAudit("Author", AuditAction.AuthorCreated, AuditAction.AuthorUpdated,
 				AuditAction.AuthorRemoved, AuditAction.AuthorRestored), unitOfWork)
 	{

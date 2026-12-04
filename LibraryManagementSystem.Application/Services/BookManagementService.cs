@@ -57,8 +57,13 @@ public class BookManagementService : IBookManagementService
 		if (_bookRepository.Exists(b => b.ISBN == dto.ISBN))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
 
-		var removedBook = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
-		if (removedBook is not null) return RestoreBook(dto, createdBy);
+		var existing = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
+		if (existing is not null)
+		{
+			var restoreResult = RestoreBook(dto, createdBy);
+			if (!restoreResult.IsSuccess) return restoreResult;
+			return ServiceResult<BookDto>.Warning(restoreResult.Data!, Messages.RemovedBookRestored);
+		}
 
 		if (_bookRepository.Exists(b => b.Title == dto.Title))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
@@ -264,7 +269,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public ServiceResult<BookDto> RestoreBook(BookDto dto, Guid? restoredBy = null)
+	private ServiceResult<BookDto> RestoreBook(BookDto dto, Guid? restoredBy = null)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
@@ -275,7 +280,7 @@ public class BookManagementService : IBookManagementService
 		if (removed is null) return ServiceResult<BookDto>.Fail(Messages.NoRemovedBookWithISBN);
 
 		if (_bookRepository.Exists(b => b.Title == removed.Title, removed.Id))
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
+			return ServiceResult<BookDto>.Warning(removed.ToDto(), Messages.DuplicateBooksNotAllowedByName);
 
 		if (removed.BookAuthors.Any(ba => ba.Author.IsRemoved) ||
 		    removed.BookTranslators.Any(bt => bt.Translator.IsRemoved))
@@ -289,7 +294,7 @@ public class BookManagementService : IBookManagementService
 		               ?? throw new NotFoundException("Book", removed.Id);
 
 		tx.Commit();
-		return ServiceResult<BookDto>.Ok(restored.ToDto(), Messages.BookReacquiredSuccessfully);
+		return ServiceResult<BookDto>.Ok(restored.ToDto(), Messages.BookRestoredSuccessfully);
 	}
 
 
@@ -548,7 +553,7 @@ public class BookManagementService : IBookManagementService
 
 
 
-	public static void AddAuthor(Book book, Author author)
+	private static void AddAuthor(Book book, Author author)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(author);
@@ -563,7 +568,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public static void AddTranslator(Book book, Translator translator, Language? language)
+	private static void AddTranslator(Book book, Translator translator, Language? language)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(translator);

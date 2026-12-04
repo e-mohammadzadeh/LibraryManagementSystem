@@ -22,9 +22,7 @@ public sealed record ContributorMessages(
 	string RestoredSuccessfully,
 	string RestoreFailed,
 	string HasAssociatedBooks,
-	string RemovedSuccessfully,
-	string AlreadyActive,
-	string RemovedNeedsRestore);
+	string RemovedSuccessfully);
 
 
 public sealed record ContributorAudit(
@@ -79,8 +77,6 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		var existing = _repository.GetByPersonId(person.Id, EntityFilter.All);
 		if (existing is not null)
 		{
-			if (!existing.IsRemoved) return ServiceResult<ContributorDto>.Fail(_messages.AlreadyActive);
-
 			var restoreResult = RestoreRemovedContributor(existing, restoredBy);
 			if (!restoreResult.IsSuccess) return restoreResult;
 

@@ -27,9 +27,7 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 				Messages.TranslatorAddedSuccessfully, Messages.TranslatorUpdateFailed,
 				Messages.TranslatorUpdatedSuccessfully, Messages.TranslatorRemoveFailed,
 				Messages.TranslatorRestoredSuccessfully, Messages.TranslatorRestoreFailed,
-				Messages.TranslatorHasAssociatedBooks, Messages.TranslatorRemovedSuccessfully,
-				"This person already has an active translator role.",
-				"This translator role has been removed and requires admin restoration."),
+				Messages.TranslatorHasAssociatedBooks, Messages.TranslatorRemovedSuccessfully),
 			new ContributorAudit("Translator", AuditAction.TranslatorCreated, AuditAction.TranslatorUpdated,
 				AuditAction.TranslatorRemoved, AuditAction.TranslatorRestored), unitOfWork)
 	{

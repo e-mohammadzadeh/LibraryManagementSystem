@@ -400,16 +400,16 @@
 									"label": "Genre"
 								},
 								{
-									"id": "books.edit.publisher",
-									"label": "Publisher"
-								},
-								{
 									"id": "books.edit.original-language",
 									"label": "Original Language"
 								},
 								{
 									"id": "books.edit.translated-language",
 									"label": "Translated Language"
+								},
+								{
+									"id": "books.edit.publisher",
+									"label": "Publisher"
 								},
 								{
 									"id": "books.edit.description",
