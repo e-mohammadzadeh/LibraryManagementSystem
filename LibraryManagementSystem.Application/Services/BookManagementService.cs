@@ -44,6 +44,16 @@ public class BookManagementService : IBookManagementService
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
+		var existing = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.All);
+		if (existing is not null)
+		{
+			if (!existing.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
+			var restoreResult = RestoreBook(existing, createdBy);
+			return restoreResult.IsSuccess
+				? ServiceResult<BookDto>.Warning(restoreResult.Data!, Messages.RemovedBookRestored)
+				: restoreResult;
+		}
+
 		if (!Enum.IsDefined(dto.Genre.Value)) return ServiceResult<BookDto>.Fail(Messages.InvalidGenre);
 
 		if (!Enum.IsDefined(dto.OriginalLanguage)) return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
@@ -57,14 +67,6 @@ public class BookManagementService : IBookManagementService
 		if (_bookRepository.Exists(b => b.ISBN == dto.ISBN))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
 
-		var existing = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
-		if (existing is not null)
-		{
-			var restoreResult = RestoreBook(dto, createdBy);
-			if (!restoreResult.IsSuccess) return restoreResult;
-			return ServiceResult<BookDto>.Warning(restoreResult.Data!, Messages.RemovedBookRestored);
-		}
-
 		if (_bookRepository.Exists(b => b.Title == dto.Title))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
@@ -76,8 +78,7 @@ public class BookManagementService : IBookManagementService
 		var translatorIds = dto.Translators.Select(t => t.Id).ToList();
 		if (dto.Translators.Count != dto.Translators.DistinctBy(t => t.Id).Count())
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateTranslatorsNotAllowed);
-
-
+		
 		var authors = new List<Author>();
 		foreach (var id in authorIds)
 		{
@@ -106,7 +107,7 @@ public class BookManagementService : IBookManagementService
 			Genre = dto.Genre,
 			Publisher = dto.Publisher,
 			OriginalLanguage = dto.OriginalLanguage,
-			
+
 			TotalCopies = dto.TotalCopies,
 			Description = dto.Description
 		};
@@ -269,18 +270,10 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	private ServiceResult<BookDto> RestoreBook(BookDto dto, Guid? restoredBy = null)
+	private ServiceResult<BookDto> RestoreBook(Book removed, Guid? restoredBy = null)
 	{
-		ArgumentNullException.ThrowIfNull(dto);
-
 		if (!_authorization.HasPermission(Permission.RestoreBook))
-			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
-
-		var removed = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.Removed);
-		if (removed is null) return ServiceResult<BookDto>.Fail(Messages.NoRemovedBookWithISBN);
-
-		if (_bookRepository.Exists(b => b.Title == removed.Title, removed.Id))
-			return ServiceResult<BookDto>.Warning(removed.ToDto(), Messages.DuplicateBooksNotAllowedByName);
+			return ServiceResult<BookDto>.Fail(Messages.OnlyAdminCanRestore);
 
 		if (removed.BookAuthors.Any(ba => ba.Author.IsRemoved) ||
 		    removed.BookTranslators.Any(bt => bt.Translator.IsRemoved))

@@ -23,10 +23,10 @@ public static class AuditLogMenu
 			{
 				case "auditLog.view":
 				{
-					if (!authorization.HasPermission(Permission.ViewAuditLog))
-						break;
-
+					if (!authorization.HasPermission(Permission.ViewAuditLog)) break;
+					Console.Clear();
 					AuditLogPrinter.PrintTable(auditLogManagementService.GetAll());
+					ConsoleHelper.Pause();
 					break;
 				}
 				case "auditLog.back":

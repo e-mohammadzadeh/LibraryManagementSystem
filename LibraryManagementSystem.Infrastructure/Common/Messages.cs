@@ -1,4 +1,6 @@
-﻿namespace LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Infrastructure.ValueObjects;
+
+namespace LibraryManagementSystem.Infrastructure.Common;
 
 public static class Messages
 {
@@ -158,6 +160,7 @@ public static class Messages
 	//Restore
 	public const string BookRestoredSuccessfully = "Book restored successfully.";
 	public const string AlreadyActiveBook = "This ISBN already has an active book.";
+	public const string OnlyAdminCanRestore = "A removed book with this ISBN exists. Only an administrator can restore it.";
 	public const string RemovedBookRestored = "A previously removed book with this ISBN was found and restored. The existing information has been retained. The newly submitted information was not applied.";
 
 

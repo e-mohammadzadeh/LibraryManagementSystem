@@ -86,6 +86,7 @@ public static class MainMenu
 				}
 				case "exit":
 				{
+					_ = authenticationService.Logout();
 					ConsoleHelper.ShowInfo(Messages.ExitingProgram);
 					return MainMenuResult.Exit;
 				}
