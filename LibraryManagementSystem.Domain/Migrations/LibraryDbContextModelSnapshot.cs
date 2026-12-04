@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201202900_SyncEntitiesAndConfigs";
+    public override string LastMigrationId => "20261204115854_BookTranslatorDeleteBehavior";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -517,7 +517,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Translator", "Translator")
                     .WithMany("BookTranslators")
                     .HasForeignKey("TranslatorId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Book");
