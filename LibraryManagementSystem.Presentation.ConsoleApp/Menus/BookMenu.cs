@@ -283,7 +283,7 @@ public static class BookMenu
 						{
 							desiredBook.ISBN = ISBN.Create(value);
 						}
-						catch (ValidationException ex)
+						catch (ValidationException)
 						{
 							ConsoleHelper.ShowError("Invalid ISBN. Please enter a valid ISBN.");
 							ConsoleHelper.Pause();

@@ -2,7 +2,6 @@
 using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Rules;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -140,8 +139,14 @@ public class BookManagementService : IBookManagementService
 		if (!Enum.IsDefined(dto.OriginalLanguage)) return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
 
 		if (dto.Translators.Count > 0)
+		{
 			if (dto.TranslatedLanguage is null || !Enum.IsDefined(dto.TranslatedLanguage.Value))
 				return ServiceResult<BookDto>.Fail(Messages.InvalidLanguage);
+		}
+		else
+		{
+			dto.TranslatedLanguage = null;
+		}
 
 		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
 
@@ -193,7 +198,7 @@ public class BookManagementService : IBookManagementService
 		book.UpdatedByUserId = updatedBy;
 
 		ReplaceAuthors(book, resolvedAuthors);
-		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage.Value);
+		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage);
 
 		_bookRepository.Update(book);
 		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails ?? "Book updated.");
@@ -464,7 +469,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public void ReplaceAuthors(Book book, IEnumerable<Author> authors)
+	private static void ReplaceAuthors(Book book, IEnumerable<Author> authors)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(authors);
@@ -480,7 +485,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public void ReplaceTranslators(Book book, IEnumerable<Translator> translators, Language language)
+	private static void ReplaceTranslators(Book book, IEnumerable<Translator> translators, Language? language)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(translators);

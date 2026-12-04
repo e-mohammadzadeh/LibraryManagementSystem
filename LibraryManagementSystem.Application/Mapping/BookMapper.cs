@@ -22,7 +22,7 @@ public static class BookMapper
 			AvailableCopies = book.AvailableCopies,
 			Description = book.Description!,
 			CreatedAt = book.CreatedAt,
-			UpdatedAt = book.UpdatedAt ?? default,
+			UpdatedAt = book.UpdatedAt,
 			UpdatedByUserId = book.UpdatedByUserId ?? Guid.Empty
 		};
 	}

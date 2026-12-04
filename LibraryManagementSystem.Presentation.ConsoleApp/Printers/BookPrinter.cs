@@ -42,7 +42,7 @@ public static class BookPrinter
 			("Available Copies", [details.AvailableCopies.ToString()]),
 			("Description", string.IsNullOrWhiteSpace(details.Description) ? ["—"] : details.Description.Split('\n')),
 			("Created At", [details.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [details.UpdatedAt.ToString("yyyy-MM-dd HH:mm")]),
+			("Updated At", [details.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
 		};
 
 		ConsoleTable.PrintKeyValueTable("Book Details", rows, labelWidth: 22, valueWidth: 55);

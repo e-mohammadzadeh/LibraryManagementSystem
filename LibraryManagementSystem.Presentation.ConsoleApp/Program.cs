@@ -206,19 +206,12 @@ public static class Program
 		ConsoleHelper.Pause();
 		if (loggedInUser is null) return false;
 
-		while (true)
-		{
-			var result = MainMenu.MainMenuController(authorService, translatorService, userService,
-				bookService, loanService, fineService, authService, currentUserSession, authorization,
-				statisticsService, auditLogService, roleService, menuService);
-			{
-				if (result == MainMenuResult.Exit) return false;
+		var result = MainMenu.MainMenuController(authorService, translatorService, userService,
+			bookService, loanService, fineService, authService, currentUserSession, authorization,
+			statisticsService, auditLogService, roleService, menuService);
 
-				ConsoleHelper.Pause();
-				return true;
-			}
-
-			if (ConsoleHelper.ReadYesNo("Return to the main menu?") != true) return true;
-		}
+		if (result == MainMenuResult.Exit) return false;
+		ConsoleHelper.Pause();
+		return true;
 	}
 }

@@ -26,7 +26,7 @@ public class AuditLogPrinter
 					[(index + 1).ToString()],
 					[log.OccurredAt.ToString("yyyy-MM-dd HH:mm")],
 					ConsoleTable.WrapText(log.PerformedByName, 25),
-					[log.PerformedByUserId.ToString()],
+					[log.PerformedByUserId.ToString() ?? "N/A"],
 					ConsoleTable.WrapText(log.Action.ToString(), 20),
 					[log.EntityType],
 					[log.EntityId.ToString()],
