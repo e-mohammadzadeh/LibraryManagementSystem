@@ -19,10 +19,8 @@ public static class LoanMenu
 		UserManagementService userManagementService, BookManagementService bookManagementService,
 		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization)
 	{
-		if (!authorization.HasAnyPermission(Permission.ViewLoan,
-			    Permission.ViewLoansByUser,
-			    Permission.ViewLoansByBook,
-			    Permission.SearchLoans))
+		if (!authorization.HasAnyPermission(Permission.ViewLoan, Permission.ViewAllLoans, Permission.ViewLoansByUser,
+			    Permission.ViewLoansByBook, Permission.SearchLoans))
 			return;
 
 		var continueProgram = true;

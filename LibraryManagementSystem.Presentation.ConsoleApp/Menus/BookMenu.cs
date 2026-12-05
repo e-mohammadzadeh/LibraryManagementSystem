@@ -24,13 +24,9 @@ public static class BookMenu
 		LoanManagementService loanManagementService, LibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.AddBook,
-			    Permission.EditBook,
-			    Permission.RemoveBook,
-			    Permission.SearchBook,
-			    Permission.FullSortBook,
-			    Permission.ViewBookDetails,
-			    Permission.ViewAllBooks))
+		if (!authorization.HasAnyPermission(Permission.AddBook, Permission.EditBook, Permission.RemoveBook,
+			    Permission.RestoreBook, Permission.SearchBook, Permission.FullSortBook, Permission.ViewBookDetails,
+			    Permission.ViewAllBooks, Permission.ViewRemovedBooks))
 			return;
 
 		while (true)

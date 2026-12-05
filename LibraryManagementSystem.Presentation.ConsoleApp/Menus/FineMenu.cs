@@ -16,9 +16,7 @@ public static class FineMenu
 		IUserManagementService userManagementService, ICurrentUserSession session,
 		LibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.ViewFine,
-			    Permission.WaiveFine,
-			    Permission.ViewFinesByUser,
+		if (!authorization.HasAnyPermission(Permission.ViewFine, Permission.WaiveFine, Permission.ViewFinesByUser,
 			    Permission.ViewAllFines))
 			return;
 
@@ -36,8 +34,7 @@ public static class FineMenu
 				}
 				case "fines.waive":
 				{
-					if (!authorization.HasPermission(Permission.WaiveFine))
-						break;
+					if (!authorization.HasPermission(Permission.WaiveFine)) break;
 					Console.Clear();
 					WaiveFine(fineManagementService, session);
 					ConsoleHelper.Pause();
@@ -174,7 +171,7 @@ public static class FineMenu
 			"fines.filter.unpaid" => FineFilter.Unpaid,
 			"fines.filter.paid" => FineFilter.Paid,
 			"fines.filter.waived" => FineFilter.Waived,
-			"fines.filter.all" => FineFilter.All, 
+			"fines.filter.all" => FineFilter.All,
 			_ => null
 		};
 	}

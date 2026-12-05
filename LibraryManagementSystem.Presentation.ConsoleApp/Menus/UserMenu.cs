@@ -20,10 +20,12 @@ public static class UserMenu
 		RoleManagementService roleManagementService, LibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.AddUser,
-			    Permission.EditUser, Permission.RemoveUser, Permission.SearchUser, Permission.SortUser,
-			    Permission.ViewUserDetails, Permission.ViewAllUsers, Permission.ChangePassword,
-			    Permission.RenewLibrarianMembership, Permission.RenewMemberMembership))
+		if (!authorization.HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.EditOwnProfile,
+			    Permission.EditUserRoles, Permission.RemoveUser, Permission.SearchUser, Permission.SortUser,
+			    Permission.AssignMemberRole, Permission.AssignLibrarianRole, Permission.AssignAdminRole,
+			    Permission.ViewUserDetails, Permission.ViewAllUsers, Permission.ViewRemovedUsers,
+			    Permission.ChangePassword, Permission.RenewLibrarianMembership, Permission.RenewMemberMembership,
+			    Permission.RenewInactiveMembership))
 			return;
 
 		while (true)
@@ -401,7 +403,8 @@ public static class UserMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING USER MENU", menuService.GetChildren("users.search"), Messages.SearchMenuQuestion);
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING USER MENU", menuService.GetChildren("users.search"),
+				Messages.SearchMenuQuestion);
 
 			if (selectedId is null) return;
 
