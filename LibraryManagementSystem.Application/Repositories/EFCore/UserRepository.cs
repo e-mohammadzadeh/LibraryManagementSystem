@@ -43,8 +43,22 @@ public class UserRepository : PersonRoleRepository<User>, IUserRepository
 		tracked.LastLoginDate = user.LastLoginDate;
 		tracked.PreviousLoginDate = user.PreviousLoginDate;
 
-		SaveRoleUpdate(tracked, user);
+		SaveRoleChanges(tracked, user);
 	}
+
+
+	public void UpdateLoginDates(User user) 
+		{
+			ArgumentNullException.ThrowIfNull(user);
+
+			var tracked = GetTrackedById(user.Id);
+
+			tracked.LastLoginDate = user.LastLoginDate;
+			tracked.PreviousLoginDate = user.PreviousLoginDate;
+
+			Context.SaveChanges();
+			Context.ChangeTracker.Clear();
+		}
 
 
 	public User? GetByEmail(Email email, EntityFilter filter = EntityFilter.Active) =>

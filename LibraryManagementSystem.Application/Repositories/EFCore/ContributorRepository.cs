@@ -18,6 +18,6 @@ public abstract class ContributorRepository<T> : PersonRoleRepository<T>, IContr
 		tracked.DeathDate = contributor.DeathDate;
 		tracked.Biography = contributor.Biography;
 
-		SaveRoleUpdate(tracked, contributor);
+		SaveRoleChanges(tracked, contributor);
 	}
 }

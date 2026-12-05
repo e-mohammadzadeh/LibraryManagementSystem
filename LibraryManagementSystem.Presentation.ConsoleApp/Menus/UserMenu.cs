@@ -70,9 +70,6 @@ public static class UserMenu
 				}
 				case "users.view":
 				{
-					if (!authorization.HasAnyPermission(Permission.ViewUserDetails, Permission.ViewAllUsers,
-						    Permission.ViewRemovedUsers))
-						return;
 					Console.Clear();
 					ViewUsers(userManagementService, authorization, session, statisticsService, menuService);
 					ConsoleHelper.Pause();
@@ -558,11 +555,7 @@ public static class UserMenu
 	{
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (ViewUserMenuList(menuService))
 			{
 				case "users.view.own-details":
@@ -688,6 +681,7 @@ public static class UserMenu
 		{
 			case "users.change-password.own":
 			{
+				Console.Clear();
 				targetUserId = session.CurrentUser.Id;
 				isOwn = true;
 				break;
@@ -699,6 +693,7 @@ public static class UserMenu
 					ConsoleHelper.ShowError(Messages.AccessDenied);
 					return;
 				}
+				Console.Clear();
 
 				var user = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
 					list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),

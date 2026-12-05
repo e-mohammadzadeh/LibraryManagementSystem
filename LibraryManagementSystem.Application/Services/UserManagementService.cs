@@ -407,7 +407,7 @@ public class UserManagementService : IUserManagementService
 		if (user == null) return;
 		user.LastLoginDate = user.PreviousLoginDate;
 		user.PreviousLoginDate = DateTime.UtcNow;
-		_userRepository.Update(user);
+		_userRepository.UpdateLoginDates(user);
 	}
 
 
@@ -416,7 +416,7 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user is null) return;
 		user.LastLoginDate = user.PreviousLoginDate;
-		_userRepository.Update(user);
+		_userRepository.UpdateLoginDates(user);
 	}
 
 

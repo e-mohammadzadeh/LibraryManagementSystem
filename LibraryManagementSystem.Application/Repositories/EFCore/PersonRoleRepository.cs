@@ -122,7 +122,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 	
 
 
-	protected void SaveRoleUpdate(IPersonRoleEntity tracked, IPersonRoleEntity updated)
+	protected void SaveRoleChanges(IPersonRoleEntity tracked, IPersonRoleEntity updated)
 	{
 		tracked.UpdatedAt = DateTime.UtcNow;
 		tracked.UpdatedByUserId = updated.UpdatedByUserId;
