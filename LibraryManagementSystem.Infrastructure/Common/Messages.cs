@@ -160,7 +160,7 @@ public static class Messages
 	//Restore
 	public const string BookRestoredSuccessfully = "Book restored successfully.";
 	public const string AlreadyActiveBook = "This ISBN already has an active book.";
-	public const string OnlyAdminCanRestore = "A removed book with this ISBN exists. Only an administrator can restore it.";
+	public const string OnlyAdminCanRestoreBook = "A removed book with this ISBN exists. Only an administrator can restore it.";
 	public const string RemovedBookRestored = "A previously removed book with this ISBN was found and restored. The existing information has been retained. The newly submitted information was not applied.";
 
 
@@ -170,6 +170,7 @@ public static class Messages
 	// 7. PERSON (Member/Admin/Manager/Author/Translator) MESSAGES ────────────────────────────────────────────────────────────
 	// Restore
 	public const string RemovedPersonRestored = "A previously removed person with this national code was found and restored. The existing personal information has been retained. The newly submitted personal information was not applied.";
+	public const string OnlyAdminCanRestoreRole = "This role was removed earlier and only an administrator can restore it.";
 
 	// Duplicate
 	public const string DuplicateNationalCodeMessage = "A person with this national code already exists.";

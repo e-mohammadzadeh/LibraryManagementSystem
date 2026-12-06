@@ -174,7 +174,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 	private ServiceResult<ContributorDto> RestoreRemovedContributor(TEntity entity, Guid? restoredBy) 
 	{
 		if (!_authorization.HasPermission(Permission.RestoreContributor))
-			return ServiceResult<ContributorDto>.Fail(Messages.AccessDenied);
+			return ServiceResult<ContributorDto>.Fail(Messages.OnlyAdminCanRestoreRole);
 
 		_repository.Restore(entity, restoredBy);
 

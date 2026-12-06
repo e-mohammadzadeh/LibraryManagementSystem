@@ -85,9 +85,8 @@ public class LoanManagementService
 
 		_bookService.BorrowCopy(dto.BookId);
 		_loanRepository.Add(loan);
-		_bookRepository.Update(book);
-
 		_auditLog.Record(AuditAction.LoanBorrowed, "Loan", loan.Id, "Loan borrowed.");
+		_bookRepository.Update(book);
 
 		return ServiceResult<LoanDto>.Ok(loan.ToDto(), Messages.BorrowedSuccessfully);
 	}

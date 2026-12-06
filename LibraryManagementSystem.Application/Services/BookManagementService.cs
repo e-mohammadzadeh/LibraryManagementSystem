@@ -273,7 +273,7 @@ public class BookManagementService : IBookManagementService
 	private ServiceResult<BookDto> RestoreBook(Book removed, Guid? restoredBy = null)
 	{
 		if (!_authorization.HasPermission(Permission.RestoreBook))
-			return ServiceResult<BookDto>.Fail(Messages.OnlyAdminCanRestore);
+			return ServiceResult<BookDto>.Fail(Messages.OnlyAdminCanRestoreBook);
 
 		if (removed.BookAuthors.Any(ba => ba.Author.IsRemoved) ||
 		    removed.BookTranslators.Any(bt => bt.Translator.IsRemoved))
@@ -532,7 +532,6 @@ public class BookManagementService : IBookManagementService
 		if (book.AvailableCopies <= 0) throw new InvalidOperationException("No copies are available.");
 		book.AvailableCopies--;
 		//TODO	(Web API)	Raise an event: a signal to the rest of the system that says "this book is now out of stock"
-		_bookRepository.Update(book);
 	}
 
 

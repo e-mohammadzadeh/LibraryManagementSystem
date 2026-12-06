@@ -83,7 +83,8 @@ public class LoanRepository : ILoanRepository
 		ApplyFilter(Context.Loans
 			.AsNoTracking()
 			.Include(l => l.Book)
-			.Include(l => l.User), filter);
+			.Include(l => l.User)
+			.ThenInclude(u => u.Person), filter);
 
 
 	private static IQueryable<Loan> ApplyFilter(IQueryable<Loan> query, LoanFilter filter)
