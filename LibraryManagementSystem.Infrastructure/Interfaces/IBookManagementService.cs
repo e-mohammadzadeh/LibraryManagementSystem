@@ -2,6 +2,6 @@
 
 public interface IBookManagementService
 {
-	void BorrowCopy(Guid bookId);
-	void ReturnCopy(Guid bookId);
+	//void BorrowCopy(Guid bookId);
+	//void ReturnCopy(Guid bookId);
 }

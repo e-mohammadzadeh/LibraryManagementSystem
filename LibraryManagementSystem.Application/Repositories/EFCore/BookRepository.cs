@@ -147,6 +147,22 @@ public class BookRepository : IBookRepository
 	}
 
 
+	public bool TryTakeCopy(Guid bookId) =>
+		Context.Books
+			.Where(b => b.Id == bookId && !b.IsRemoved && b.AvailableCopies > 0)
+			.ExecuteUpdate(s => s
+				.SetProperty(b => b.AvailableCopies, b => b.AvailableCopies - 1)
+				.SetProperty(b => b.UpdatedAt, DateTime.UtcNow)) == 1;
+
+
+	public bool TryReturnCopy(Guid bookId) =>
+		Context.Books
+			.Where(b => b.Id == bookId && b.AvailableCopies < b.TotalCopies)
+			.ExecuteUpdate(s => s
+				.SetProperty(b => b.AvailableCopies, b => b.AvailableCopies + 1)
+				.SetProperty(b => b.UpdatedAt, DateTime.UtcNow)) == 1;
+
+
 	private static NotFoundException CreateNotFoundException(Guid id) => new("Book", id);
 
 

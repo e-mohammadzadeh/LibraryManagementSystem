@@ -18,4 +18,6 @@ public interface IBookRepository
 	void Remove(Book book);
 	void Update(Book book);
 	void Restore(Book book, Guid? updatedByUserId = null);
+	bool TryTakeCopy(Guid bookId);
+	bool TryReturnCopy(Guid bookId);
 }
