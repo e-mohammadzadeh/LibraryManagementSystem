@@ -76,6 +76,7 @@ public class LoanRepository : ILoanRepository
 		tracked.UpdatedByUserId = loan.UpdatedByUserId;
 
 		Context.SaveChanges();
+		Context.ChangeTracker.Clear();
 	}
 
 
@@ -89,13 +90,14 @@ public class LoanRepository : ILoanRepository
 
 	private static IQueryable<Loan> ApplyFilter(IQueryable<Loan> query, LoanFilter filter)
 	{
+		var today = DateOnly.FromDateTime(DateTime.UtcNow);
+
 		return filter switch
 		{
 			LoanFilter.All => query,
 			LoanFilter.Active => query.Where(l => l.Status == LoanStatus.Borrowed && l.ReturnDate == null),
 			LoanFilter.Overdue => query.Where(l =>
-				l.Status == LoanStatus.Borrowed && l.ReturnDate == null &&
-				l.DueDate < DateOnly.FromDateTime(DateTime.UtcNow)),
+				l.Status == LoanStatus.Borrowed && l.ReturnDate == null && l.DueDate < today),
 			LoanFilter.Returned => query.Where(l => l.ReturnDate != null),
 			_ => throw new ArgumentOutOfRangeException(nameof(filter), filter, null)
 		};
