@@ -13,6 +13,7 @@ namespace LibraryManagementSystem.Application.Services;
 
 public class AuthenticationService
 {
+	private readonly IPersonRepository _personRepository;
 	private readonly IUserRepository _userRepository;
 	private readonly IUserManagementService _userService;
 	private readonly IRoleRepository _roleRepository;
@@ -23,10 +24,12 @@ public class AuthenticationService
 
 
 
-	public AuthenticationService(IUserRepository userRepository, IUserManagementService userService,
-		IRoleRepository roleRepository, IPasswordHasher passwordHasher, ICurrentUserSession currentUserSession,
-		IAuditLogManagementService auditLog, PersonUniquenessChecker uniquenessChecker)
+	public AuthenticationService(IPersonRepository personRepository, IUserRepository userRepository,
+		IUserManagementService userService, IRoleRepository roleRepository, IPasswordHasher passwordHasher,
+		ICurrentUserSession currentUserSession, IAuditLogManagementService auditLog,
+		PersonUniquenessChecker uniquenessChecker)
 	{
+		_personRepository = personRepository;
 		_userRepository = userRepository;
 		_userService = userService;
 		_roleRepository = roleRepository;
@@ -111,16 +114,25 @@ public class AuthenticationService
 			BirthDate = dto.BirthDate
 		};
 
+		_personRepository.Add(person);
+		var membershipStartDate = DateOnly.FromDateTime(DateTime.UtcNow);
+		var membershipExpiryDate = membershipStartDate.AddYears(ValidationConstants.MembershipPeriod);
+
 		var newUser = new User
 		{
+			PersonId = person.Id,
 			Person = person,
+			RoleId = role!.Id,
 			Role = role!,
-			MembershipStartDate = DateOnly.FromDateTime(DateTime.Today)
+			MembershipStartDate = membershipStartDate,
+			MembershipExpiryDate = membershipExpiryDate,
+			PasswordHash = result.Hash,
+			PasswordSalt = result.Salt,
+			IsActive = true,
 		};
 
-		_userService.SetPasswordHash(newUser.Id, result.Hash, result.Salt);
 		_userRepository.Add(newUser);
-		_auditLog.Record(AuditAction.UserCreated, "User", newUser.Id, "New user registered.");
+		_auditLog.RecordSystemEvent(AuditAction.UserCreated, "User", newUser.Id, "New user registered.");
 
 		var authUser = newUser.ToAuthUserDto();
 		_currentUserSession.Login(authUser);
