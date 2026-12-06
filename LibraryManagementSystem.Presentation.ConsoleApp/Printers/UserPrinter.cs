@@ -95,7 +95,7 @@ public class UserPrinter
 		Console.Clear();
 		var headers = new[]
 		{
-			"#", "User Name", "National Code", "Email", "Phone", "Role", "Active From", "Active Until", "Is Active",
+			"#", "User Name", "National Code", "Email", "Phone", "Role", "Brith Date", "Active From", "Active Until", "Is Active",
 			"Should Remove", "Last Login", "Updated At"
 		};
 
@@ -107,6 +107,7 @@ public class UserPrinter
 			ConsoleTable.WrapText(user.Email, 30),
 			[user.PhoneNumber],
 			[user.RoleName.ToString()],
+			[user.BirthDate.ToString()],
 			[user.MembershipStartDate.ToString("yyyy-MM-dd")],
 			[user.MembershipExpiryDate.ToString("yyyy-MM-dd")],
 			[user.IsActive ? "Yes" : "No"],

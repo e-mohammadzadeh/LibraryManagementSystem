@@ -266,6 +266,7 @@ public class UserManagementService : IUserManagementService
 			UserSortField.Role => u => u.RoleName,
 			UserSortField.MembershipStartDate => u => u.MembershipStartDate,
 			UserSortField.MembershipExpiryDate => u => u.MembershipExpiryDate,
+			UserSortField.LastLoginDate => u => u.LastLoginDate,
 			_ => throw new ArgumentOutOfRangeException(nameof(sortField))
 		};
 

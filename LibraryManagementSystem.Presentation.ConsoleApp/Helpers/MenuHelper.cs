@@ -23,7 +23,7 @@ public static class MenuHelper
 		{
 			Console.ForegroundColor = ConsoleColor.Cyan;
 			Console.WriteLine(
-				$"Logged in as: {currentUser.FullName} ({currentUser.Email} - {currentUser.RoleName})");
+				$"Logged in as: {currentUser.FullName} ({currentUser.Email} - {currentUser.RoleName}) \t {DateTime.UtcNow}");
 			Console.ResetColor();
 			Console.WriteLine();
 		}
@@ -46,7 +46,7 @@ public static class MenuHelper
 	{
 		if (currentUser is null) return;
 		Console.ForegroundColor = ConsoleColor.Cyan;
-		Console.WriteLine($"Logged in as: {currentUser.FullName} ({currentUser.RoleName})");
+		Console.WriteLine($"Logged in as: {currentUser.FullName} ({currentUser.RoleName}) \t {DateTime.UtcNow}");
 		Console.ResetColor();
 		Console.WriteLine();
 	}
