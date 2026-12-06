@@ -24,7 +24,7 @@ public class LoanRepository : ILoanRepository
 		loan.Id = Guid.CreateVersion7();
 		loan.CreatedAt = DateTime.UtcNow;
 
-		Context.Loans.Add(loan);
+		Context.Entry(loan).State = EntityState.Added;
 		Context.SaveChanges();
 	}
 

@@ -16,9 +16,6 @@ public class LoanDto
 	public DateOnly? ReturnDate { get; init; }
 	public LoanStatus Status { get; init; }
 	public int RenewalCount { get; init; }
-	public bool IsOverdue { get; init; }
 	public DateTime CreatedAt { get; init; }
 	public DateTime? UpdatedAt { get; init; }
-	public LoanHistoryAction Action { get; init; }
-	public string ActionDisplay => Action.GetDefaultDescription();
 }

@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204115854_BookTranslatorDeleteBehavior";
+    public override string LastMigrationId => "20261206201646_RemoveIsOverdueFromLoan";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {

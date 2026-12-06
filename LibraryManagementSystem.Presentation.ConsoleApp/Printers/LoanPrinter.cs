@@ -21,7 +21,6 @@ public static class LoanPrinter
 			("Return Date", [loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "N/A"]),
 			("Status", [loan.Status.ToString()]),
 			("Renewal Count", [loan.RenewalCount.ToString()]),
-			("Is Overdue", [loan.IsOverdue ? "Yes" : "No"]),
 			("Created At", [loan.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
 			("Updated At", [loan.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
 		};
@@ -49,7 +48,6 @@ public static class LoanPrinter
 			[loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "N/A"],
 			[loan.DueDate.ToString("yyyy-MM-dd")],
 			[loan.Status.ToString()],
-			[loan.IsOverdue ? "Yes" : "No"]
 		}).ToList();
 
 		ConsoleTable.PrintTable("Loans List", headers, rows);
