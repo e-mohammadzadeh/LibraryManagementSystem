@@ -1,14 +1,16 @@
-﻿using System.Linq.Expressions;
-using LibraryManagementSystem.Application.Common;
+﻿using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
+using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Rules;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Loans;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using System.Linq.Expressions;
 
 namespace LibraryManagementSystem.Application.Services;
 
@@ -22,12 +24,13 @@ public class LoanManagementService
 	private readonly IFineManagementService _fineManagementService;
 	private readonly IUserAutoRemovalService _userAutoRemovalService;
 	private readonly IAuditLogManagementService _auditLog;
+	private readonly IUnitOfWork _unitOfWork;
 
 
 	public LoanManagementService(ILoanRepository loanRepository, IUserRepository userRepository,
 		IBookRepository bookRepository, IBookManagementService bookService,
 		IFineRepository fineRepository, IFineManagementService fineManagementService,
-		IUserAutoRemovalService userAutoRemovalService, IAuditLogManagementService auditLog)
+		IUserAutoRemovalService userAutoRemovalService, IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
 	{
 		_loanRepository = loanRepository;
 		_userRepository = userRepository;
@@ -37,6 +40,7 @@ public class LoanManagementService
 		_fineManagementService = fineManagementService;
 		_userAutoRemovalService = userAutoRemovalService;
 		_auditLog = auditLog;
+		_unitOfWork = unitOfWork;
 	}
 
 
@@ -82,12 +86,17 @@ public class LoanManagementService
 			RenewalCount = 0
 		};
 
-		_bookService.BorrowCopy(dto.BookId);
+		using var tx = _unitOfWork.Begin();
+
+		if (!_bookRepository.TryTakeCopy(book.Id))
+			return ServiceResult<LoanDto>.Fail(Messages.NotEnoughCopiesAvailable);
+
 		_loanRepository.Add(loan);
 		_auditLog.Record(AuditAction.LoanBorrowed, "Loan", loan.Id, "Loan borrowed.");
-		_bookRepository.Update(book);
 
-		return ServiceResult<LoanDto>.Ok(loan.ToDto(), Messages.BorrowedSuccessfully);
+		tx.Commit();
+		var saved = _loanRepository.GetById(loan.Id, LoanFilter.All) ?? throw new NotFoundException("Loan", loan.Id);
+		return ServiceResult<LoanDto>.Ok(saved.ToDto(), Messages.BorrowedSuccessfully);
 	}
 
 
@@ -102,23 +111,27 @@ public class LoanManagementService
 		if (loan.ReturnDate is not null || loan.Status != LoanStatus.Borrowed)
 			return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
 
+		using var tx = _unitOfWork.Begin();
+
 		loan.ReturnDate = AppClock.Today;
 		loan.Status = LoanStatus.Returned;
 		loan.UpdatedByUserId = session.CurrentUser.Id;
 
 		_loanRepository.Update(loan);
-		_bookService.ReturnCopy(loan.BookId);
-		_userAutoRemovalService.TryAutoRemove(loan.UserId);
 
+		if (!_bookRepository.TryReturnCopy(loan.BookId))
+			throw new DomainException("The book's stock is inconsistent: all copies are already in the library.");
 
 		_auditLog.Record(AuditAction.LoanReturned, "Loan", loanId, "Loan returned.");
 
 		var fineResult = _fineManagementService.CreateFineForLoan(loanId);
-		if (!fineResult.IsSuccess && fineResult.Message != Messages.NoFine)
-			return ServiceResult<LoanDto>.Warning(loan.ToDto(),
-				$"{Messages.ReturnedSuccessfully} - Note: {fineResult.Message}");
+		if (fineResult.IsFailure && fineResult.Message != Messages.NoFine)
+			return ServiceResult<LoanDto>.Fail(fineResult.Message!);
 
-		return ServiceResult<LoanDto>.Ok(loan.ToDto(), Messages.ReturnedSuccessfully);
+		_userAutoRemovalService.TryAutoRemove(loan.UserId);
+		tx.Commit();
+		var returned = _loanRepository.GetById(loan.Id, LoanFilter.All) ?? loan;
+		return ServiceResult<LoanDto>.Ok(returned.ToDto(), Messages.ReturnedSuccessfully);
 	}
 
 
@@ -133,11 +146,12 @@ public class LoanManagementService
 		if (loan.User.ShouldRemove)
 			return ServiceResult<LoanDto>.Fail(string.Format(Messages.FlaggedForRemoval, "Renewing"));
 
-
 		if (!LoanRenewalRules.CanRenew(loan, out var errorMessage)) return ServiceResult<LoanDto>.Fail(errorMessage);
 
 		if (_fineRepository.HasFines(loan.UserId, FineFilter.Unpaid))
 			return ServiceResult<LoanDto>.Fail(Messages.UserHasUnpaidFines);
+
+		using var tx = _unitOfWork.Begin();
 
 		loan.DueDate = loan.DueDate.AddDays(ValidationConstants.LoanPeriodDays);
 		loan.RenewalCount++;
@@ -146,7 +160,9 @@ public class LoanManagementService
 		_loanRepository.Update(loan);
 		_auditLog.Record(AuditAction.LoanRenewed, "Loan", loan.Id, "Loan renewed.");
 
-		return ServiceResult<LoanDto>.Ok(loan.ToDto(), Messages.RenewedSuccessfully);
+		tx.Commit();
+		var renewed = _loanRepository.GetById(loan.Id, LoanFilter.Active) ?? loan;
+		return ServiceResult<LoanDto>.Ok(renewed.ToDto(), Messages.RenewedSuccessfully);
 	}
 
 
@@ -181,7 +197,6 @@ public class LoanManagementService
 
 		Expression<Func<Loan, bool>> predicate = loan =>
 			(string.IsNullOrWhiteSpace(criteria.BookTitle) || loan.Book.Title.Contains(criteria.BookTitle)) &&
-			(string.IsNullOrWhiteSpace(criteria.ISBN) || loan.Book.ISBN.Value.Contains(criteria.ISBN)) &&
 			(string.IsNullOrWhiteSpace(criteria.UserFirstName) ||
 			 loan.User.Person.FirstName.Contains(criteria.UserFirstName)) &&
 			(string.IsNullOrWhiteSpace(criteria.UserLastName) ||
@@ -196,7 +211,12 @@ public class LoanManagementService
 
 		Guid? userId = session.IsSelfServiceMember ? session.CurrentUser.Id : null;
 
-		return [.. _loanRepository.Search(predicate, userId, filter).Select(loan => loan.ToDto())];
+		var results = _loanRepository.Search(predicate, userId, filter);
+
+		if (!string.IsNullOrWhiteSpace(criteria.ISBN))
+			results = [.. results.Where(l => l.Book.ISBN.Value.Contains(criteria.ISBN, StringComparison.OrdinalIgnoreCase))];
+
+		return [.. results.Select(loan => loan.ToDto())];
 	}
 
 

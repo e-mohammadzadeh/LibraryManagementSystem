@@ -331,7 +331,6 @@ public static class LoanMenu
 		{
 			"loans.filter.active" => LoanFilter.Active,
 			"loans.filter.overdue" => LoanFilter.Overdue,
-			"loans.filter.inactive" => LoanFilter.Inactive,
 			"loans.filter.all" => LoanFilter.All,
 			_ => null
 		};
@@ -350,7 +349,6 @@ public static class LoanMenu
 			{
 				LoanFilter.Active => Messages.NoActiveLoans,
 				LoanFilter.Overdue => Messages.NoOverdueLoans,
-				LoanFilter.Inactive => Messages.NoInactiveLoans,
 				_ => Messages.NotAvailableLoan
 			});
 	}
