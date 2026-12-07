@@ -15,9 +15,7 @@ public class LoanRenewalRules
 			return false;
 		}
 
-		var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
-		if (loan.DueDate < today)
+		if (loan.DueDate < AppClock.Today)
 		{
 			errorMessage = "Overdue loans cannot be renewed. Please return the book and pay any applicable fine.";
 			return false;

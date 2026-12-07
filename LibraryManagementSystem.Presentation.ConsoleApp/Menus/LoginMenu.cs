@@ -67,7 +67,7 @@ public static class LoginMenu
 			if (result is { IsSuccess: true, Data: not null })
 			{
 				ConsoleHelper.ShowSuccess(result.Data.LastLoginDate is not null
-					? $"\nWelcome back, {result.Data.FullName}! Your last login was on {result.Data.LastLoginDate.Value.ToLocalTime():f}."
+					? $"\nWelcome back, {result.Data.FullName}! Your last login was on {result.Data.LastLoginDate:f}."
 					: $"\nWelcome, {result.Data.FullName}! This is your first login.");
 				return result.Data;
 			}
