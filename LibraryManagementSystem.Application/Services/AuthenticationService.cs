@@ -54,7 +54,7 @@ public class AuthenticationService
 
 		if (user.ShouldRemove) return ServiceResult<AuthUserDto>.Fail(Messages.UserFlaggedForRemoval);
 
-		if (user.MembershipExpiryDate < DateOnly.FromDateTime(DateTime.Today))
+		if (user.MembershipExpiryDate < AppClock.Today)
 			return ServiceResult<AuthUserDto>.Fail(Messages.MembershipExpired);
 
 		_userService.UpdateLastLogin(user.Id);
@@ -115,8 +115,6 @@ public class AuthenticationService
 		};
 
 		_personRepository.Add(person);
-		var membershipStartDate = DateOnly.FromDateTime(DateTime.UtcNow);
-		var membershipExpiryDate = membershipStartDate.AddYears(ValidationConstants.MembershipPeriod);
 
 		var newUser = new User
 		{
@@ -124,8 +122,8 @@ public class AuthenticationService
 			Person = person,
 			RoleId = role!.Id,
 			Role = role!,
-			MembershipStartDate = membershipStartDate,
-			MembershipExpiryDate = membershipExpiryDate,
+			MembershipStartDate = AppClock.Today,
+			MembershipExpiryDate = AppClock.Today.AddYears(ValidationConstants.MembershipPeriod),
 			PasswordHash = result.Hash,
 			PasswordSalt = result.Salt,
 			IsActive = true,

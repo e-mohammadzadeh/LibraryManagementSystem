@@ -164,7 +164,7 @@ public class FineManagementService : IFineManagementService
 		}
 
 		fine.Status = FineStatus.Paid;
-		fine.PaidAt = DateOnly.FromDateTime(DateTime.UtcNow);
+		fine.PaidAt = AppClock.Today;
 	}
 
 
@@ -185,7 +185,7 @@ public class FineManagementService : IFineManagementService
 
 
 
-	public static decimal CalculateAmount(int overdueDays) {
+	private static decimal CalculateAmount(int overdueDays) {
 		if (overdueDays <= 0)
 			return 0m;
 

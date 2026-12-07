@@ -41,55 +41,33 @@ public static class Validator
 	}
 
 
-	public static ValidationResult UserBirthDateValidator(DateOnly birthDate)
-	{
-		var today = DateOnly.FromDateTime(DateTime.Today);
-
-		var minimumBirthDate = today.AddYears(-130);
-		var maximumBirthDate = today.AddYears(-2);
-
-		return birthDate >= minimumBirthDate && birthDate <= maximumBirthDate
+	public static ValidationResult UserBirthDateValidator(DateOnly birthDate) =>
+		birthDate >= AppClock.Today.AddYears(-130) && birthDate <= AppClock.Today.AddYears(-2)
 			? ValidationResult.Success()
 			: ValidationResult.Fail(Messages.InvalidUserBirthDate);
-	}
 
 
-	public static ValidationResult ContributorBirthDateValidator(DateOnly birthDate) 
-	{
-		var today = DateOnly.FromDateTime(DateTime.Today);
-
-		return birthDate <= today.AddYears(-7)
+	public static ValidationResult ContributorBirthDateValidator(DateOnly birthDate) =>
+		birthDate <= AppClock.Today.AddYears(-7)
 			? ValidationResult.Success()
 			: ValidationResult.Fail(Messages.InvalidContributorBirthDate);
-	}
 
 
 	public static ValidationResult ContributorDeathDateValidator(DateOnly birthDate, DateOnly deathDate)
 	{
-		var today = DateOnly.FromDateTime(DateTime.Today);
+		if (deathDate > AppClock.Today) return ValidationResult.Fail(Messages.DeathDateCannotBeInFuture);
 
-		if (deathDate > today)
-			return ValidationResult.Fail(Messages.DeathDateCannotBeInFuture);
+		if (deathDate < birthDate) return ValidationResult.Fail(Messages.DeathDateBeforeBirthDate);
 
-		if (deathDate < birthDate)
-			return ValidationResult.Fail(Messages.DeathDateBeforeBirthDate);
+		if (deathDate < birthDate.AddYears(7)) return ValidationResult.Fail(Messages.MinimumLifespanNotMet);
 
-		if (deathDate < birthDate.AddYears(7))
-			return ValidationResult.Fail(Messages.MinimumLifespanNotMet);
-
-		if (deathDate > birthDate.AddYears(130))
-			return ValidationResult.Fail(Messages.MaximumLifespanExceeded);
+		if (deathDate > birthDate.AddYears(130)) return ValidationResult.Fail(Messages.MaximumLifespanExceeded);
 
 		return ValidationResult.Success();
 	}
 
 
-	public static bool IsOlderThan130(DateOnly birthDate)
-	{
-		var today = DateOnly.FromDateTime(DateTime.Today);
-
-		return birthDate < today.AddYears(-130);
-	}
+	public static bool IsOlderThan130(DateOnly birthDate) => birthDate < AppClock.Today.AddYears(-130);
 
 
 	public static ValidationResult ISBNValidator(string isbn)
@@ -113,8 +91,7 @@ public static class Validator
 	{
 		if (name.Contains("  ")) return ValidationResult.Fail(Messages.ConsecutiveSpacesNotAllowed);
 
-		if (name.Length < minLength || name.Length > maxLength)
-			return ValidationResult.Fail(Messages.InvalidBookName);
+		if (name.Length < minLength || name.Length > maxLength) return ValidationResult.Fail(Messages.InvalidBookName);
 
 		return !Regex.IsMatch(name, @"^[\p{L}\p{N}\s+\-#/'""\.,:;!?&()_]+$")
 			? ValidationResult.Fail(Messages.InvalidCharacters)
@@ -126,37 +103,29 @@ public static class Validator
 	{
 		if (date == null) return ValidationResult.Fail(Messages.InvalidInput);
 
-		var today = DateOnly.FromDateTime(DateTime.Today);
-		return date <= today && date >= today.AddYears(-1500)
+		return date <= AppClock.Today && date >= AppClock.Today.AddYears(-1500)
 			? ValidationResult.Success()
 			: ValidationResult.Fail(Messages.InvalidDateRange);
 	}
 
 
-	public static ValidationResult ContributorDateValidator(DateOnly birthDate, DateOnly? deathDate) {
-		var today = DateOnly.FromDateTime(DateTime.Today);
+	public static ValidationResult ContributorDateValidator(DateOnly birthDate, DateOnly? deathDate)
+	{
+		if (birthDate > AppClock.Today.AddYears(-7)) return ValidationResult.Fail(Messages.InvalidContributorBirthDate);
 
-		if (birthDate > today.AddYears(-7))
-			return ValidationResult.Fail(Messages.InvalidContributorBirthDate);
-
-		if (birthDate < today.AddYears(-130))
+		if (birthDate < AppClock.Today.AddYears(-130))
 			if (deathDate is null)
 				return ValidationResult.Fail(Messages.DeathDateRequired);
 
-		if (deathDate is null)
-			return ValidationResult.Success();
+		if (deathDate is null) return ValidationResult.Success();
 
-		if (deathDate > today)
-			return ValidationResult.Fail(Messages.DeathDateCannotBeInFuture);
+		if (deathDate > AppClock.Today) return ValidationResult.Fail(Messages.DeathDateCannotBeInFuture);
 
-		if (deathDate < birthDate)
-			return ValidationResult.Fail(Messages.DeathDateBeforeBirthDate);
+		if (deathDate < birthDate) return ValidationResult.Fail(Messages.DeathDateBeforeBirthDate);
 
-		if (deathDate < birthDate.AddYears(7))
-			return ValidationResult.Fail(Messages.MinimumLifespanNotMet);
+		if (deathDate < birthDate.AddYears(7)) return ValidationResult.Fail(Messages.MinimumLifespanNotMet);
 
-		if (deathDate > birthDate.AddYears(130))
-			return ValidationResult.Fail(Messages.MaximumLifespanExceeded);
+		if (deathDate > birthDate.AddYears(130)) return ValidationResult.Fail(Messages.MaximumLifespanExceeded);
 
 		return ValidationResult.Success();
 	}

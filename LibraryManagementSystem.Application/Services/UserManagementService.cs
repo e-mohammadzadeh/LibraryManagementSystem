@@ -87,8 +87,6 @@ public class UserManagementService : IUserManagementService
 		}
 
 		var passwordResult = _passwordHasher.CreatePasswordHash(dto.Password);
-		var membershipStartDate = DateOnly.FromDateTime(DateTime.UtcNow);
-		var membershipExpiryDate = membershipStartDate.AddYears(ValidationConstants.MembershipPeriod);
 
 		var newUser = new User
 		{
@@ -97,8 +95,8 @@ public class UserManagementService : IUserManagementService
 			RoleId = role.Id,
 			Role = role,
 			IsActive = true,
-			MembershipStartDate = membershipStartDate,
-			MembershipExpiryDate = membershipExpiryDate,
+			MembershipStartDate = AppClock.Today,
+			MembershipExpiryDate = AppClock.Today.AddYears(ValidationConstants.MembershipPeriod),
 			PasswordHash = passwordResult.Hash,
 			PasswordSalt = passwordResult.Salt
 		};
@@ -378,7 +376,7 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user == null) return;
 		user.ShouldRemove = true;
-		user.UpdatedAt = DateTime.UtcNow;
+		user.UpdatedAt = AppClock.Now;
 		_userRepository.Update(user);
 	}
 
@@ -405,7 +403,7 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user == null) return;
 		user.LastLoginDate = user.PreviousLoginDate;
-		user.PreviousLoginDate = DateTime.UtcNow;
+		user.PreviousLoginDate = AppClock.Now;
 		_userRepository.UpdateLoginDates(user);
 	}
 
@@ -491,10 +489,8 @@ public class UserManagementService : IUserManagementService
 		var passwordResult = _passwordHasher.CreatePasswordHash(initialPassword);
 		user.PasswordHash = passwordResult.Hash;
 		user.PasswordSalt = passwordResult.Salt;
-
-		var membershipStartDate = DateOnly.FromDateTime(DateTime.UtcNow);
-		user.MembershipStartDate = membershipStartDate;
-		user.MembershipExpiryDate = membershipStartDate.AddYears(ValidationConstants.AdminMembershipPeriod);
+		user.MembershipStartDate = AppClock.Today;
+		user.MembershipExpiryDate = AppClock.Today.AddYears(ValidationConstants.AdminMembershipPeriod);
 
 		_userRepository.Add(user);
 
@@ -511,14 +507,13 @@ public class UserManagementService : IUserManagementService
 
 	private static void RenewMembership(User user, int years = 1)
 	{
-		var today = DateOnly.FromDateTime(DateTime.Today);
-		var renewalBase = user.MembershipExpiryDate > today
+		var renewalBase = user.MembershipExpiryDate > AppClock.Today
 			? user.MembershipExpiryDate // extend from current expiry if not yet expired
-			: today; // restart from today if already expired
+			: AppClock.Today; // restart from today if already expired
 
 		user.MembershipExpiryDate = renewalBase.AddYears(years);
 		user.IsActive = true;
-		user.UpdatedAt = DateTime.UtcNow;
+		user.UpdatedAt = AppClock.Now;
 	}
 
 
