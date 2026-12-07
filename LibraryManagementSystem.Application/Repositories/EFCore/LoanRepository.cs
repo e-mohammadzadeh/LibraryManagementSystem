@@ -6,6 +6,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using LibraryManagementSystem.Infrastructure.Common;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
@@ -22,7 +23,7 @@ public class LoanRepository : ILoanRepository
 		ArgumentNullException.ThrowIfNull(loan);
 
 		loan.Id = Guid.CreateVersion7();
-		loan.CreatedAt = DateTime.UtcNow;
+		loan.CreatedAt = AppClock.Now;
 
 		Context.Entry(loan).State = EntityState.Added;
 		Context.SaveChanges();
@@ -72,7 +73,7 @@ public class LoanRepository : ILoanRepository
 		tracked.ReturnDate = loan.ReturnDate;
 		tracked.Status = loan.Status;
 		tracked.RenewalCount = loan.RenewalCount;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = loan.UpdatedByUserId;
 
 		Context.SaveChanges();
@@ -90,14 +91,12 @@ public class LoanRepository : ILoanRepository
 
 	private static IQueryable<Loan> ApplyFilter(IQueryable<Loan> query, LoanFilter filter)
 	{
-		var today = DateOnly.FromDateTime(DateTime.UtcNow);
-
 		return filter switch
 		{
 			LoanFilter.All => query,
 			LoanFilter.Active => query.Where(l => l.Status == LoanStatus.Borrowed && l.ReturnDate == null),
 			LoanFilter.Overdue => query.Where(l =>
-				l.Status == LoanStatus.Borrowed && l.ReturnDate == null && l.DueDate < today),
+				l.Status == LoanStatus.Borrowed && l.ReturnDate == null && l.DueDate < AppClock.Today),
 			LoanFilter.Returned => query.Where(l => l.ReturnDate != null),
 			_ => throw new ArgumentOutOfRangeException(nameof(filter), filter, null)
 		};

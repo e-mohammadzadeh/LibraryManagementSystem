@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
@@ -7,6 +6,7 @@ using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using LibraryManagementSystem.Infrastructure.Common;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
@@ -24,7 +24,7 @@ public class BookRepository : IBookRepository
 
 		if (book.Id == Guid.Empty) book.Id = Guid.CreateVersion7();
 		book.AvailableCopies = book.TotalCopies;
-		book.CreatedAt = DateTime.UtcNow;
+		book.CreatedAt = AppClock.Now;
 		book.IsRemoved = false;
 
 		Context.Books.Add(book);
@@ -94,7 +94,7 @@ public class BookRepository : IBookRepository
 		if (tracked.IsRemoved) return;
 
 		tracked.IsRemoved = true;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = book.UpdatedByUserId;
 
 		Context.SaveChanges();
@@ -123,7 +123,7 @@ public class BookRepository : IBookRepository
 		tracked.TotalCopies = book.TotalCopies;
 		tracked.AvailableCopies = book.AvailableCopies;
 		tracked.Description = book.Description;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = book.UpdatedByUserId;
 
 		Context.SaveChanges();
@@ -139,7 +139,7 @@ public class BookRepository : IBookRepository
 		if (!tracked.IsRemoved) return;
 
 		tracked.IsRemoved = false;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = updatedByUserId;
 
 		Context.SaveChanges();
@@ -152,7 +152,7 @@ public class BookRepository : IBookRepository
 			.Where(b => b.Id == bookId && !b.IsRemoved && b.AvailableCopies > 0)
 			.ExecuteUpdate(s => s
 				.SetProperty(b => b.AvailableCopies, b => b.AvailableCopies - 1)
-				.SetProperty(b => b.UpdatedAt, DateTime.UtcNow)) == 1;
+				.SetProperty(b => b.UpdatedAt, AppClock.Now)) == 1;
 
 
 	public bool TryReturnCopy(Guid bookId) =>
@@ -160,7 +160,7 @@ public class BookRepository : IBookRepository
 			.Where(b => b.Id == bookId && b.AvailableCopies < b.TotalCopies)
 			.ExecuteUpdate(s => s
 				.SetProperty(b => b.AvailableCopies, b => b.AvailableCopies + 1)
-				.SetProperty(b => b.UpdatedAt, DateTime.UtcNow)) == 1;
+				.SetProperty(b => b.UpdatedAt, AppClock.Now)) == 1;
 
 
 	private static NotFoundException CreateNotFoundException(Guid id) => new("Book", id);

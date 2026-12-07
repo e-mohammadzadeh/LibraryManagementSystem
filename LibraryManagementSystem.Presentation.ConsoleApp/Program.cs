@@ -6,8 +6,10 @@ using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Application.Security;
 using LibraryManagementSystem.Application.Seeders;
 using LibraryManagementSystem.Application.Services;
+using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Menus;
@@ -15,7 +17,6 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
-using LibraryManagementSystem.Application.Validators;
 
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp;
@@ -30,6 +31,10 @@ public static class Program
 		try
 		{
 			var configuration = LoadConfiguration();
+
+			var zoneId = configuration["App:TimeZone"] ?? "UTC";
+			AppClock.Zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+
 			ErrorReporter.ShowDetails =
 				bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 			using var provider = BuildServiceProvider(configuration);

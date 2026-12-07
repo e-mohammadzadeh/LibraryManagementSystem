@@ -258,7 +258,7 @@ public class BookManagementService : IBookManagementService
 		using var tx = _unitOfWork.Begin();
 
 		book.UpdatedByUserId = removedBy;
-		book.UpdatedAt = DateTime.UtcNow;
+		book.UpdatedAt = AppClock.Now;
 		_bookRepository.Remove(book);
 
 		var removed = _bookRepository.GetById(bookId, EntityFilter.Removed);
@@ -454,7 +454,7 @@ public class BookManagementService : IBookManagementService
 		}
 
 		book.UpdatedByUserId = updatedBy;
-		book.UpdatedAt = DateTime.UtcNow;
+		book.UpdatedAt = AppClock.Now;
 
 		using var tx = _unitOfWork.Begin();
 		_bookRepository.Update(book);
@@ -520,7 +520,7 @@ public class BookManagementService : IBookManagementService
 		if (book.BookTranslators.Count == 0) return;
 
 		book.BookTranslators.Clear();
-		book.UpdatedAt = DateTime.UtcNow;
+		book.UpdatedAt = AppClock.Now;
 		_bookRepository.Update(book);
 	}
 
@@ -544,7 +544,7 @@ public class BookManagementService : IBookManagementService
 	//		throw new InvalidOperationException("Cannot return a copy because all copies are already in the library.");
 
 	//	book.AvailableCopies++;
-	//	book.UpdatedAt = DateTime.UtcNow;
+	//	book.UpdatedAt = AppClock.Now;
 	//	_bookRepository.Update(book);
 	//}
 
