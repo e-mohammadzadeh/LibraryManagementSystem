@@ -1,10 +1,10 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
@@ -22,7 +22,7 @@ public class PersonRepository : IPersonRepository
 		ArgumentNullException.ThrowIfNull(person);
 
 		person.Id = Guid.CreateVersion7();
-		person.CreatedAt = DateTime.UtcNow;
+		person.CreatedAt = AppClock.Now;
 
 		_context.Set<Person>().Add(person);
 		_context.SaveChanges();
@@ -99,7 +99,7 @@ public class PersonRepository : IPersonRepository
 		tracked.PhoneNumber = person.PhoneNumber;
 		tracked.BirthDate = person.BirthDate;
 
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = person.UpdatedByUserId;
 
 		_context.SaveChanges();

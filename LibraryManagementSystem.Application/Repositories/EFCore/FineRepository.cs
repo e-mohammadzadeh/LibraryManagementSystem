@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
@@ -21,7 +22,7 @@ public class FineRepository : IFineRepository
 		ArgumentNullException.ThrowIfNull(fine);
 
 		fine.Id = Guid.CreateVersion7();
-		fine.CreatedAt = DateTime.UtcNow;
+		fine.CreatedAt = AppClock.Now;
 
 		Context.Fines.Add(fine);
 		Context.SaveChanges();
@@ -72,7 +73,7 @@ public class FineRepository : IFineRepository
 		tracked.Status = fine.Status;
 		tracked.PaidAt = fine.PaidAt;
 		tracked.Reason = fine.Reason;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = fine.UpdatedByUserId;
 
 		Context.SaveChanges();

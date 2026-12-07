@@ -1,7 +1,6 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
-using LibraryManagementSystem.Infrastructure.Exceptions;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 

@@ -2,6 +2,7 @@
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.EntityFrameworkCore;
@@ -27,7 +28,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 		entity.Person = person;
 		entity.Id = Guid.CreateVersion7();
-		entity.CreatedAt = DateTime.UtcNow;
+		entity.CreatedAt = AppClock.Now;
 		entity.IsRemoved = false;
 
 		Context.Set<T>().Add(entity);
@@ -56,7 +57,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 		if (tracked.IsRemoved) return;
 
 		tracked.IsRemoved = true;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = entity.UpdatedByUserId;
 
 		Context.SaveChanges();
@@ -72,7 +73,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 		if (!tracked.IsRemoved) return;
 
 		tracked.IsRemoved = false;
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = updatedByUserId;
 
 		Context.SaveChanges();
@@ -124,7 +125,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 	protected void SaveRoleChanges(IPersonRoleEntity tracked, IPersonRoleEntity updated)
 	{
-		tracked.UpdatedAt = DateTime.UtcNow;
+		tracked.UpdatedAt = AppClock.Now;
 		tracked.UpdatedByUserId = updated.UpdatedByUserId;
 
 		Context.SaveChanges();

@@ -37,7 +37,7 @@ public class AuthorizationService : IAuthorizationService
 
 		if (user.ShouldRemove) return ServiceResult<string>.Fail(Messages.UserAutoRemovedSuccessfully);
 
-		if (user.MembershipExpiryDate < DateOnly.FromDateTime(DateTime.Today))
+		if (user.MembershipExpiryDate < AppClock.Today)
 			return ServiceResult<string>.Fail(Messages.MembershipExpired);
 
 		return _loanRepository.GetByUserId(user.Id, LoanFilter.Overdue).Count > 0

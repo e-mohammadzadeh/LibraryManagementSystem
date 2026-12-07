@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
+using LibraryManagementSystem.Infrastructure.Common;
 using Microsoft.EntityFrameworkCore;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
@@ -18,7 +19,7 @@ public class AuditLogRepository : IAuditLogRepository
 		ArgumentNullException.ThrowIfNull(auditLog);
 
 		auditLog.Id = Guid.CreateVersion7();
-		auditLog.OccurredAt = DateTime.UtcNow;
+		auditLog.OccurredAt = AppClock.Now;
 
 		Context.AuditLogs.Add(auditLog);
 		Context.SaveChanges();
