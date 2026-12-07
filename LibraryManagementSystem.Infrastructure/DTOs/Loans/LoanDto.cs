@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Infrastructure.Enums;
+﻿using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.Enums;
 
 namespace LibraryManagementSystem.Infrastructure.DTOs.Loans;
 
@@ -16,6 +17,16 @@ public class LoanDto
 	public DateOnly? ReturnDate { get; init; }
 	public LoanStatus Status { get; init; }
 	public int RenewalCount { get; init; }
+	public int OverdueDays
+	{
+		get
+		{
+			var endDate = ReturnDate ?? AppClock.Today;
+			return endDate > DueDate ? endDate.DayNumber - DueDate.DayNumber : 0;
+		}
+	}
+
+
 	public DateTime CreatedAt { get; init; }
 	public DateTime? UpdatedAt { get; init; }
 }

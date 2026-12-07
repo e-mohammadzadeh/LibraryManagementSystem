@@ -48,6 +48,7 @@ public static class LoanPrinter
 			[loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "N/A"],
 			[loan.DueDate.ToString("yyyy-MM-dd")],
 			[loan.Status.ToString()],
+			[loan.OverdueDays > 0 ? $"{loan.OverdueDays} days" : "No"]
 		}).ToList();
 
 		ConsoleTable.PrintTable("Loans List", headers, rows);
