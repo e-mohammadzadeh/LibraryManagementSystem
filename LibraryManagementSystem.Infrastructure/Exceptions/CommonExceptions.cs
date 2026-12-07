@@ -2,10 +2,16 @@
 
 namespace LibraryManagementSystem.Infrastructure.Exceptions;
 
-public class ValidationException(string field, string message)
-	: AppException(message, ErrorKind.Validation, "VALIDATION")
+public class ValidationException : AppException
 {
-	public string Field { get; } = field;
+	public ValidationException(string field, string message, Exception? inner = null)
+		: base(message, ErrorKind.Validation, "VALIDATION", inner)
+	{
+		Field = field;
+	}
+
+
+	public string Field { get; }
 }
 
 

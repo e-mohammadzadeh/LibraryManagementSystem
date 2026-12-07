@@ -74,13 +74,13 @@ public class LoanManagementService
 		if (_loanRepository.GetByBookAndUser(dto.BookId, dto.UserId, LoanFilter.Active).Count > 0)
 			return ServiceResult<LoanDto>.Fail(Messages.BookAlreadyBorrowed);
 
-
+		var today = AppClock.Today;
 		var loan = new Loan
 		{
 			BookId = book.Id,
 			UserId = user.Id,
-			BorrowDate = AppClock.Today,
-			DueDate = AppClock.Today.AddDays(ValidationConstants.LoanPeriodDays),
+			BorrowDate = today,
+			DueDate = today.AddDays(ValidationConstants.LoanPeriodDays),
 			ReturnDate = null,
 			Status = LoanStatus.Borrowed,
 			RenewalCount = 0

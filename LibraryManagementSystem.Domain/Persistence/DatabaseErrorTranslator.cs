@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using Microsoft.Data.SqlClient;
+using System.Text.RegularExpressions;
 
 namespace LibraryManagementSystem.Domain.Persistence;
 
@@ -43,10 +44,13 @@ public static class DatabaseErrorTranslator
 						: "A related record does not exist, so the change cannot be saved.", original);
 
 			case 515:
-				return new ValidationException("Unknown", "A required value is missing.");
+			{
+				var column = Regex.Match(sql.Message, @"column '([^']+)'").Groups[1].Value;
+				return new ValidationException(column.Length > 0 ? column : "Unknown", "A required value is missing.", original);
+			}
 
 			case 2628 or 8152:
-				return new ValidationException("Unknown", "One of the entered values is too long.");
+				return new ValidationException("Unknown", "One of the entered values is too long.", original);
 
 			case 1205:
 				return new DatabaseUnavailableException("The database is busy. Please try again.", original);
