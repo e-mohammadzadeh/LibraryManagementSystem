@@ -66,7 +66,7 @@ public static class FineMenu
 
 	private static void PayFine(IFineManagementService fineManagementService, ICurrentUserSession session)
 	{
-		var unpaidFines = session.IsSelfServiceMember
+		var unpaidFines = session.IsMember
 			? fineManagementService.GetFinesByUser(session.CurrentUser.Id, FineFilter.Unpaid)
 			: fineManagementService.GetAll(session, FineFilter.Unpaid);
 

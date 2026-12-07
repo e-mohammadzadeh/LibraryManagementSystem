@@ -19,7 +19,6 @@ public class LoanManagementService
 	private readonly ILoanRepository _loanRepository;
 	private readonly IUserRepository _userRepository;
 	private readonly IBookRepository _bookRepository;
-	private readonly IBookManagementService _bookService;
 	private readonly IFineRepository _fineRepository;
 	private readonly IFineManagementService _fineManagementService;
 	private readonly IUserAutoRemovalService _userAutoRemovalService;
@@ -28,14 +27,12 @@ public class LoanManagementService
 
 
 	public LoanManagementService(ILoanRepository loanRepository, IUserRepository userRepository,
-		IBookRepository bookRepository, IBookManagementService bookService,
-		IFineRepository fineRepository, IFineManagementService fineManagementService,
+		IBookRepository bookRepository, IFineRepository fineRepository, IFineManagementService fineManagementService,
 		IUserAutoRemovalService userAutoRemovalService, IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
 	{
 		_loanRepository = loanRepository;
 		_userRepository = userRepository;
 		_bookRepository = bookRepository;
-		_bookService = bookService;
 		_fineRepository = fineRepository;
 		_fineManagementService = fineManagementService;
 		_userAutoRemovalService = userAutoRemovalService;
@@ -46,7 +43,7 @@ public class LoanManagementService
 
 	public ServiceResult<LoanDto> BorrowBook(LoanDto dto, ICurrentUserSession session)
 	{
-		if (session.IsSelfServiceMember && session.CurrentUser.Id != dto.UserId)
+		if (session.IsMember && session.CurrentUser.Id != dto.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.BorrowBookForYourself);
 
 		var user = _userRepository.GetById(dto.UserId, EntityFilter.Active);
@@ -105,7 +102,7 @@ public class LoanManagementService
 		var loan = _loanRepository.GetById(loanId, LoanFilter.Active);
 		if (loan is null) return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
 
-		if (session.IsSelfServiceMember && session.CurrentUser.Id != loan.UserId)
+		if (session.IsMember && session.CurrentUser.Id != loan.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.ReturnOwnLoans);
 
 		if (loan.ReturnDate is not null || loan.Status != LoanStatus.Borrowed)
@@ -140,7 +137,7 @@ public class LoanManagementService
 		var loan = _loanRepository.GetById(dto.Id, LoanFilter.Active);
 		if (loan is null) return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
 
-		if (session.IsSelfServiceMember && session.CurrentUser.Id != loan.UserId)
+		if (session.IsMember && session.CurrentUser.Id != loan.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.RenewOwnLoans);
 
 		if (loan.User.ShouldRemove)
@@ -166,25 +163,25 @@ public class LoanManagementService
 	}
 
 
-	public IReadOnlyList<LoanDto> GetAllLoans(ICurrentUserSession session, LoanFilter filter)
-	{
-		if (session.IsSelfServiceMember)
-			return [.. _loanRepository.GetByUserId(session.CurrentUser.Id, filter).Select(loan => loan.ToDto())];
+	public IReadOnlyList<LoanDto> GetAllLoans(ICurrentUserSession session, LoanFilter filter) =>
+		[.. _loanRepository.GetAll(filter).Select(loan => loan.ToDto())];
 
-		return [.. _loanRepository.GetAll(filter).Select(loan => loan.ToDto())];
-	}
+
+	public IReadOnlyList<LoanDto> GetMyLoans(ICurrentUserSession session, LoanFilter filter) =>
+		[.. _loanRepository.GetByUserId(session.CurrentUser.Id, filter).Select(loan => loan.ToDto())];
+
 
 
 	public IReadOnlyList<LoanDto> GetLoansByUser(Guid userId, ICurrentUserSession session, LoanFilter filter)
 	{
-		if (session.IsSelfServiceMember && session.CurrentUser.Id != userId) return [];
+		if (session.IsMember && session.CurrentUser.Id != userId) return [];
 		return [.. _loanRepository.GetByUserId(userId, filter).Select(loan => loan.ToDto())];
 	}
 
 
 	public IReadOnlyList<LoanDto> GetLoanByBook(Guid bookId, ICurrentUserSession session, LoanFilter filter)
 	{
-		if (session.IsSelfServiceMember) return [];
+		if (session.IsMember) return [];
 		return [.. _loanRepository.GetByBookId(bookId, filter).Select(loan => loan.ToDto())];
 	}
 
@@ -209,25 +206,25 @@ public class LoanManagementService
 			(!criteria.DueDateFrom.HasValue || loan.DueDate >= criteria.DueDateFrom) &&
 			(!criteria.DueDateTo.HasValue || loan.DueDate <= criteria.DueDateTo);
 
-		Guid? userId = session.IsSelfServiceMember ? session.CurrentUser.Id : null;
+		Guid? userId = session.IsMember ? session.CurrentUser.Id : null;
 
 		var results = _loanRepository.Search(predicate, userId, filter);
 
 		if (!string.IsNullOrWhiteSpace(criteria.ISBN))
-			results = [.. results.Where(l => l.Book.ISBN.Value.Contains(criteria.ISBN, StringComparison.OrdinalIgnoreCase))];
+			results =
+			[
+				.. results.Where(l => l.Book.ISBN.Value.Contains(criteria.ISBN, StringComparison.OrdinalIgnoreCase))
+			];
 
 		return [.. results.Select(loan => loan.ToDto())];
 	}
 
 
-	public IReadOnlyList<LoanDto> GetOwnLoansByBook(Guid bookId, ICurrentUserSession session)
-	{
-		return
-		[
-			.._loanRepository.GetByBookAndUser(bookId, session.CurrentUser.Id, LoanFilter.All)
-				.Select(loan => loan.ToDto())
-		];
-	}
+	public IReadOnlyList<LoanDto> GetOwnLoansByBook(Guid bookId, ICurrentUserSession session) =>
+	[
+		.._loanRepository.GetByBookAndUser(bookId, session.CurrentUser.Id, LoanFilter.All)
+			.Select(loan => loan.ToDto())
+	];
 
 
 	private int CountLoans(Guid userId, LoanFilter filter) { return _loanRepository.GetByUserId(userId, filter).Count; }

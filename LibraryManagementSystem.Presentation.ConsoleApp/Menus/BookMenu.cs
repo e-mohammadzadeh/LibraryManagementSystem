@@ -961,7 +961,7 @@ public static class BookMenu
 		if (desiredBook is null) return;
 		BookPrinter.PrintDetails(desiredBook);
 
-		if (session.IsSelfServiceMember)
+		if (session.IsMember)
 		{
 			var ownLoans = loanManagementService.GetOwnLoansByBook(desiredBook.Id, session);
 			BookPrinter.PrintLoanHistory(ownLoans);

@@ -87,7 +87,7 @@ public class FineManagementService : IFineManagementService
 		var fine = _fineRepository.GetById(fineId, FineFilter.Unpaid);
 		if (fine is null) return ServiceResult<FineDto>.Fail(Messages.FineNotFound);
 
-		if (session.IsSelfServiceMember && session.CurrentUser.Id != fine.UserId)
+		if (session.IsMember && session.CurrentUser.Id != fine.UserId)
 			return ServiceResult<FineDto>.Fail(Messages.CanPayOwnFine);
 		try
 		{
@@ -140,7 +140,7 @@ public class FineManagementService : IFineManagementService
 
 	public IReadOnlyList<FineDto> GetAll(ICurrentUserSession session, FineFilter filter)
 	{
-		return session.IsSelfServiceMember
+		return session.IsMember
 			? GetFinesByUser(session.CurrentUser.Id, filter)
 			: [.. _fineRepository.GetAll(filter).Select(f => f.ToDto())];
 	}

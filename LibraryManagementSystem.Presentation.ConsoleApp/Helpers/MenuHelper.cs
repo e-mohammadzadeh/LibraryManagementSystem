@@ -169,7 +169,7 @@ public static class MenuHelper
 		UserManagementService userManagementService, ICurrentUserSession session, string purpose)
 	{
 		Guid userId;
-		if (session.IsSelfServiceMember)
+		if (session.IsMember)
 			userId = session.CurrentUser.Id;
 		else
 		{

@@ -14,5 +14,4 @@ public interface ICurrentUserSession
 	bool IsAdmin { get; }
 	bool IsLibrarian { get; }
 	bool IsMember { get; }
-	bool IsSelfServiceMember { get; }
 }

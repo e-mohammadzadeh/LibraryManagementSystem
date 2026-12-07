@@ -94,7 +94,7 @@ public static class LoanMenu
 	{
 		Guid userId;
 		UserDto? user;
-		if (session.IsSelfServiceMember)
+		if (session.IsMember)
 		{
 			userId = session.CurrentUser.Id;
 			user = userManagementService.GetUserById(userId);
@@ -344,7 +344,7 @@ public static class LoanMenu
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayLoans(loanManagementService.GetAllLoans(session, filter.Value),
+		DisplayLoans(loanManagementService.GetMyLoans(session, filter.Value),
 			filter.Value switch
 			{
 				LoanFilter.Active => Messages.NoActiveLoans,
