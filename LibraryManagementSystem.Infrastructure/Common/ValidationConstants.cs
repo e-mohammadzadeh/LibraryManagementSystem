@@ -15,8 +15,8 @@ public static class ValidationConstants
 	public const int ISBN13Length = 13;
 	public const int MinRoleId = 1;
 	public const int MaxRoleId = 3;
-	public const int MaxActiveLoansPerUser = 3;
-	public const decimal MaxUnpaidFineThreshold = 150m;  // 47 days hits cap
+	public const int MaxActiveLoansPerUser = 2;  //RV = 3
+	public const decimal MaxUnpaidFineThreshold = 40m;  // 47 days hits cap  RV = 150m
 	public const decimal InitialDailyRate = 0.50m;
 	public const int FixedRateDays = 5;
 	public const decimal GeometricRatio = 1.08m;
@@ -27,7 +27,7 @@ public static class ValidationConstants
 	public const int DescriptionWrapWidthInTable = 28;
 	public const int BookNameWrapWidthInTable = 30;
 	public const int MinPasswordLength = 8;
-	public const int LoanPeriodDays = 14;
+	public const int LoanPeriodDays = 2;  // RV = 14
 	public const int MaxRenewals = 1;
 	public const string DateFormat = "yyyy-MM-dd";
 

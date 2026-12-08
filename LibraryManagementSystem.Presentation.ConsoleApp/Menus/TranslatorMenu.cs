@@ -16,17 +16,7 @@ public class TranslatorMenu
 		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(
-			    Permission.AddContributor,
-			    Permission.EditContributor,
-			    Permission.RemoveContributor,
-			    Permission.SearchForMember,
-			    Permission.FullSearchContributor,
-			    Permission.FullSortContributor,
-			    Permission.ViewContributorDetails,
-			    Permission.ViewAllContributors))
-			return;
-
+		if (!authorization.CanAccessContributorManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);

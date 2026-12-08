@@ -16,10 +16,7 @@ public static class FineMenu
 		IUserManagementService userManagementService, ICurrentUserSession session,
 		LibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.ViewFine, Permission.WaiveFine, Permission.ViewFinesByUser,
-			    Permission.ViewAllFines))
-			return;
-
+		if (!authorization.CanAccessFineManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);

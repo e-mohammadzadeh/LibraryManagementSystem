@@ -16,15 +16,7 @@ public class AuthorMenu
 		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.AddContributor, Permission.EditContributor,
-			    Permission.RemoveContributor, Permission.SearchForMember, Permission.FullSearchContributor,
-			    Permission.FullSortContributor, Permission.ViewContributorDetails, Permission.ViewAllContributors,
-			    Permission.ViewRemovedContributors, Permission.ViewContributorBooks, Permission.RestoreContributor))
-		{
-			ConsoleHelper.ShowError(Messages.AccessDenied);
-			return;
-		}
-
+		if (!authorization.CanAccessContributorManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);

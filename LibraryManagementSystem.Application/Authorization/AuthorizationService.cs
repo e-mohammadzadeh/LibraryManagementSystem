@@ -37,8 +37,7 @@ public class AuthorizationService : IAuthorizationService
 
 		if (user.ShouldRemove) return ServiceResult<string>.Fail(Messages.UserAutoRemovedSuccessfully);
 
-		if (user.MembershipExpiryDate < AppClock.Today)
-			return ServiceResult<string>.Fail(Messages.MembershipExpired);
+		if (user.MembershipExpiryDate < AppClock.Today) return ServiceResult<string>.Fail(Messages.MembershipExpired);
 
 		return _loanRepository.GetByUserId(user.Id, LoanFilter.Overdue).Count > 0
 			? ServiceResult<string>.Fail(Messages.BorrowBlockedDueToOverdue)
@@ -46,41 +45,36 @@ public class AuthorizationService : IAuthorizationService
 	}
 
 
-	public bool CanAccessContributorManagement()
-	{
-		return HasAnyPermission(Permission.AddContributor, Permission.EditContributor, Permission.RemoveContributor,
+	public bool CanAccessContributorManagement() =>
+		HasAnyPermission(Permission.AddContributor, Permission.EditContributor, Permission.RemoveContributor,
 			Permission.SearchForMember, Permission.FullSearchContributor, Permission.FullSortContributor,
-			Permission.ViewContributorDetails, Permission.ViewAllContributors);
-	}
+			Permission.ViewContributorDetails, Permission.ViewAllContributors, Permission.ViewRemovedContributors,
+			Permission.ViewContributorBooks, Permission.RestoreContributor);
 
 
-	public bool CanAccessBookManagement()
-	{
-		return HasAnyPermission(Permission.AddBook, Permission.EditBook, Permission.RemoveBook, Permission.SearchBook,
-			Permission.FullSortBook, Permission.ViewBookDetails, Permission.ViewAllBooks);
-	}
+	public bool CanAccessBookManagement() =>
+		HasAnyPermission(Permission.AddBook, Permission.EditBook, Permission.RemoveBook, Permission.RestoreBook,
+			Permission.SearchBook, Permission.FullSortBook, Permission.ViewBookDetails, Permission.ViewAllBooks,
+			Permission.ViewRemovedBooks);
 
 
-	public bool CanAccessFineManagement()
-	{
-		return HasAnyPermission(Permission.ViewFine, Permission.WaiveFine, Permission.ViewFinesByUser,
+	public bool CanAccessFineManagement() =>
+		HasAnyPermission(Permission.ViewFine, Permission.WaiveFine, Permission.ViewFinesByUser,
 			Permission.ViewAllFines);
-	}
 
 
-	public bool CanAccessLoanManagement()
-	{
-		return HasAnyPermission(Permission.ViewLoan, Permission.ViewLoansByUser, Permission.ViewLoansByBook,
-			Permission.SearchLoans);
-	}
+	public bool CanAccessLoanManagement() =>
+		HasAnyPermission(Permission.ViewLoan, Permission.ViewAllLoans, Permission.ViewLoansByUser,
+			Permission.ViewLoansByBook, Permission.SearchLoans);
 
 
-	public bool CanAccessUserManagement()
-	{
-		return HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.RemoveUser, Permission.SearchUser,
-			Permission.SortUser, Permission.ViewUserDetails, Permission.ViewAllUsers, Permission.ChangePassword,
-			Permission.RenewLibrarianMembership, Permission.RenewMemberMembership);
-	}
+	public bool CanAccessUserManagement() =>
+		HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.EditOwnProfile, Permission.EditUserRoles,
+			Permission.RemoveUser, Permission.SearchUser, Permission.SortUser, Permission.AssignMemberRole,
+			Permission.AssignLibrarianRole, Permission.AssignAdminRole, Permission.ViewUserDetails,
+			Permission.ViewAllUsers, Permission.ViewRemovedUsers, Permission.ChangePassword,
+			Permission.RenewLibrarianMembership, Permission.RenewMemberMembership, Permission.RenewInactiveMembership);
+
 
 
 	public bool CanAccessAuditLogManagement() { return HasAnyPermission(Permission.ViewAuditLog); }

@@ -22,11 +22,7 @@ public static class BookMenu
 		LoanManagementService loanManagementService, LibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.AddBook, Permission.EditBook, Permission.RemoveBook,
-			    Permission.RestoreBook, Permission.SearchBook, Permission.FullSortBook, Permission.ViewBookDetails,
-			    Permission.ViewAllBooks, Permission.ViewRemovedBooks))
-			return;
-
+		if (!authorization.CanAccessBookManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);

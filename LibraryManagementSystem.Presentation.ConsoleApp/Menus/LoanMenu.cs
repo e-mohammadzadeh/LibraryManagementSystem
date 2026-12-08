@@ -19,12 +19,8 @@ public static class LoanMenu
 		UserManagementService userManagementService, BookManagementService bookManagementService,
 		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization)
 	{
-		if (!authorization.HasAnyPermission(Permission.ViewLoan, Permission.ViewAllLoans, Permission.ViewLoansByUser,
-			    Permission.ViewLoansByBook, Permission.SearchLoans))
-			return;
-
-		var continueProgram = true;
-		while (continueProgram)
+		if (!authorization.CanAccessLoanManagement()) return;
+		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (LoanMenuList(menuService))
@@ -73,8 +69,7 @@ public static class LoanMenu
 				case "loans.back":
 				{
 					ConsoleHelper.ShowInfo(Messages.BackToMainMenu);
-					continueProgram = false;
-					break;
+					return;
 				}
 			}
 		}

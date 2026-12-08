@@ -20,13 +20,7 @@ public static class UserMenu
 		RoleManagementService roleManagementService, LibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
-		if (!authorization.HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.EditOwnProfile,
-			    Permission.EditUserRoles, Permission.RemoveUser, Permission.SearchUser, Permission.SortUser,
-			    Permission.AssignMemberRole, Permission.AssignLibrarianRole, Permission.AssignAdminRole,
-			    Permission.ViewUserDetails, Permission.ViewAllUsers, Permission.ViewRemovedUsers,
-			    Permission.ChangePassword, Permission.RenewLibrarianMembership, Permission.RenewMemberMembership,
-			    Permission.RenewInactiveMembership))
-			return;
+		if (!authorization.CanAccessUserManagement()) return;
 
 		while (true)
 		{
@@ -693,6 +687,7 @@ public static class UserMenu
 					ConsoleHelper.ShowError(Messages.AccessDenied);
 					return;
 				}
+
 				Console.Clear();
 
 				var user = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
