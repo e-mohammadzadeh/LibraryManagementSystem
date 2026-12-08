@@ -71,11 +71,9 @@ public class AuthorMenu
 	}
 
 
-	private static string? AuthorMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("authors");
-		return MenuHelper.DisplayMenu("AUTHOR MENU", items);
-	}
+	private static string? AuthorMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("AUTHOR MENU", menuService.GetChildren("authors"));
+
 
 
 	private static void AddAuthor(AuthorManagementService authorManagementService)
@@ -115,16 +113,13 @@ public class AuthorMenu
 
 
 	private static void SearchAuthor(AuthorManagementService authorManagementService, ICurrentUserSession session,
-		IMenuService menuService)
-	{
+		IMenuService menuService) =>
 		ContributorMenu.SearchContributor(authorManagementService.GetAllAuthors(), "Author", "authors", menuService,
 			session, authorManagementService.SearchAuthor, Messages.NotAuthorMatched);
-	}
 
 
 	private static void SortAuthors(AuthorManagementService authorManagementService, IMenuService menuService,
-		IAuthorizationService authorization)
-	{
+		IAuthorizationService authorization) =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
 			menuService,
 			sortMenuId: "authors.sort",
@@ -142,7 +137,7 @@ public class AuthorMenu
 			emptyMessage: Messages.NotAvailableAuthor,
 			entityNameForCancel: "Author",
 			backMenuId: "authors.sort.back");
-	}
+
 
 
 	private static bool TryMapAuthorSortField(string menuId, out ContributorSortField field)
@@ -178,8 +173,7 @@ public class AuthorMenu
 
 
 	private static void ViewAuthors(AuthorManagementService authorManagementService, IMenuService menuService,
-		IAuthorizationService authorization, ICurrentUserSession session)
-	{
+		IAuthorizationService authorization, ICurrentUserSession session) =>
 		ContributorMenu.ViewContributors(
 			contributorName: "Author",
 			menuIdPrefix: "authors",
@@ -193,7 +187,7 @@ public class AuthorMenu
 				a => MenuHelper.SelectAuthor(a, authorization), Messages.NotAvailableAuthor),
 			viewBooks: () => ViewBooksByAuthor(authorManagementService, authorization),
 			session);
-	}
+	
 
 
 	private static void ViewBooksByAuthor(AuthorManagementService authorManagementService,

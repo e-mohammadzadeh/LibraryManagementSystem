@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Mapping;
+﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.DTOs.AuditLog;
@@ -13,14 +14,16 @@ public class AuditLogManagementService : IAuditLogManagementService
 	private readonly IUserRepository _userRepository;
 	private readonly IAuditLogRepository _auditLogRepository;
 	private readonly ICurrentUserSession _currentUserSession;
+	private readonly IAuthorizationService _authorization;
 
 
 	public AuditLogManagementService(IUserRepository userRepository, IAuditLogRepository auditLogRepository,
-		ICurrentUserSession currentUserSession)
+		ICurrentUserSession currentUserSession, IAuthorizationService authorization)
 	{
 		_userRepository = userRepository;
 		_auditLogRepository = auditLogRepository;
 		_currentUserSession = currentUserSession;
+		_authorization = authorization;
 	}
 
 
@@ -33,25 +36,24 @@ public class AuditLogManagementService : IAuditLogManagementService
 	}
 
 
-	public void RecordSystemEvent(AuditAction action, string entityType, Guid entityId, string? details = null)
-	{
+	public void RecordSystemEvent(AuditAction action, string entityType, Guid entityId, string? details = null) =>
 		CreateAuditLog(null, action, entityType, entityId, details);
-	}
 
 
-	public IReadOnlyList<AuditLogDto> GetAll() { return MapToDto(_auditLogRepository.GetAll()); }
+
+	public IReadOnlyList<AuditLogDto> GetAll() =>
+		!_authorization.HasPermission(Permission.ViewAuditLog) ? [] : MapToDto(_auditLogRepository.GetAll());
 
 
-	public IReadOnlyList<AuditLogDto> GetByPerformedByUserId(Guid userId)
-	{
-		return MapToDto(_auditLogRepository.GetByPerformedByUserId(userId));
-	}
+
+	public IReadOnlyList<AuditLogDto> GetByPerformedByUserId(Guid userId) =>
+		MapToDto(_auditLogRepository.GetByPerformedByUserId(userId));
 
 
-	public IReadOnlyList<AuditLogDto> GetByEntity(string entityType, Guid entityId)
-	{
-		return MapToDto(_auditLogRepository.GetByEntity(entityType, entityId));
-	}
+
+	public IReadOnlyList<AuditLogDto> GetByEntity(string entityType, Guid entityId) =>
+		MapToDto(_auditLogRepository.GetByEntity(entityType, entityId));
+
 
 
 	private void CreateAuditLog(Guid? performedByUserId, AuditAction action, string entityType, Guid entityId,
@@ -70,22 +72,19 @@ public class AuditLogManagementService : IAuditLogManagementService
 	}
 
 
-	private IReadOnlyList<AuditLogDto> MapToDto(IReadOnlyList<AuditLog> auditLogs)
-	{
-		return
-		[
-			.. auditLogs.OrderByDescending(a => a.OccurredAt).Select(auditLog =>
-			{
-				var user = auditLog.PerformedByUserId.HasValue
-					? _userRepository.GetById(auditLog.PerformedByUserId.Value, EntityFilter.All)
-					: null;
+	private IReadOnlyList<AuditLogDto> MapToDto(IReadOnlyList<AuditLog> auditLogs) =>
+	[
+		.. auditLogs.OrderByDescending(a => a.OccurredAt).Select(auditLog =>
+		{
+			var user = auditLog.PerformedByUserId.HasValue
+				? _userRepository.GetById(auditLog.PerformedByUserId.Value, EntityFilter.All)
+				: null;
 
-				var performedByName = user is not null
-					? $"{user.Person.FirstName} {user.Person.LastName}"
-					: "System";
+			var performedByName = user is not null
+				? $"{user.Person.FirstName} {user.Person.LastName}"
+				: "System";
 
-				return auditLog.ToDto(performedByName);
-			})
-		];
-	}
+			return auditLog.ToDto(performedByName);
+		})
+	];
 }

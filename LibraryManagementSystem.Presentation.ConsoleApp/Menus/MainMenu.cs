@@ -95,9 +95,6 @@ public static class MainMenu
 	}
 
 
-	private static string? MainMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("main");
-		return MenuHelper.DisplayMenu("MAIN MENU", items);
-	}
+	private static string? MainMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("MAIN MENU", menuService.GetChildren("main"));
 }

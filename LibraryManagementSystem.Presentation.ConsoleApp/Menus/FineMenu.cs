@@ -2,7 +2,6 @@
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Fine;
-using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -31,7 +30,6 @@ public static class FineMenu
 				}
 				case "fines.waive":
 				{
-					if (!authorization.HasPermission(Permission.WaiveFine)) break;
 					Console.Clear();
 					WaiveFine(fineManagementService, session);
 					ConsoleHelper.Pause();
@@ -54,11 +52,9 @@ public static class FineMenu
 	}
 
 
-	private static string? FineMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("fines").Where(c => c.Id != "fines.filter").ToList();
-		return MenuHelper.DisplayMenu("FINE MENU", items);
-	}
+	private static string? FineMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("FINE MENU", [.. menuService.GetChildren("fines").Where(c => c.Id != "fines.filter")]);
+
 
 
 	private static void PayFine(IFineManagementService fineManagementService, ICurrentUserSession session)
@@ -153,17 +149,13 @@ public static class FineMenu
 	}
 
 
-	private static string? ShowViewFineMenu(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("fines.view");
-		return MenuHelper.DisplayMenu("VIEW FINES MENU", items);
-	}
+	private static string? ShowViewFineMenu(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("VIEW FINES MENU", menuService.GetChildren("fines.view"));
 
 
-	private static FineFilter? PickFineFilter(IMenuService menuService)
-	{
-		var selectedItem = MenuHelper.DisplayMenu("FINE FILTER", menuService.GetChildren("fines.filter"));
-		return selectedItem switch
+
+	private static FineFilter? PickFineFilter(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("FINE FILTER", menuService.GetChildren("fines.filter")) switch
 		{
 			"fines.filter.unpaid" => FineFilter.Unpaid,
 			"fines.filter.paid" => FineFilter.Paid,
@@ -171,11 +163,11 @@ public static class FineMenu
 			"fines.filter.all" => FineFilter.All,
 			_ => null
 		};
-	}
 
 
-	private static void BrowseMyFines(IFineManagementService fineManagementService,
-		ICurrentUserSession session, IMenuService menuService)
+
+	private static void BrowseMyFines(IFineManagementService fineManagementService, ICurrentUserSession session,
+		IMenuService menuService)
 	{
 		var filter = PickFineFilter(menuService);
 		if (filter is null) return;

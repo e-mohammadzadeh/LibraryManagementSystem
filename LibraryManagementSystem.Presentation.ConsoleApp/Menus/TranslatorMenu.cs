@@ -71,11 +71,8 @@ public class TranslatorMenu
 	}
 
 
-	private static string? TranslatorMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("translators");
-		return MenuHelper.DisplayMenu("TRANSLATOR MENU", items);
-	}
+	private static string? TranslatorMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("TRANSLATOR MENU", menuService.GetChildren("translators"));
 
 
 	private static void AddTranslator(TranslatorManagementService translatorManagementService)
@@ -115,16 +112,14 @@ public class TranslatorMenu
 
 
 	private static void SearchTranslator(TranslatorManagementService translatorManagementService,
-		ICurrentUserSession session, IMenuService menuService)
-	{
+		ICurrentUserSession session, IMenuService menuService) =>
 		ContributorMenu.SearchContributor(translatorManagementService.GetAllTranslators(), "Translator", "translators",
 			menuService, session, translatorManagementService.SearchTranslator, Messages.NotTranslatorMatched);
-	}
+
 
 
 	private static void SortTranslators(TranslatorManagementService translatorManagementService,
-		IMenuService menuService, IAuthorizationService authorization)
-	{
+		IMenuService menuService, IAuthorizationService authorization) =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
 			menuService,
 			"translators.sort",
@@ -142,7 +137,7 @@ public class TranslatorMenu
 			Messages.NotAvailableTranslator,
 			"Translator",
 			"translators.sort.back");
-	}
+
 
 
 	private static bool TryMapTranslatorSortField(string menuId, out ContributorSortField field)
@@ -178,8 +173,7 @@ public class TranslatorMenu
 
 
 	private static void ViewTranslators(TranslatorManagementService translatorManagementService,
-		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session)
-	{
+		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session) =>
 		ContributorMenu.ViewContributors(
 			contributorName: "Translator",
 			menuIdPrefix: "translators",
@@ -193,7 +187,7 @@ public class TranslatorMenu
 				translator => MenuHelper.SelectTranslator(translator, authorization), Messages.NotAvailableTranslator),
 			viewBooks: () => ViewBooksByTranslator(translatorManagementService, authorization),
 			session);
-	}
+
 
 
 	private static void ViewBooksByTranslator(TranslatorManagementService translatorManagementService,

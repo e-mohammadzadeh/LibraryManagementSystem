@@ -1,7 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
-using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
@@ -22,7 +21,6 @@ public static class AuditLogMenu
 			{
 				case "auditLog.view":
 				{
-					if (!authorization.HasPermission(Permission.ViewAuditLog)) break;
 					Console.Clear();
 					AuditLogPrinter.PrintTable(auditLogManagementService.GetAll());
 					ConsoleHelper.Pause();
@@ -38,8 +36,6 @@ public static class AuditLogMenu
 	}
 
 
-	private static string? AuditLogMenuList(IMenuService menuService)
-	{
-		return MenuHelper.DisplayMenu("AUDIT LOG MENU", menuService.GetChildren("auditLog"));
-	}
+	private static string? AuditLogMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("AUDIT LOG MENU", menuService.GetChildren("auditLog"));
 }

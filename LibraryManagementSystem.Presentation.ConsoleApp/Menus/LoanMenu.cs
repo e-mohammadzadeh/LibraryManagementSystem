@@ -71,11 +71,8 @@ public static class LoanMenu
 	}
 
 
-	private static string? LoanMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("loans").Where(c => c.Id != "loans.filter").ToList();
-		return MenuHelper.DisplayMenu("LOAN MENU", items);
-	}
+	private static string? LoanMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("LOAN MENU", [..menuService.GetChildren("loans").Where(c => c.Id != "loans.filter")]);
 
 
 	private static void BorrowBook(LoanManagementService loanManagementService,
@@ -300,11 +297,8 @@ public static class LoanMenu
 	}
 
 
-	private static string? ShowViewLoanMenu(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("loans.view");
-		return MenuHelper.DisplayMenu("VIEW LOAN MENU", items);
-	}
+	private static string? ShowViewLoanMenu(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("VIEW LOAN MENU", menuService.GetChildren("loans.view"));
 
 
 	private static LoanFilter? PickLoanFilter(IMenuService menuService) =>

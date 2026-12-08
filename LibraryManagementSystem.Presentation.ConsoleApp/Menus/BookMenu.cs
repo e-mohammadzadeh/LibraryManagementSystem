@@ -82,11 +82,9 @@ public static class BookMenu
 	}
 
 
-	private static string? BookMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("books");
-		return MenuHelper.DisplayMenu("BOOK MENU", items);
-	}
+	private static string? BookMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("BOOK MENU", menuService.GetChildren("books"));
+
 
 
 	private static void AddBook(AuthorManagementService authorManagementService,
@@ -830,8 +828,7 @@ public static class BookMenu
 
 
 	private static void SortBook(BookManagementService bookManagementService, IAuthorizationService authorization,
-		IMenuService menuService)
-	{
+		IMenuService menuService) =>
 		MenuHelper.SortByMenu<BookSortField, BookDto>(
 			menuService,
 			"books.sort",
@@ -843,7 +840,7 @@ public static class BookMenu
 			Messages.NotAvailableBook,
 			"Book",
 			"books.sort.back");
-	}
+
 
 
 	private static bool TryMapBookSortField(string menuId, out BookSortField field)
@@ -930,11 +927,8 @@ public static class BookMenu
 	}
 
 
-	private static string? ViewBookMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("books.view");
-		return MenuHelper.DisplayMenu("VIEW BOOK MENU", items);
-	}
+	private static string? ViewBookMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("VIEW BOOK MENU", menuService.GetChildren("books.view"));
 
 
 	private static void ViewBookDetails(BookManagementService bookManagementService,

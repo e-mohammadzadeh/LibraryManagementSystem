@@ -93,11 +93,9 @@ public static class UserMenu
 	}
 
 
-	private static string? UserMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("users");
-		return MenuHelper.DisplayMenu("USER MENU", items);
-	}
+	private static string? UserMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("USER MENU", menuService.GetChildren("users"));
+
 
 
 	private static void AddUser(UserManagementService userManagementService,
@@ -446,8 +444,7 @@ public static class UserMenu
 	}
 
 
-	private static void SortUsers(UserManagementService userManagementService, IMenuService menuService)
-	{
+	private static void SortUsers(UserManagementService userManagementService, IMenuService menuService) =>
 		MenuHelper.SortByMenu<UserSortField, UserDto>(
 			menuService,
 			sortMenuId: "users.sort",
@@ -458,7 +455,7 @@ public static class UserMenu
 			emptyMessage: Messages.NotAvailableUser,
 			entityNameForCancel: "User",
 			backMenuId: "users.sort.back");
-	}
+
 
 
 	private static bool TryMapUserSortField(string menuId, out UserSortField field)
@@ -502,7 +499,8 @@ public static class UserMenu
 	}
 
 
-	private static void ViewUsers(UserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+	private static void ViewUsers(UserManagementService userManagementService, ICurrentUserSession session,
+		IMenuService menuService)
 	{
 		while (true)
 		{
@@ -567,14 +565,13 @@ public static class UserMenu
 
 
 
-	private static string? ViewUserMenuList(IMenuService menuService)
-	{
-		var items = menuService.GetChildren("users.view");
-		return MenuHelper.DisplayMenu("VIEW USER MENU", items);
-	}
+	private static string? ViewUserMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("VIEW USER MENU", menuService.GetChildren("users.view"));
 
 
-	private static void RenewMembership(UserManagementService userManagementService, IAuthorizationService authorization)
+
+	private static void RenewMembership(UserManagementService userManagementService,
+		IAuthorizationService authorization)
 	{
 		Console.WriteLine(new string('=', 56) + " RENEW MEMBERSHIP " + new string('=', 56));
 
@@ -614,7 +611,8 @@ public static class UserMenu
 	}
 
 
-	private static void ChangePassword(UserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+	private static void ChangePassword(UserManagementService userManagementService, ICurrentUserSession session,
+		IMenuService menuService)
 	{
 		Console.Clear();
 		var selectedItem = MenuHelper.DisplayMenu("CHANGE PASSWORD", menuService.GetChildren("users.change-password"));

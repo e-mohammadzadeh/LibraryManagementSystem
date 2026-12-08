@@ -65,7 +65,7 @@ public class FineManagementService : IFineManagementService
 		_fineRepository.Add(fine);
 		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
 		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
-		
+
 		if (totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
 		{
 			var user = _userRepository.GetById(loan.UserId, EntityFilter.Active);
@@ -76,7 +76,7 @@ public class FineManagementService : IFineManagementService
 					string.Format(Messages.UserEligibleForRemoval, user.Person.FirstName, user.Person.LastName));
 			}
 		}
-		
+
 		return ServiceResult<FineDto>.Ok(fine.ToDto(), Messages.FineCreatedSuccessfully);
 	}
 
@@ -138,12 +138,11 @@ public class FineManagementService : IFineManagementService
 	}
 
 
-	public IReadOnlyList<FineDto> GetAll(ICurrentUserSession session, FineFilter filter)
-	{
-		return session.IsMember
+	public IReadOnlyList<FineDto> GetAll(ICurrentUserSession session, FineFilter filter) =>
+		session.IsMember
 			? GetFinesByUser(session.CurrentUser.Id, filter)
 			: [.. _fineRepository.GetAll(filter).Select(f => f.ToDto())];
-	}
+
 
 
 	public IReadOnlyList<FineDto> GetFinesByUser(Guid userId, FineFilter filter = FineFilter.All) =>
@@ -185,9 +184,9 @@ public class FineManagementService : IFineManagementService
 
 
 
-	private static decimal CalculateAmount(int overdueDays) {
-		if (overdueDays <= 0)
-			return 0m;
+	private static decimal CalculateAmount(int overdueDays)
+	{
+		if (overdueDays <= 0) return 0m;
 
 		var fixedDays = Math.Min(
 			overdueDays,
@@ -206,8 +205,7 @@ public class FineManagementService : IFineManagementService
 		{
 			total += dailyRate;
 
-			if (total >= ValidationConstants.MaxUnpaidFineThreshold)
-				return ValidationConstants.MaxUnpaidFineThreshold;
+			if (total >= ValidationConstants.MaxUnpaidFineThreshold) return ValidationConstants.MaxUnpaidFineThreshold;
 
 			dailyRate *= ValidationConstants.GeometricRatio;
 		}
