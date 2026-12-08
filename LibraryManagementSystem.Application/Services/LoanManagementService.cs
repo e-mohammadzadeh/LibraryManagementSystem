@@ -11,6 +11,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using System.Linq.Expressions;
+using LibraryManagementSystem.Application.Authorization;
 
 namespace LibraryManagementSystem.Application.Services;
 
@@ -23,12 +24,14 @@ public class LoanManagementService
 	private readonly IFineManagementService _fineManagementService;
 	private readonly IUserAutoRemovalService _userAutoRemovalService;
 	private readonly IAuditLogManagementService _auditLog;
+	private readonly IAuthorizationService _authorization;
 	private readonly IUnitOfWork _unitOfWork;
 
 
 	public LoanManagementService(ILoanRepository loanRepository, IUserRepository userRepository,
 		IBookRepository bookRepository, IFineRepository fineRepository, IFineManagementService fineManagementService,
-		IUserAutoRemovalService userAutoRemovalService, IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
+		IUserAutoRemovalService userAutoRemovalService, IAuditLogManagementService auditLog,
+		IAuthorizationService authorization, IUnitOfWork unitOfWork)
 	{
 		_loanRepository = loanRepository;
 		_userRepository = userRepository;
@@ -37,6 +40,7 @@ public class LoanManagementService
 		_fineManagementService = fineManagementService;
 		_userAutoRemovalService = userAutoRemovalService;
 		_auditLog = auditLog;
+		_authorization = authorization;
 		_unitOfWork = unitOfWork;
 	}
 
@@ -174,14 +178,18 @@ public class LoanManagementService
 
 	public IReadOnlyList<LoanDto> GetLoansByUser(Guid userId, ICurrentUserSession session, LoanFilter filter)
 	{
-		if (session.IsMember && session.CurrentUser.Id != userId) return [];
+		if (!_authorization.HasAnyPermission(Permission.ViewLoansByUser) ||
+		    session.IsMember && session.CurrentUser.Id != userId)
+			return [];
+
 		return [.. _loanRepository.GetByUserId(userId, filter).Select(loan => loan.ToDto())];
 	}
 
 
 	public IReadOnlyList<LoanDto> GetLoanByBook(Guid bookId, ICurrentUserSession session, LoanFilter filter)
 	{
-		if (session.IsMember) return [];
+		if (!_authorization.HasAnyPermission(Permission.ViewLoansByBook) || session.IsMember) return [];
+
 		return [.. _loanRepository.GetByBookId(bookId, filter).Select(loan => loan.ToDto())];
 	}
 
@@ -191,6 +199,9 @@ public class LoanManagementService
 	{
 		ArgumentNullException.ThrowIfNull(criteria);
 		ArgumentNullException.ThrowIfNull(session);
+
+		if (!_authorization.HasPermission(Permission.SearchLoans)) return [];
+
 
 		Expression<Func<Loan, bool>> predicate = loan =>
 			(string.IsNullOrWhiteSpace(criteria.BookTitle) || loan.Book.Title.Contains(criteria.BookTitle)) &&
@@ -227,5 +238,5 @@ public class LoanManagementService
 	];
 
 
-	private int CountLoans(Guid userId, LoanFilter filter) { return _loanRepository.GetByUserId(userId, filter).Count; }
+	private int CountLoans(Guid userId, LoanFilter filter) => _loanRepository.GetByUserId(userId, filter).Count; 
 }

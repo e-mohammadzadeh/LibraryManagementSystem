@@ -51,7 +51,6 @@ public class UserManagementService : IUserManagementService
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 		ArgumentNullException.ThrowIfNull(session);
-
 		if (!_authorization.HasPermission(Permission.AddUser))
 			return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
 
@@ -165,6 +164,9 @@ public class UserManagementService : IUserManagementService
 
 	public ServiceResult<UserDto> RemoveUser(Guid userId, ICurrentUserSession? session = null)
 	{
+		if (!_authorization.HasPermission(Permission.RemoveUser))
+			return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user is null) return ServiceResult<UserDto>.Fail(Messages.UserRemoveFailed);
 
@@ -208,7 +210,7 @@ public class UserManagementService : IUserManagementService
 
 	public IReadOnlyList<UserDto> SearchUser(string searchItem, UserSearchField field)
 	{
-		if (string.IsNullOrWhiteSpace(searchItem)) return [];
+		if (!_authorization.HasPermission(Permission.SearchUser) || string.IsNullOrWhiteSpace(searchItem)) return [];
 
 		Func<User, string?> selector = field switch
 		{
@@ -234,16 +236,13 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public IReadOnlyList<UserDto> SearchByRole(Guid roleId)
-	{
-		return
-		[
-			.. _userRepository
-				.GetAll(EntityFilter.Active)
-				.Where(user => user.Role.Id == roleId)
-				.Select(user => user.ToDto())
-		];
-	}
+	public IReadOnlyList<UserDto> SearchByRole(Guid roleId) =>
+	[
+		.. _userRepository
+			.GetAll(EntityFilter.Active)
+			.Where(user => user.Role.Id == roleId)
+			.Select(user => user.ToDto())
+	];
 
 
 	public IReadOnlyList<UserDto> GetAllUsers(UserSortField sortField = UserSortField.FullName,
@@ -264,7 +263,7 @@ public class UserManagementService : IUserManagementService
 			UserSortField.Role => u => u.RoleName,
 			UserSortField.MembershipStartDate => u => u.MembershipStartDate,
 			UserSortField.MembershipExpiryDate => u => u.MembershipExpiryDate,
-			UserSortField.LastLoginDate => u => u.LastLoginDate,
+			UserSortField.LastLoginDate => u => u.LastLoginDate.ToString() ?? "N/A",
 			_ => throw new ArgumentOutOfRangeException(nameof(sortField))
 		};
 
@@ -290,9 +289,7 @@ public class UserManagementService : IUserManagementService
 		ICurrentUserSession session)
 	{
 		ArgumentNullException.ThrowIfNull(session);
-
 		var isOwn = session.CurrentUser.Id == userId;
-
 		if (!isOwn && !_authorization.HasPermission(Permission.ChangePassword))
 			return ServiceResult<string>.Fail(Messages.OnlyAdminCanResetPassword);
 
@@ -329,6 +326,10 @@ public class UserManagementService : IUserManagementService
 
 	public ServiceResult<UserDto> RenewMembership(Guid userId, int years)
 	{
+		if (!_authorization.HasAnyPermission(Permission.RenewLibrarianMembership,
+			    Permission.RenewMemberMembership))
+			return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user is null) return ServiceResult<UserDto>.Fail(Messages.UserNotFound);
 
@@ -448,9 +449,6 @@ public class UserManagementService : IUserManagementService
 	internal ServiceResult<User> CreateInitialAdmin(User user, string initialPassword)
 	{
 		ArgumentNullException.ThrowIfNull(user);
-
-		if (user.Person is null)
-			return ServiceResult<User>.Fail("The initial administrator must have Person information.");
 
 		if (string.IsNullOrWhiteSpace(initialPassword))
 			throw new ArgumentException("Initial password cannot be empty.", nameof(initialPassword));

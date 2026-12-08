@@ -5,7 +5,6 @@ using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Books;
 using LibraryManagementSystem.Infrastructure.DTOs.Loans;
 using LibraryManagementSystem.Infrastructure.DTOs.Users;
-using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -49,7 +48,6 @@ public static class LoanMenu
 				}
 				case "loans.search":
 				{
-					if (!authorization.HasPermission(Permission.SearchLoans)) break;
 					Console.Clear();
 					SearchLoan(loanManagementService, session, menuService);
 					ConsoleHelper.Pause();
@@ -57,12 +55,9 @@ public static class LoanMenu
 				}
 				case "loans.view":
 				{
-					if (!authorization.HasAnyPermission(Permission.ViewLoan, Permission.ViewLoansByUser,
-						    Permission.ViewLoansByBook, Permission.ViewAllLoans))
-						return;
 					Console.Clear();
-					ViewLoans(loanManagementService, menuService, userManagementService, bookManagementService, session,
-						authorization, statisticsService);
+					ViewLoans(loanManagementService, menuService, userManagementService, bookManagementService,
+						session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -274,17 +269,10 @@ public static class LoanMenu
 
 	private static void ViewLoans(LoanManagementService loanManagementService, IMenuService menuService,
 		UserManagementService userManagementService, BookManagementService bookManagementService,
-		ICurrentUserSession session, IAuthorizationService authorization,
-		LibraryStatisticsService statisticsService)
+		ICurrentUserSession session)
 	{
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
-
 			var actionId = ShowViewLoanMenu(menuService);
 			switch (actionId)
 			{
@@ -319,17 +307,14 @@ public static class LoanMenu
 	}
 
 
-	private static LoanFilter? PickLoanFilter(IMenuService menuService)
-	{
-		var selectedItem = MenuHelper.DisplayMenu("LOAN FILTER", menuService.GetChildren("loans.filter"));
-		return selectedItem switch
+	private static LoanFilter? PickLoanFilter(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("LOAN FILTER", menuService.GetChildren("loans.filter")) switch
 		{
 			"loans.filter.active" => LoanFilter.Active,
 			"loans.filter.overdue" => LoanFilter.Overdue,
 			"loans.filter.all" => LoanFilter.All,
 			_ => null
 		};
-	}
 
 
 	private static void BrowseMyLoans(LoanManagementService loanManagementService, ICurrentUserSession session,
