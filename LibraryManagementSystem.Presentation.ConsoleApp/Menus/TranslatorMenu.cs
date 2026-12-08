@@ -65,8 +65,7 @@ public class TranslatorMenu
 					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
 						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
 						break;
-					ViewTranslators(translatorManagementService, menuService, authorization, session,
-						statisticsService);
+					ViewTranslators(translatorManagementService, menuService, authorization, session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -187,12 +186,8 @@ public class TranslatorMenu
 	}
 
 
-	private static void ViewTranslators(
-		TranslatorManagementService translatorManagementService,
-		IMenuService menuService,
-		IAuthorizationService authorization,
-		ICurrentUserSession session,
-		LibraryStatisticsService statisticsService)
+	private static void ViewTranslators(TranslatorManagementService translatorManagementService,
+		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session)
 	{
 		ContributorMenu.ViewContributors(
 			contributorName: "Translator",
@@ -201,17 +196,12 @@ public class TranslatorMenu
 			unavailableMessage: Messages.NotAvailableTranslator,
 			unavailableRemovedMessage: Messages.NotAvailableRemovedTranslator,
 			menuService: menuService,
-			authorization: authorization,
-			session: session,
-			statisticsService: statisticsService,
 			getAllContributors: () => translatorManagementService.GetAllTranslators(),
 			getRemovedContributors: translatorManagementService.GetRemovedTranslators,
-			selectContributor: () => MenuHelper.SelectExisting(
-				translatorManagementService.GetAllTranslators(),
-				translator => MenuHelper.SelectTranslator(translator, authorization),
-				Messages.NotAvailableTranslator),
+			selectContributor: () => MenuHelper.SelectExisting(translatorManagementService.GetAllTranslators(),
+				translator => MenuHelper.SelectTranslator(translator, authorization), Messages.NotAvailableTranslator),
 			viewBooks: () => ViewBooksByTranslator(translatorManagementService, authorization),
-			requireViewPermission: true);
+			session);
 	}
 
 

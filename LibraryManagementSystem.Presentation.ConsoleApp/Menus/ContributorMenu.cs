@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
@@ -88,7 +87,8 @@ public abstract class ContributorMenu
 			Console.Clear();
 			ContributorPrinter.PrintDetails(contributor, menuTitle);
 
-			var selectedItem = MenuHelper.DisplayMenu(menuTitle, menuService.GetChildren($"{menuIdPrefix}.edit"), Messages.EditMenuQuestion);
+			var selectedItem = MenuHelper.DisplayMenu(menuTitle, menuService.GetChildren($"{menuIdPrefix}.edit"),
+				Messages.EditMenuQuestion);
 			switch (selectedItem)
 			{
 				case null:
@@ -301,29 +301,12 @@ public abstract class ContributorMenu
 	}
 
 
-	public static void ViewContributors(
-		string contributorName,
-		string menuIdPrefix,
-		string backMessage,
-		string unavailableMessage,
-		string unavailableRemovedMessage,
-		IMenuService menuService,
-		IAuthorizationService authorization,
-		ICurrentUserSession session,
-		LibraryStatisticsService statisticsService,
+	public static void ViewContributors(string contributorName, string menuIdPrefix, string backMessage,
+		string unavailableMessage, string unavailableRemovedMessage, IMenuService menuService,
 		Func<IReadOnlyList<ContributorDto>> getAllContributors,
-		Func<IReadOnlyList<ContributorDto>> getRemovedContributors,
-		Func<ContributorDto?> selectContributor,
-		Action viewBooks,
-		bool requireViewPermission = false)
+		Func<IReadOnlyList<ContributorDto>> getRemovedContributors, Func<ContributorDto?> selectContributor,
+		Action viewBooks, ICurrentUserSession session)
 	{
-		if (requireViewPermission &&
-		    !authorization.HasAnyPermission(
-			    Permission.ViewContributorDetails,
-			    Permission.ViewContributorBooks,
-			    Permission.ViewAllContributors))
-			return;
-
 		var contributorNameLower = contributorName.ToLowerInvariant();
 		var pluralName = $"{contributorNameLower}s";
 
@@ -346,8 +329,6 @@ public abstract class ContributorMenu
 
 				case var _ when selectedItem == $"{menuIdPrefix}.view.{contributorNameLower}-details":
 				{
-					if (!authorization.HasPermission(Permission.ViewContributorDetails)) break;
-
 					Console.Clear();
 					var contributor = selectContributor();
 					if (contributor is not null) ContributorPrinter.PrintDetails(contributor);
@@ -365,16 +346,14 @@ public abstract class ContributorMenu
 
 				case var _ when selectedItem == $"{menuIdPrefix}.view.all-{pluralName}":
 				{
-					if (!authorization.HasPermission(Permission.ViewAllContributors)) break;
-
 					Console.Clear();
 					var contributors = getAllContributors();
 					if (contributors.Count == 0)
 						ConsoleHelper.ShowWarning(unavailableMessage);
-					else if (authorization.HasPermission(Permission.ViewContributorDetails))
-						ContributorPrinter.PrintFullTable(contributors);
-					else
+					else if (session.IsMember)
 						ContributorPrinter.PrintTable(contributors);
+					else
+						ContributorPrinter.PrintFullTable(contributors);
 
 					ConsoleHelper.Pause();
 					break;
@@ -382,8 +361,6 @@ public abstract class ContributorMenu
 
 				case var _ when selectedItem == $"{menuIdPrefix}.view.removed-{pluralName}":
 				{
-					if (!authorization.HasPermission(Permission.ViewRemovedContributors)) break;
-
 					Console.Clear();
 					var removedContributors = getRemovedContributors();
 					if (removedContributors.Count == 0)

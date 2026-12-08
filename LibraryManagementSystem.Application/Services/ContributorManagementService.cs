@@ -11,6 +11,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using System.Net;
 
 namespace LibraryManagementSystem.Application.Services;
 
@@ -63,6 +64,8 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 	protected ServiceResult<ContributorDto> AddContributor(ContributorDto dto, Guid? restoredBy = null)
 	{
+		if (!_authorization.HasPermission(Permission.AddContributor))
+			return ServiceResult<ContributorDto>.Fail(Messages.AccessDenied);
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var dateValidation = Validator.ContributorDateValidator(dto.BirthDate, dto.DeathDate);
@@ -102,6 +105,8 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 	protected ServiceResult<ContributorDto> UpdateContributor(ContributorDto dto, Guid? updatedBy)
 	{
+		if (!_authorization.HasPermission(Permission.EditContributor))
+			return ServiceResult<ContributorDto>.Fail(Messages.AccessDenied);
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var dateValidation = Validator.ContributorDateValidator(dto.BirthDate, dto.DeathDate);
@@ -151,6 +156,9 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 	protected ServiceResult<ContributorDto> RemoveContributor(Guid id, Guid? removedBy)
 	{
+		if (!_authorization.HasPermission(Permission.RemoveContributor))
+			return ServiceResult<ContributorDto>.Fail(Messages.AccessDenied);
+
 		var entity = _repository.GetById(id, EntityFilter.Active);
 		if (entity is null) return ServiceResult<ContributorDto>.Fail(_messages.RemoveFailed);
 
@@ -171,7 +179,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 	}
 
 
-	private ServiceResult<ContributorDto> RestoreRemovedContributor(TEntity entity, Guid? restoredBy) 
+	private ServiceResult<ContributorDto> RestoreRemovedContributor(TEntity entity, Guid? restoredBy)
 	{
 		if (!_authorization.HasPermission(Permission.RestoreContributor))
 			return ServiceResult<ContributorDto>.Fail(Messages.OnlyAdminCanRestoreRole);
@@ -179,8 +187,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		_repository.Restore(entity, restoredBy);
 
 		var restored = _repository.GetById(entity.Id, EntityFilter.Active);
-		if (restored is null)
-			return ServiceResult<ContributorDto>.Fail(_messages.RestoreFailed);
+		if (restored is null) return ServiceResult<ContributorDto>.Fail(_messages.RestoreFailed);
 
 		_auditLog.Record(_audit.Restored, _audit.EntityName, entity.Id, $"{_audit.EntityName} role restored.");
 
@@ -190,7 +197,9 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 	protected IReadOnlyList<ContributorDto> SearchContributors(string searchItem, ContributorSearchField field)
 	{
-		if (string.IsNullOrWhiteSpace(searchItem)) return [];
+		if (!_authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor) ||
+		    string.IsNullOrWhiteSpace(searchItem))
+			return [];
 
 		var requiredPermissions = field switch
 		{

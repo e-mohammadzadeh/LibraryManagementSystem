@@ -24,7 +24,6 @@ public class AuthorMenu
 			{
 				case "authors.add":
 				{
-					if (!authorization.HasPermission(Permission.AddContributor)) break;
 					Console.Clear();
 					AddAuthor(authorManagementService);
 					ConsoleHelper.Pause();
@@ -32,7 +31,6 @@ public class AuthorMenu
 				}
 				case "authors.edit":
 				{
-					if (!authorization.HasPermission(Permission.EditContributor)) break;
 					Console.Clear();
 					EditAuthor(authorManagementService, authorization, session, menuService);
 					ConsoleHelper.Pause();
@@ -40,7 +38,6 @@ public class AuthorMenu
 				}
 				case "authors.remove":
 				{
-					if (!authorization.HasPermission(Permission.RemoveContributor)) break;
 					Console.Clear();
 					RemoveAuthor(authorManagementService, authorization, session);
 					ConsoleHelper.Pause();
@@ -48,8 +45,6 @@ public class AuthorMenu
 				}
 				case "authors.search":
 				{
-					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
-						break;
 					SearchAuthor(authorManagementService, authorization, menuService);
 					ConsoleHelper.Pause();
 					break;
@@ -62,10 +57,7 @@ public class AuthorMenu
 				}
 				case "authors.view":
 				{
-					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
-						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
-						break;
-					ViewAuthors(authorManagementService, menuService, authorization, session, statisticsService);
+					ViewAuthors(authorManagementService, menuService, authorization, session);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -190,12 +182,8 @@ public class AuthorMenu
 	}
 
 
-	private static void ViewAuthors(
-		AuthorManagementService authorManagementService,
-		IMenuService menuService,
-		IAuthorizationService authorization,
-		ICurrentUserSession session,
-		LibraryStatisticsService statisticsService)
+	private static void ViewAuthors(AuthorManagementService authorManagementService, IMenuService menuService,
+		IAuthorizationService authorization, ICurrentUserSession session)
 	{
 		ContributorMenu.ViewContributors(
 			contributorName: "Author",
@@ -204,22 +192,18 @@ public class AuthorMenu
 			unavailableMessage: Messages.NotAvailableAuthor,
 			unavailableRemovedMessage: Messages.NotAvailableRemovedAuthor,
 			menuService: menuService,
-			authorization: authorization,
-			session: session,
-			statisticsService: statisticsService,
 			getAllContributors: () => authorManagementService.GetAllAuthors(),
 			getRemovedContributors: authorManagementService.GetRemovedAuthors,
 			selectContributor: () => MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
 				a => MenuHelper.SelectAuthor(a, authorization), Messages.NotAvailableAuthor),
 			viewBooks: () => ViewBooksByAuthor(authorManagementService, authorization),
-			requireViewPermission: true);
+			session);
 	}
 
 
 	private static void ViewBooksByAuthor(AuthorManagementService authorManagementService,
 		IAuthorizationService authorization)
 	{
-		if (!authorization.HasPermission(Permission.ViewContributorBooks)) return;
 		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
 			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;

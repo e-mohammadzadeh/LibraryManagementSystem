@@ -14,8 +14,7 @@ public static class AuditLogMenu
 		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session,
 		LibraryStatisticsService statisticsService)
 	{
-		if (!authorization.HasPermission(Permission.ViewAuditLog)) return;
-
+		if (!authorization.CanAccessAuditLogManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(authorization, statisticsService, session);
