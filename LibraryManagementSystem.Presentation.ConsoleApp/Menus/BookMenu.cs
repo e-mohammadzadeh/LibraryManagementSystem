@@ -30,7 +30,6 @@ public static class BookMenu
 			{
 				case "books.add":
 				{
-					if (!authorization.HasPermission(Permission.AddBook)) break;
 					Console.Clear();
 					AddBook(authorManagementService, translatorManagementService, bookManagementService, session);
 					ConsoleHelper.Pause();
@@ -38,7 +37,6 @@ public static class BookMenu
 				}
 				case "books.edit":
 				{
-					if (!authorization.HasPermission(Permission.EditBook)) break;
 					Console.Clear();
 					EditBook(authorManagementService, menuService, translatorManagementService, bookManagementService,
 						session);
@@ -47,7 +45,6 @@ public static class BookMenu
 				}
 				case "books.remove":
 				{
-					if (!authorization.HasPermission(Permission.RemoveBook)) break;
 					Console.Clear();
 					RemoveBook(bookManagementService);
 					ConsoleHelper.Pause();
@@ -55,7 +52,6 @@ public static class BookMenu
 				}
 				case "books.search":
 				{
-					if (!authorization.HasPermission(Permission.SearchBook)) break;
 					Console.Clear();
 					SearchBook(bookManagementService, authorization, menuService);
 					ConsoleHelper.Pause();
@@ -70,7 +66,6 @@ public static class BookMenu
 				}
 				case "books.view":
 				{
-					if (!authorization.HasAnyPermission(Permission.ViewBookDetails, Permission.ViewAllBooks)) return;
 					Console.Clear();
 					ViewBooks(bookManagementService, loanManagementService, authorization, session, statisticsService,
 						menuService);
@@ -155,7 +150,6 @@ public static class BookMenu
 		};
 
 		var result = bookManagementService.AddBook(x, session.CurrentUser.Id);
-
 		ConsoleHelper.ShowResult(result);
 	}
 
@@ -893,12 +887,7 @@ public static class BookMenu
 	{
 		while (true)
 		{
-			ConsoleHelper.ClearConsole();
-			if (authorization.CanAccessStatistics())
-				MenuHelper.Print(statisticsService.GetLibraryStatistics(session), session.CurrentUser);
-			else
-				MenuHelper.PrintCurrentUserOnly(session.CurrentUser);
-
+			MenuHelper.PrintHeader(authorization, statisticsService, session);
 			switch (ViewBookMenuList(menuService))
 			{
 				case "books.view.book-details":
@@ -911,7 +900,6 @@ public static class BookMenu
 				}
 				case "books.view.all-books":
 				{
-					if (!authorization.HasPermission(Permission.ViewAllBooks)) break;
 					Console.Clear();
 					var books = bookManagementService.GetAllBooks();
 					if (books.Count is 0)
@@ -923,7 +911,6 @@ public static class BookMenu
 				}
 				case "books.view.removed-books":
 				{
-					if (!authorization.HasPermission(Permission.ViewRemovedBooks)) break;
 					Console.Clear();
 					var removedBooks = bookManagementService.GetRemovedBooks();
 					if (removedBooks.Count is 0)

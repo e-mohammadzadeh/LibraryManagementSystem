@@ -24,7 +24,6 @@ public class TranslatorMenu
 			{
 				case "translators.add":
 				{
-					if (!authorization.HasPermission(Permission.AddContributor)) break;
 					Console.Clear();
 					AddTranslator(translatorManagementService);
 					ConsoleHelper.Pause();
@@ -32,7 +31,6 @@ public class TranslatorMenu
 				}
 				case "translators.edit":
 				{
-					if (!authorization.HasPermission(Permission.EditContributor)) break;
 					Console.Clear();
 					EditTranslator(translatorManagementService, authorization, session, menuService);
 					ConsoleHelper.Pause();
@@ -40,7 +38,6 @@ public class TranslatorMenu
 				}
 				case "translators.remove":
 				{
-					if (!authorization.HasPermission(Permission.RemoveContributor)) break;
 					Console.Clear();
 					RemoveTranslator(translatorManagementService, authorization, session);
 					ConsoleHelper.Pause();
@@ -48,9 +45,7 @@ public class TranslatorMenu
 				}
 				case "translators.search":
 				{
-					if (!authorization.HasAnyPermission(Permission.SearchForMember, Permission.FullSearchContributor))
-						break;
-					SearchTranslator(translatorManagementService, authorization, menuService);
+					SearchTranslator(translatorManagementService, session, menuService);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -62,9 +57,6 @@ public class TranslatorMenu
 				}
 				case "translators.view":
 				{
-					if (!authorization.HasAnyPermission(Permission.ViewContributorDetails,
-						    Permission.ViewContributorBooks, Permission.ViewAllContributors))
-						break;
 					ViewTranslators(translatorManagementService, menuService, authorization, session);
 					ConsoleHelper.Pause();
 					break;
@@ -123,16 +115,15 @@ public class TranslatorMenu
 
 
 	private static void SearchTranslator(TranslatorManagementService translatorManagementService,
-		IAuthorizationService authorization, IMenuService menuService)
+		ICurrentUserSession session, IMenuService menuService)
 	{
 		ContributorMenu.SearchContributor(translatorManagementService.GetAllTranslators(), "Translator", "translators",
-			menuService, authorization, translatorManagementService.SearchTranslator, Messages.NotTranslatorMatched);
+			menuService, session, translatorManagementService.SearchTranslator, Messages.NotTranslatorMatched);
 	}
 
 
 	private static void SortTranslators(TranslatorManagementService translatorManagementService,
-		IMenuService menuService,
-		IAuthorizationService authorization)
+		IMenuService menuService, IAuthorizationService authorization)
 	{
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
 			menuService,
@@ -208,7 +199,6 @@ public class TranslatorMenu
 	private static void ViewBooksByTranslator(TranslatorManagementService translatorManagementService,
 		IAuthorizationService authorization)
 	{
-		if (!authorization.HasPermission(Permission.ViewContributorBooks)) return;
 		var desiredTranslator = MenuHelper.SelectExisting(translatorManagementService.GetAllTranslators(),
 			translator => MenuHelper.SelectTranslator(translator, authorization), Messages.NotAvailableTranslator);
 		if (desiredTranslator is null) return;

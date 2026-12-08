@@ -45,7 +45,7 @@ public class AuthorMenu
 				}
 				case "authors.search":
 				{
-					SearchAuthor(authorManagementService, authorization, menuService);
+					SearchAuthor(authorManagementService, session, menuService);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -78,7 +78,6 @@ public class AuthorMenu
 	}
 
 
-
 	private static void AddAuthor(AuthorManagementService authorManagementService)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING AUTHOR MENU " + new string('=', 36));
@@ -94,10 +93,8 @@ public class AuthorMenu
 		ICurrentUserSession session, IMenuService menuService)
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING AUTHOR MENU " + new string('=', 36));
-
 		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, authorization),
-			Messages.NotAvailableAuthor);
+			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;
 
 		ContributorMenu.EditContributor(desiredAuthor, "Author", "authors", menuService,
@@ -110,20 +107,18 @@ public class AuthorMenu
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING AUTHOR MENU " + new string('=', 36));
 		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, authorization),
-			Messages.NotAvailableAuthor);
+			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
 
 		ContributorMenu.RemoveContributor(desiredAuthor, x => ContributorPrinter.PrintDetails(x, "Remove"),
 			() => authorManagementService.RemoveAuthor(desiredAuthor!.Id, session.CurrentUser.Id));
 	}
 
 
-
-	private static void SearchAuthor(AuthorManagementService authorManagementService,
-		IAuthorizationService authorization, IMenuService menuService)
+	private static void SearchAuthor(AuthorManagementService authorManagementService, ICurrentUserSession session,
+		IMenuService menuService)
 	{
 		ContributorMenu.SearchContributor(authorManagementService.GetAllAuthors(), "Author", "authors", menuService,
-			authorization, authorManagementService.SearchAuthor, Messages.NotAuthorMatched);
+			session, authorManagementService.SearchAuthor, Messages.NotAuthorMatched);
 	}
 
 

@@ -42,6 +42,9 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> AddBook(BookDto dto, Guid? createdBy = null)
 	{
+		if (!_authorization.HasPermission(Permission.AddBook))
+			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
+
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var existing = _bookRepository.GetByISBN(dto.ISBN, EntityFilter.All);
@@ -127,6 +130,9 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> UpdateBook(BookDto dto, Guid? updatedBy = null)
 	{
+		if (!_authorization.HasPermission(Permission.EditBook))
+			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
+
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var book = _bookRepository.GetById(dto.Id, EntityFilter.Active);
@@ -243,6 +249,9 @@ public class BookManagementService : IBookManagementService
 
 	public ServiceResult<BookDto> RemoveBook(Guid bookId, Guid? removedBy = null)
 	{
+		if (!_authorization.HasPermission(Permission.RemoveBook))
+			return ServiceResult<BookDto>.Fail(Messages.AccessDenied);
+
 		var book = _bookRepository.GetById(bookId, EntityFilter.Active);
 		if (book is null || book.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.BookRemoveFailed);
 
@@ -294,7 +303,7 @@ public class BookManagementService : IBookManagementService
 
 	public IReadOnlyList<BookDto> SearchBooks(string searchTerm, BookSearchField field)
 	{
-		if (string.IsNullOrWhiteSpace(searchTerm)) return [];
+		if (!_authorization.HasPermission(Permission.SearchBook) || string.IsNullOrWhiteSpace(searchTerm)) return [];
 
 		Func<Book, string?> selector = field switch
 		{
@@ -411,65 +420,6 @@ public class BookManagementService : IBookManagementService
 	{
 		if (!_authorization.HasPermission(Permission.ViewRemovedBooks)) return [];
 		return [.. _bookRepository.GetAll(EntityFilter.Removed).Select(a => a.ToDto())];
-	}
-
-
-	public void RemoveAuthor(Guid bookId, Guid authorId, Guid? updatedBy = null) =>
-		RemoveContributorFromBook(bookId, contributorId: authorId, updatedBy, isAuthor: true);
-
-
-	public void RemoveTranslator(Guid bookId, Guid translatorId, Guid? updatedBy = null) =>
-		RemoveContributorFromBook(bookId, contributorId: translatorId, updatedBy, isAuthor: false);
-
-
-	private ServiceResult<BookDto> RemoveContributorFromBook(Guid bookId, Guid contributorId, Guid? updatedBy,
-		bool isAuthor)
-	{
-		var book = _bookRepository.GetById(bookId, EntityFilter.Active);
-		if (book is null || book.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.NotAvailableBook);
-
-		if (isAuthor)
-		{
-			if (book.BookAuthors.Count <= 1) return ServiceResult<BookDto>.Fail(Messages.BookRequiresAtLeastOneAuthor);
-
-			var author = _authorRepository.GetById(contributorId, EntityFilter.Active);
-			if (author is null || author.IsRemoved)
-				return ServiceResult<BookDto>.Fail(string.Format(Messages.AuthorNotFoundFormat, contributorId));
-
-			var bookAuthor = book.BookAuthors.FirstOrDefault(ba => ba.AuthorId == contributorId);
-			if (bookAuthor is null) return ServiceResult<BookDto>.Fail(Messages.AuthorNotOnBook);
-
-			book.BookAuthors.Remove(bookAuthor);
-		}
-		else
-		{
-			var translator = _translatorRepository.GetById(contributorId, EntityFilter.Active);
-			if (translator is null || translator.IsRemoved)
-				return ServiceResult<BookDto>.Fail(string.Format(Messages.TranslatorNotFoundFormat, contributorId));
-
-			var bookTranslator = book.BookTranslators.FirstOrDefault(bt => bt.TranslatorId == contributorId);
-			if (bookTranslator is null) return ServiceResult<BookDto>.Fail(Messages.TranslatorNotOnBook);
-
-			book.BookTranslators.Remove(bookTranslator);
-		}
-
-		book.UpdatedByUserId = updatedBy;
-		book.UpdatedAt = AppClock.Now;
-
-		using var tx = _unitOfWork.Begin();
-		_bookRepository.Update(book);
-		_auditLog.Record(
-			isAuthor ? AuditAction.BookAuthorRemoved : AuditAction.BookTranslatorRemoved,
-			"Book", bookId,
-			isAuthor
-				? $"Author {contributorId} detached from book."
-				: $"Translator {contributorId} detached from book.");
-		tx.Commit();
-
-		var refreshed = _bookRepository.GetById(bookId, EntityFilter.Active)
-		                ?? throw new NotFoundException("Book", bookId);
-		return ServiceResult<BookDto>.Ok(refreshed.ToDto(),
-			isAuthor ? Messages.AuthorRemovedFromBook : Messages.TranslatorRemovedFromBook);
 	}
 
 

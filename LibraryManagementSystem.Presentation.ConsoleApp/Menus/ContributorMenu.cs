@@ -1,5 +1,4 @@
-﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Validators;
+﻿using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -223,7 +222,7 @@ public abstract class ContributorMenu
 
 
 	public static void SearchContributor(IReadOnlyList<ContributorDto> contributors, string contributorName,
-		string menuIdPrefix, IMenuService menuService, IAuthorizationService authorization,
+		string menuIdPrefix, IMenuService menuService, ICurrentUserSession session,
 		Func<string, ContributorSearchField, IReadOnlyList<ContributorDto>> searchContributor, string notMatchedMessage)
 	{
 		if (contributors.Count == 0)
@@ -234,11 +233,9 @@ public abstract class ContributorMenu
 			return;
 		}
 
-		Action<IReadOnlyList<ContributorDto>> printer = authorization.HasAnyPermission(
-			Permission.ViewContributorDetails,
-			Permission.FullSearchContributor)
-			? results => ContributorPrinter.PrintFullTable(results, "Search Result")
-			: results => ContributorPrinter.PrintTable(results, "Search Result");
+		Action<IReadOnlyList<ContributorDto>> printer = session.IsMember
+			? results => ContributorPrinter.PrintTable(results, "Search Result")
+			: results => ContributorPrinter.PrintFullTable(results, "Search Result");
 
 		while (true)
 		{
