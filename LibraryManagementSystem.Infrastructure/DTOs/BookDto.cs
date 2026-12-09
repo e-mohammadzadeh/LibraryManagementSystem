@@ -1,5 +1,4 @@
-﻿using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
-using LibraryManagementSystem.Infrastructure.Enums;
+﻿using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 
 namespace LibraryManagementSystem.Infrastructure.DTOs;

@@ -1,6 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Infrastructure.Common;
-using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Interfaces;

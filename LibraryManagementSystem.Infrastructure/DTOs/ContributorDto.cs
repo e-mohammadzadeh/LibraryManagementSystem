@@ -1,6 +1,6 @@
 ﻿using LibraryManagementSystem.Infrastructure.ValueObjects;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Contributor;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class ContributorDto
 {

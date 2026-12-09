@@ -1,5 +1,5 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
-using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
+using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Infrastructure.Interfaces;
 
