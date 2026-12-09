@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -31,7 +32,9 @@ public class AuditLogManagementService : IAuditLogManagementService
 	{
 		if (!_currentUserSession.IsAuthenticated)
 			throw new InvalidOperationException("An authenticated user is required to record this action.");
-
+		details = details is { Length: > AuditChangeList.MaxLength }
+			? details[..(AuditChangeList.MaxLength - 3)] + "..."
+			: details;
 		CreateAuditLog(_currentUserSession.CurrentUser.Id, action, entityType, entityId, details);
 	}
 

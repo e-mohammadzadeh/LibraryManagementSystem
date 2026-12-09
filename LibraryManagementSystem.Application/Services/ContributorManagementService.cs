@@ -113,34 +113,23 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		var dateValidation = Validator.ContributorDateValidator(dto.BirthDate, dto.DeathDate);
 		if (!dateValidation.IsValid) return ServiceResult<ContributorDto>.Fail(dateValidation.ErrorMessage!);
 
+		dto.NationalCode = TextNormalizer.NormalizeNationalCode(dto.NationalCode);
+
 		var entity = _repository.GetById(dto.Id, EntityFilter.Active);
 		if (entity is null) return ServiceResult<ContributorDto>.Fail(_messages.UpdateFailed);
 
-		var person = entity.Person;
-		var personChanged = person.FirstName != dto.FirstName ||
-		                    person.LastName != dto.LastName ||
-		                    person.NationalCode != dto.NationalCode ||
-		                    !Equals(person.Email, dto.Email) ||
-		                    !Equals(person.PhoneNumber, dto.PhoneNumber) ||
-		                    person.BirthDate != dto.BirthDate;
-
-		var roleChanged = entity.DeathDate != dto.DeathDate ||
-		                  entity.Biography != dto.Biography;
-
+		var personChanged = PersonUpdateAuditDetailsBuilder.Build(entity.Person, dto) is not null;
+		var roleChanged = entity.DeathDate != dto.DeathDate || entity.Biography != dto.Biography;
 		if (!personChanged && !roleChanged)
 			return ServiceResult<ContributorDto>.Warning(entity.ToDto(), Messages.NoChangesDetected);
 
-		var personAuditDetails = PersonUpdateAuditDetailsBuilder.Build(person, dto);
-		var changes = new List<string>();
-		if (personAuditDetails is not null) changes.Add(personAuditDetails);
-		if (entity.Biography != dto.Biography) changes.Add("Changed biography.");
-		var auditDetails = changes.Count > 0 ? string.Join(" ", changes) : $"{_audit.EntityName} updated.";
+		var auditDetails = ContributorUpdateAuditDetailsBuilder.Build(entity, dto) ?? $"{_audit.EntityName} updated.";
 
 		using var tx = _unitOfWork.Begin();
 
 		if (personChanged)
 		{
-			var personResult = _personService.UpdatePerson(person.Id, dto, updatedBy);
+			var personResult = _personService.UpdatePerson(entity.Person.Id, dto, updatedBy);
 			if (!personResult.IsSuccess) return ServiceResult<ContributorDto>.Fail(personResult.Message!);
 		}
 

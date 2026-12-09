@@ -138,9 +138,6 @@ public class BookManagementService : IBookManagementService
 		var book = _bookRepository.GetById(dto.Id, EntityFilter.Active);
 		if (book is null || book.IsRemoved) return ServiceResult<BookDto>.Fail(Messages.NotAvailableBook);
 
-		if (IsNoOpUpdateBook(book, dto))
-			return ServiceResult<BookDto>.Warning(book.ToDto(), Messages.NoChangesDetected);
-
 		if (_bookRepository.Exists(b => b.Title == dto.Title, dto.Id))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
@@ -192,8 +189,8 @@ public class BookManagementService : IBookManagementService
 			resolvedTranslators.Add(translator);
 		}
 
-		var auditDetails =
-			BookUpdateAuditDetailsBuilder.Build(book, dto, resolvedAuthors, resolvedTranslators);
+		var auditDetails = BookUpdateAuditDetailsBuilder.Build(book, dto, resolvedAuthors, resolvedTranslators);
+		if (auditDetails is null) return ServiceResult<BookDto>.Warning(book.ToDto(), Messages.NoChangesDetected);
 
 		using var tx = _unitOfWork.Begin();
 
@@ -220,30 +217,6 @@ public class BookManagementService : IBookManagementService
 		var refreshed = _bookRepository.GetById(dto.Id, EntityFilter.Active) ??
 		                throw new NotFoundException("Book", dto.Id);
 		return ServiceResult<BookDto>.Ok(refreshed.ToDto(), Messages.BookUpdatedSuccessfully);
-	}
-
-
-	private static bool IsNoOpUpdateBook(Book book, BookDto dto)
-	{
-		return (dto.Title == book.Title) &&
-		       (dto.ISBN == book.ISBN) &&
-		       (SameIds(dto.Authors.Select(a => a.Id), book.BookAuthors.Select(ba => ba.AuthorId))) &&
-		       (SameIds(dto.Translators.Select(t => t.Id), book.BookTranslators.Select(bt => bt.TranslatorId))) &&
-		       (dto.PublishDate == book.PublishDate) &&
-		       (dto.Genre == book.Genre) &&
-		       (dto.Publisher == book.Publisher) &&
-		       (dto.TotalCopies == book.TotalCopies) &&
-		       (dto.OriginalLanguage == book.OriginalLanguage) &&
-		       (book.BookTranslators.All(bt => bt.TranslationLanguage == dto.TranslatedLanguage)) &&
-		       (dto.Description == book.Description);
-	}
-
-
-	private static bool SameIds(IEnumerable<Guid> left, IEnumerable<Guid> right)
-	{
-		var a = left.Distinct().OrderBy(x => x).ToList();
-		var b = right.Distinct().OrderBy(x => x).ToList();
-		return a.SequenceEqual(b);
 	}
 
 

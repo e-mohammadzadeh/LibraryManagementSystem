@@ -118,7 +118,7 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(dto.Id, EntityFilter.Active);
 		if (user is null) return ServiceResult<UserDto>.Fail(Messages.UserUpdateFailed);
 
-		var personChanged = HasPersonChanges(user, dto);
+		var personChanged = PersonUpdateAuditDetailsBuilder.Build(user.Person, ToContributorDto(dto)) is not null;
 		var roleChanged = user.Role.Name != dto.RoleName;
 		if (!personChanged && !roleChanged)
 			return ServiceResult<UserDto>.Warning(user.ToDto(), Messages.NoChangesDetected);
@@ -132,10 +132,7 @@ public class UserManagementService : IUserManagementService
 			if (requestedRole is null) return ServiceResult<UserDto>.Fail(Messages.CanOnlyAssignAllowedRoles);
 		}
 
-		var changes = new List<string>();
-		var personAuditDetails = UserUpdateAuditDetailsBuilder.Build(user, dto, user.Role.Name.ToString());
-		if (personAuditDetails is not null) changes.Add(personAuditDetails);
-		var auditDetails = changes.Count > 0 ? string.Join(" ", changes) : "User updated.";
+		var auditDetails = UserUpdateAuditDetailsBuilder.Build(user, dto) ?? "User updated.";
 
 		using var tx = _unitOfWork.Begin();
 
@@ -530,19 +527,5 @@ public class UserManagementService : IUserManagementService
 			PhoneNumber = dto.PhoneNumber,
 			BirthDate = dto.BirthDate
 		};
-	}
-
-
-	private static bool HasPersonChanges(User user, UserDto dto)
-	{
-		var person = user.Person;
-
-		return
-			dto.FirstName != person.FirstName ||
-			dto.LastName != person.LastName ||
-			dto.NationalCode != person.NationalCode ||
-			!Equals(dto.Email, person.Email) ||
-			!Equals(dto.PhoneNumber, person.PhoneNumber) ||
-			dto.BirthDate != person.BirthDate;
 	}
 }

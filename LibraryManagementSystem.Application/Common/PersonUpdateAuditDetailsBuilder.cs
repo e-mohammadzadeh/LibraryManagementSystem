@@ -1,35 +1,27 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
-using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.ValueObjects;
 
 namespace LibraryManagementSystem.Application.Common;
 
 public static class PersonUpdateAuditDetailsBuilder
 {
-	public static string? Build(Person person, ContributorDto dto)
-	{
-		var changes = new List<string>();
-
-		AddIfChanged(changes, "first name", person.FirstName, dto.FirstName);
-		AddIfChanged(changes, "last name", person.LastName, dto.LastName);
-		AddIfChanged(changes, "national code", person.NationalCode, dto.NationalCode, sensitive: true);
-		AddIfChanged(changes, "email", person.Email, dto.Email, sensitive: true);
-		AddIfChanged(changes, "phone number", person.PhoneNumber, dto.PhoneNumber, sensitive: true);
-		AddIfChanged(changes, "birth date", person.BirthDate.ToString(ValidationConstants.DateFormat),
-			dto.BirthDate.ToString(ValidationConstants.DateFormat));
-
-		return changes.Count > 0 ? string.Join(" ", changes) : null;
-	}
+	public static string? Build(Person person, ContributorDto dto) =>
+		Collect(new AuditChangeList(), person, dto).Build();
 
 
-	private static void AddIfChanged(List<string> changes, string field, string? oldValue, string? newValue,
-		bool sensitive = false)
-	{
-		if (oldValue == newValue)
-			return;
+	public static AuditChangeList Collect(AuditChangeList changes, Person person, ContributorDto dto) =>
+		Collect(changes, person, dto.FirstName, dto.LastName, dto.NationalCode, dto.Email, dto.PhoneNumber,
+			dto.BirthDate);
 
-		changes.Add(sensitive
-			? $"Changed {field}."
-			: $"Changed {field} from '{oldValue}' to '{newValue}'.");
-	}
+
+	public static AuditChangeList Collect(AuditChangeList changes, Person person, string firstName, string lastName,
+		string nationalCode, Email email, PhoneNumber phoneNumber, DateOnly birthDate) =>
+		changes
+			.Field("first name", person.FirstName, firstName)
+			.Field("last name", person.LastName, lastName)
+			.Hidden("national code", person.NationalCode, nationalCode)
+			.Hidden("email", person.Email, email)
+			.Hidden("phone number", person.PhoneNumber, phoneNumber)
+			.Field("birth date", person.BirthDate, birthDate);
 }

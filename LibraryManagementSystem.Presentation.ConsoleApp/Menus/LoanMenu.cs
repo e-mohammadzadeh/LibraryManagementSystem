@@ -270,29 +270,42 @@ public static class LoanMenu
 	{
 		while (true)
 		{
-			var actionId = ShowViewLoanMenu(menuService);
-			switch (actionId)
+			ConsoleHelper.ClearConsole();
+			switch (ShowViewLoanMenu(menuService))
 			{
 				case "loans.view.own":
+				{
+					//Console.Clear();
 					BrowseMyLoans(loanManagementService, session, menuService);
+					ConsoleHelper.Pause();
 					break;
+				}
 				case "loans.view.by-user":
+				{
 					BrowseLoansByUser(loanManagementService, userManagementService, session, menuService);
+					ConsoleHelper.Pause();
 					break;
+				}
 				case "loans.view.by-book":
+				{
 					BrowseLoansByBook(loanManagementService, bookManagementService, session, menuService);
+					ConsoleHelper.Pause();
 					break;
+				}
 				case "loans.view.full":
+				{
 					Console.Clear();
 					DisplayLoans(loanManagementService.GetAllLoans(session, LoanFilter.All),
 						Messages.NotAvailableLoanHistory);
+					ConsoleHelper.Pause();
 					break;
+				}
 				case "loans.view.back":
+				{
 					ConsoleHelper.ShowInfo(Messages.BackToLoanMenu);
 					return;
+				}
 			}
-
-			ConsoleHelper.Pause();
 		}
 	}
 
@@ -317,7 +330,6 @@ public static class LoanMenu
 		var filter = PickLoanFilter(menuService);
 		if (filter is null) return;
 
-		Console.Clear();
 		DisplayLoans(loanManagementService.GetMyLoans(session, filter.Value),
 			filter.Value switch
 			{
