@@ -18,12 +18,10 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 
 
 	public TranslatorManagementService(ITranslatorRepository translatorRepository,
-		PersonManagementService personService,
-		IAuthorizationService authorization, IAuditLogManagementService auditLog,
-		IBookTranslatorRepository bookTranslatorRepository, IUnitOfWork unitOfWork)
+		IPersonManagementService personService, IAuthorizationService authorization,
+		IAuditLogManagementService auditLog, IBookTranslatorRepository bookTranslatorRepository, IUnitOfWork unitOfWork)
 		: base(translatorRepository, personService, authorization, auditLog,
-			new ContributorMessages(
-				Messages.TranslatorAddedSuccessfully, Messages.TranslatorUpdateFailed,
+			new ContributorMessages(Messages.TranslatorAddedSuccessfully, Messages.TranslatorUpdateFailed,
 				Messages.TranslatorUpdatedSuccessfully, Messages.TranslatorRemoveFailed,
 				Messages.TranslatorRestoredSuccessfully, Messages.TranslatorRestoreFailed,
 				Messages.TranslatorHasAssociatedBooks, Messages.TranslatorRemovedSuccessfully),
@@ -38,7 +36,8 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 		_bookTranslatorRepository.GetByTranslatorId(translatorId, EntityFilter.Active).Select(ba => ba.Book.ToDto());
 
 
-	public ServiceResult<ContributorDto> AddTranslator(ContributorDto dto, Guid? restoredBy = null) => AddContributor(dto, restoredBy);
+	public ServiceResult<ContributorDto> AddTranslator(ContributorDto dto, Guid? restoredBy = null) =>
+		AddContributor(dto, restoredBy);
 
 
 	public ServiceResult<ContributorDto> UpdateTranslator(ContributorDto dto, Guid? updatedBy = null) =>

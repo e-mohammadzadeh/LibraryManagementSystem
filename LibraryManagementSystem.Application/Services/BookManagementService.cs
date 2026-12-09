@@ -15,7 +15,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class BookManagementService : IBookManagementService
+public class BookManagementService
 {
 	private readonly IAuthorRepository _authorRepository;
 	private readonly ITranslatorRepository _translatorRepository;
@@ -446,31 +446,6 @@ public class BookManagementService : IBookManagementService
 		book.UpdatedAt = AppClock.Now;
 		_bookRepository.Update(book);
 	}
-
-
-	//public void BorrowCopy(Guid bookId)
-	//{
-	//	var book = _bookRepository.GetById(bookId, EntityFilter.Active);
-	//	if (book is null) return;
-	//	if (book.AvailableCopies <= 0) throw new InvalidOperationException("No copies are available.");
-	//	book.AvailableCopies--;
-	//	//TODO	(Web API)	Raise an event: a signal to the rest of the system that says "this book is now out of stock"
-	//}
-
-
-	//public void ReturnCopy(Guid bookId)
-	//{
-	//	var book = _bookRepository.GetById(bookId, EntityFilter.Active);
-	//	if (book is null) return;
-
-	//	if (book.AvailableCopies >= book.TotalCopies)
-	//		throw new InvalidOperationException("Cannot return a copy because all copies are already in the library.");
-
-	//	book.AvailableCopies++;
-	//	book.UpdatedAt = AppClock.Now;
-	//	_bookRepository.Update(book);
-	//}
-
 
 
 	private static void AddAuthor(Book book, Author author)

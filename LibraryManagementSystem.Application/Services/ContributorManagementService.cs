@@ -10,7 +10,6 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 using LibraryManagementSystem.Infrastructure.Interfaces;
-using System.Net;
 using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Application.Services;
@@ -90,7 +89,6 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		var entity = new TEntity
 		{
 			PersonId = person.Id,
-			Person = person,
 			DeathDate = dto.DeathDate,
 			Biography = dto.Biography
 		};

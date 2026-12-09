@@ -126,14 +126,14 @@ public static class Program
 		// ── Application services (interface + concrete share one instance) ──────
 		services.AddScoped<PersonUniquenessChecker>();
 
+		services.AddScoped<PersonManagementService>();
+		services.AddScoped<IPersonManagementService>(sp => sp.GetRequiredService<PersonManagementService>());
+
 		services.AddScoped<AuditLogManagementService>();
 		services.AddScoped<IAuditLogManagementService>(sp => sp.GetRequiredService<AuditLogManagementService>());
 
 		services.AddScoped<UserAutoRemovalService>();
 		services.AddScoped<IUserAutoRemovalService>(sp => sp.GetRequiredService<UserAutoRemovalService>());
-
-		services.AddScoped<BookManagementService>();
-		services.AddScoped<IBookManagementService>(sp => sp.GetRequiredService<BookManagementService>());
 
 		services.AddScoped<FineManagementService>();
 		services.AddScoped<IFineManagementService>(sp => sp.GetRequiredService<FineManagementService>());
@@ -144,7 +144,7 @@ public static class Program
 		services.AddScoped<MenuService>();
 		services.AddScoped<IMenuService>(sp => sp.GetRequiredService<MenuService>());
 
-		services.AddScoped<PersonManagementService>();
+		services.AddScoped<BookManagementService>();
 		services.AddScoped<AuthorManagementService>();
 		services.AddScoped<TranslatorManagementService>();
 		services.AddScoped<LoanManagementService>();

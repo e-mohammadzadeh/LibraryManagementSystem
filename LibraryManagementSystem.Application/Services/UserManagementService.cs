@@ -18,7 +18,7 @@ namespace LibraryManagementSystem.Application.Services;
 
 public class UserManagementService : IUserManagementService
 {
-	private readonly PersonManagementService _personService;
+	private readonly IPersonManagementService _personService;
 	private readonly IUserRepository _userRepository;
 	private readonly IRoleRepository _roleRepository;
 	private readonly ILoanRepository _loanRepository;
@@ -29,7 +29,7 @@ public class UserManagementService : IUserManagementService
 	private readonly IUnitOfWork _unitOfWork;
 
 
-	public UserManagementService(PersonManagementService personService, IUserRepository userRepository,
+	public UserManagementService(IPersonManagementService personService, IUserRepository userRepository,
 		IRoleRepository roleRepository, ILoanRepository loanRepository, IFineRepository fineRepository,
 		IPasswordHasher passwordHasher, IAuthorizationService authorization, IAuditLogManagementService auditLog,
 		IUnitOfWork unitOfWork)
@@ -89,7 +89,6 @@ public class UserManagementService : IUserManagementService
 		var newUser = new User
 		{
 			PersonId = person.Id,
-			Person = person,
 			RoleId = role.Id,
 			Role = role,
 			IsActive = true,
@@ -477,7 +476,6 @@ public class UserManagementService : IUserManagementService
 			return ServiceResult<User>.Fail("This person already has a user account.");
 
 		user.PersonId = resolvedPerson.Id;
-		user.Person = resolvedPerson;
 		user.RoleId = role.Id;
 		user.Role = role;
 		user.IsActive = true;

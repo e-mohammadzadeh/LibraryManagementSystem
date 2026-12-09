@@ -16,8 +16,7 @@ public class LibraryStatisticsService
 
 
 	public LibraryStatisticsService(IBookRepository bookRepository, IAuthorRepository authorRepository,
-		ITranslatorRepository translatorRepository,
-		IUserRepository userRepository, ILoanRepository loanRepository)
+		ITranslatorRepository translatorRepository, IUserRepository userRepository, ILoanRepository loanRepository)
 	{
 		_bookRepository = bookRepository;
 		_authorRepository = authorRepository;
