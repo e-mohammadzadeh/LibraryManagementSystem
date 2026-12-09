@@ -1,7 +1,7 @@
 ﻿using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Users;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class UserDto
 {

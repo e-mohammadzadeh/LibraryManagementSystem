@@ -1,6 +1,6 @@
 ﻿using LibraryManagementSystem.Infrastructure.Enums;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Users;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class AuthUserDto
 {

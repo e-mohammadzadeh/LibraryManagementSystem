@@ -1,4 +1,4 @@
-﻿using LibraryManagementSystem.Infrastructure.DTOs.Users;
+﻿using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 
 namespace LibraryManagementSystem.Infrastructure.Interfaces;
