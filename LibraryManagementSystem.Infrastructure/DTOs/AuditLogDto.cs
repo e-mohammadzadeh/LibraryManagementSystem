@@ -1,6 +1,6 @@
 ﻿using LibraryManagementSystem.Infrastructure.Enums;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.AuditLog;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class AuditLogDto
 {

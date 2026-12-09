@@ -5,11 +5,12 @@ using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Contributor;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Interfaces;
 
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class PersonManagementService
+public class PersonManagementService : IPersonManagementService
 {
 	private readonly IPersonRepository _personRepository;
 	private readonly PersonUniquenessChecker _uniquenessChecker;
