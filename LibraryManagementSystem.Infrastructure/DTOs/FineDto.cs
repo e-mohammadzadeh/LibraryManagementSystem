@@ -1,7 +1,7 @@
 ﻿using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Fine;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class FineDto
 {

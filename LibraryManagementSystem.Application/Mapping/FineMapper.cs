@@ -1,5 +1,5 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Infrastructure.DTOs.Fine;
+using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Application.Mapping;
 
