@@ -11,6 +11,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using System.Net;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
@@ -37,7 +38,7 @@ public static class UserMenu
 				case "users.edit":
 				{
 					Console.Clear();
-					EditUser(userManagementService, roleManagementService, authorization, session);
+					EditUser(userManagementService, roleManagementService, authorization, session, menuService);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -128,17 +129,8 @@ public static class UserMenu
 		var roles = ConsoleHelper.ReadRoles("Select role for this user", availableRoles, allowMultiple: false);
 		if (roles is null || roles.Count == 0) return null;
 
-		var newPassword = ConsoleHelper.GetValidPassword(string.Format(Messages.EnterPasswordPrompt, "new"));
+		var newPassword = PromptNewPasswordWithConfirmation();
 		if (newPassword is null) return null;
-
-		var confirmPassword = ConsoleHelper.GetValidPassword(Messages.PasswordConfirmation);
-		if (confirmPassword is null) return null;
-
-		if (newPassword != confirmPassword)
-		{
-			ConsoleHelper.ShowError(Messages.PasswordMatchedFailed);
-			return null;
-		}
 
 		return new UserDto
 		{
@@ -164,7 +156,8 @@ public static class UserMenu
 
 
 	private static void EditUser(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session)
+		RoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session,
+		IMenuService menuService)
 	{
 		UserDto? desiredUser;
 		var isSelfServiceEdit = false;
@@ -189,14 +182,15 @@ public static class UserMenu
 			if (desiredUser is null) return;
 		}
 
-		EditUserLoop(userManagementService, roleManagementService, authorization, session, desiredUser,
+		EditUserLoop(userManagementService, authorization, roleManagementService, session, menuService, desiredUser,
 			isSelfServiceEdit);
 	}
 
 
-	private static void EditUserLoop(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, IAuthorizationService authorization,
-		ICurrentUserSession session, UserDto desiredUser, bool isSelfServiceEdit)
+
+	private static void EditUserLoop(UserManagementService userManagementService, IAuthorizationService authorization,
+		RoleManagementService roleManagementService, ICurrentUserSession session, IMenuService menuService,
+		UserDto desiredUser, bool isSelfServiceEdit)
 	{
 		while (true)
 		{
@@ -207,7 +201,6 @@ public static class UserMenu
 				new string[][] { ["2"], ["Last Name"], [desiredUser.LastName] },
 				new string[][] { ["3"], ["National Code"], [desiredUser.NationalCode] },
 			};
-
 			if (!isSelfServiceEdit) rows.Add([["4"], ["Email"], [desiredUser.Email]]);
 
 			rows.Add([[(rows.Count + 1).ToString()], ["Phone Number"], [desiredUser.PhoneNumber]]);
@@ -218,106 +211,27 @@ public static class UserMenu
 
 			rows.Add([[(rows.Count + 1).ToString()], ["Back"], ["-"]]);
 
-			ConsoleTable.PrintTable("Edit User", ["#", "Field", "Current Value"], rows);
+			ConsoleTable.PrintTable(isSelfServiceEdit ? "Edit My Profile" : "Edit User",
+				["#", "Field", "Current Value"], rows);
 
-			var choice = ConsoleHelper.ReadInt(Messages.EditMenuQuestion, 1, rows.Count);
-			if (choice is null) return;
-
-			var fieldName = rows[choice.Value - 1][1][0];
-
-			switch (fieldName)
+			var selectedItem = MenuHelper.DisplayMenu("EDIT USER", menuService.GetChildren("users.edit"),
+				Messages.EditMenuQuestion);
+			switch (selectedItem)
 			{
-				case "First Name":
-				{
-					var userNewFirstName = ConsoleHelper.GetValidName("\nEnter new first name",
-						ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
-					if (userNewFirstName != null)
-					{
-						desiredUser.FirstName = userNewFirstName;
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Last Name":
-				{
-					var userNewLastName = ConsoleHelper.GetValidName("\nEnter new last name",
-						ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
-					if (userNewLastName != null)
-					{
-						desiredUser.LastName = userNewLastName;
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "National Code":
-				{
-					var userNewNationalCode = ConsoleHelper.GetValidNationalCode("\nEnter new national code");
-					if (userNewNationalCode != null)
-					{
-						desiredUser.NationalCode = userNewNationalCode;
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Email":
-				{
-					var userNewEmail = ConsoleHelper.GetValidEmail("\nEnter new email");
-					if (userNewEmail != null)
-					{
-						desiredUser.Email = Email.Create(userNewEmail);
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Phone Number":
-				{
-					var userNewPhoneNumber = ConsoleHelper.GetValidPhoneNumber("\nEnter new phone number");
-					if (userNewPhoneNumber != null)
-					{
-						desiredUser.PhoneNumber = PhoneNumber.Create(userNewPhoneNumber);
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Birth Date":
-				{
-					var newBirthDate = ConsoleHelper.GetValidUserBirthDate("\nEnter new birth date");
-					if (newBirthDate is not null)
-					{
-						desiredUser.BirthDate = newBirthDate.Value;
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Role":
-				{
-					var availableRoles = roleManagementService.GetAllRoles().Select(r => r.ToDto()).ToList();
-					var newRole = ConsoleHelper.ReadRoles("\nSelect role for this user", availableRoles,
-						allowMultiple: false);
-					if (newRole != null)
-					{
-						desiredUser.RoleName = newRole[0].Name;
-						var result = userManagementService.UpdateUser(desiredUser, session, session.CurrentUser.Id);
-						ConsoleHelper.ShowResult(result);
-					}
-
-					break;
-				}
-				case "Back":
+				case null:
+					return;
+				case "users.edit.back":
 					ConsoleHelper.ShowInfo(string.Format(Messages.EditCancelled, "User"));
 					return;
+			}
+
+			var updated = TryUpdateUserField(desiredUser, selectedItem, userManagementService, roleManagementService,
+				session);
+
+			if (updated)
+			{
+				var refreshed = userManagementService.GetUserById(desiredUser.Id);
+				if (refreshed is not null) desiredUser = refreshed;
 			}
 
 			var continueEditing = ConsoleHelper.ReadYesNo(Messages.EditContinuesQuestion);
@@ -325,6 +239,73 @@ public static class UserMenu
 		}
 	}
 
+
+	private static bool TryUpdateUserField(UserDto user, string selectedItem, UserManagementService userService,
+		RoleManagementService roleService, ICurrentUserSession session)
+	{
+		switch (selectedItem)
+		{
+			case "users.edit.firstname":
+			{
+				var value = ConsoleHelper.GetValidName("\nEnter new first name",
+					ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
+				if (value is null) return false;
+				user.FirstName = value;
+				break;
+			}
+			case "users.edit.lastname":
+			{
+				var value = ConsoleHelper.GetValidName("\nEnter new last name",
+					ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
+				if (value is null) return false;
+				user.LastName = value;
+				break;
+			}
+			case "users.edit.national-code":
+			{
+				var value = ConsoleHelper.GetValidNationalCode("\nEnter new national code");
+				if (value is null) return false;
+				user.NationalCode = value;
+				break;
+			}
+			case "users.edit.email":
+			{
+				var value = ConsoleHelper.GetValidEmail("\nEnter new email");
+				if (value is null) return false;
+				user.Email = Email.Create(value);
+				break;
+			}
+			case "users.edit.phone-number":
+			{
+				var value = ConsoleHelper.GetValidPhoneNumber("\nEnter new phone number");
+				if (value is null) return false;
+				user.PhoneNumber = PhoneNumber.Create(value);
+				break;
+			}
+			case "users.edit.birthdate":
+			{
+				var value = ConsoleHelper.GetValidUserBirthDate("\nEnter new birth date");
+				if (value is null) return false;
+				user.BirthDate = value.Value;
+				break;
+			}
+			case "users.edit.role":
+			{
+				var availableRoles = roleService.GetAllRoles().Select(r => r.ToDto()).ToList();
+				var newRole =
+					ConsoleHelper.ReadRoles("\nSelect role for this user", availableRoles, allowMultiple: false);
+				if (newRole is null || newRole.Count == 0) return false;
+				user.RoleName = newRole[0].Name;
+				break;
+			}
+			default:
+				return false;
+		}
+
+		var result = userService.UpdateUser(user, session, session.CurrentUser.Id);
+		ConsoleHelper.ShowResult(result);
+		return result.IsSuccess;
+	}
 
 
 	private static void RemoveUser(UserManagementService userManagementService, ICurrentUserSession session)
@@ -376,7 +357,6 @@ public static class UserMenu
 					ContributorMenu.SearchAndDisplay(Messages.SearchName,
 						term => userManagementService.SearchUser(term, UserSearchField.FullName),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
-					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.search.national-code":
@@ -384,7 +364,6 @@ public static class UserMenu
 					ContributorMenu.SearchAndDisplay(Messages.SearchNationalCode,
 						term => userManagementService.SearchUser(term, UserSearchField.NationalCode),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
-					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.search.email":
@@ -392,7 +371,6 @@ public static class UserMenu
 					ContributorMenu.SearchAndDisplay(Messages.SearchEmail,
 						term => userManagementService.SearchUser(term, UserSearchField.Email),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
-					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.search.phone-number":
@@ -400,22 +378,21 @@ public static class UserMenu
 					ContributorMenu.SearchAndDisplay(Messages.SearchPhoneNumber,
 						term => userManagementService.SearchUser(term, UserSearchField.PhoneNumber),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
-					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.search.role":
 				{
 					SearchRoleAndDisplay(userManagementService, roleManagementService, "Enter a role to search");
-					ConsoleHelper.Pause();
 					break;
 				}
 				default:
 				{
 					ConsoleHelper.ShowError(Messages.InvalidMenuChoice);
-					ConsoleHelper.Pause();
 					break;
 				}
 			}
+
+			ConsoleHelper.Pause();
 		}
 	}
 
@@ -455,7 +432,6 @@ public static class UserMenu
 			emptyMessage: Messages.NotAvailableUser,
 			entityNameForCancel: "User",
 			backMenuId: "users.sort.back");
-
 
 
 	private static bool TryMapUserSortField(string menuId, out UserSortField field)
@@ -564,10 +540,8 @@ public static class UserMenu
 	}
 
 
-
 	private static string? ViewUserMenuList(IMenuService menuService) =>
 		MenuHelper.DisplayMenu("VIEW USER MENU", menuService.GetChildren("users.view"));
-
 
 
 	private static void RenewMembership(UserManagementService userManagementService,
@@ -664,19 +638,28 @@ public static class UserMenu
 			if (currentPassword is null) return;
 		}
 
-		var newPassword = ConsoleHelper.GetValidPassword(string.Format(Messages.EnterPasswordPrompt, "new"));
+		var newPassword = PromptNewPasswordWithConfirmation();
 		if (newPassword is null) return;
 
+		var result = userManagementService.ChangePassword(targetUserId, currentPassword, newPassword, session);
+		ConsoleHelper.ShowResult(result);
+	}
+
+
+	private static string? PromptNewPasswordWithConfirmation()
+	{
+		var newPassword = ConsoleHelper.GetValidPassword(string.Format(Messages.EnterPasswordPrompt, "new"));
+		if (newPassword is null) return null;
+
 		var confirmPassword = ConsoleHelper.GetValidPassword(Messages.PasswordConfirmation);
-		if (confirmPassword is null) return;
+		if (confirmPassword is null) return null;
 
 		if (newPassword != confirmPassword)
 		{
 			ConsoleHelper.ShowError(Messages.PasswordMatchedFailed);
-			return;
+			return null;
 		}
 
-		var result = userManagementService.ChangePassword(targetUserId, currentPassword, newPassword, session);
-		ConsoleHelper.ShowResult(result);
+		return newPassword;
 	}
 }
