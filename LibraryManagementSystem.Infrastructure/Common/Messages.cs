@@ -1,6 +1,4 @@
-﻿using LibraryManagementSystem.Infrastructure.ValueObjects;
-
-namespace LibraryManagementSystem.Infrastructure.Common;
+﻿namespace LibraryManagementSystem.Infrastructure.Common;
 
 public static class Messages
 {
@@ -61,20 +59,17 @@ public static class Messages
 	// Update
 	public const string AuthorUpdatedSuccessfully = "Author updated successfully.";
 	public const string AuthorUpdateFailed = "Failed to update author.";
-	public const string AuthorNotOnBook = "The specified author is not associated with this book.";
 
 	// Remove
 	public const string AuthorRemovedSuccessfully = "Author removed successfully.";
 	public const string AuthorRemoveFailed = "Failed to remove author.";
 	public const string CannotRemoveLastAuthor = "Cannot remove the only author. A book must have at least one author.";
 	public const string AuthorHasAssociatedBooks = "This author cannot be removed because they have associated books.";
-	public const string AuthorRemovedFromBook = "Author removed from book successfully.";
 
 	// Search
 	public const string NotAvailableAuthor = "No authors found. Please add a new author first.";
 	public const string NotAuthorMatched = "No authors matched your search.";
 	public const string AuthorNotFoundFormat = "Author with ID {0} was not found.";
-	public const string AuthorNotFound = "Author not found.";
 	public const string NotAvailableRemovedAuthor = "No removed authors found.";
 
 	// Duplicate
@@ -94,7 +89,6 @@ public static class Messages
 	// Update
 	public const string TranslatorUpdatedSuccessfully = "Translator updated successfully.";
 	public const string TranslatorUpdateFailed = "Failed to update translator.";
-	public const string TranslatorNotOnBook = "The specified translator is not associated with this book.";
 
 	// Remove
 	public const string TranslatorRemovedSuccessfully = "Translator removed successfully.";
@@ -102,13 +96,11 @@ public static class Messages
 	public const string NoTranslatorToRemove = "This book has no translators to remove.";
 	public const string RemoveAllTranslators = "Are you sure you want to remove ALL translators from this book";
 	public const string TranslatorHasAssociatedBooks = "This translator cannot be removed because they have associated books.";
-	public const string TranslatorRemovedFromBook = "Translator removed from book successfully.";
 
 	// Search
 	public const string NotAvailableTranslator = "No translators found. Please add a new translator first.";
 	public const string NotTranslatorMatched = "No translators matched your search.";
 	public const string TranslatorNotFoundFormat = "Translator with ID {0} was not found.";
-	public const string TranslatorNotFound = "Translator not found.";
 	public const string NotAvailableRemovedTranslator = "No removed translators found.";
 
 	// Duplicate
@@ -140,14 +132,12 @@ public static class Messages
 	public const string NotBookMatched = "No books matched your search.";
 	public const string AuthorHasNoBooks = "No books are associated with this author.";
 	public const string TranslatorHasNoBooks = "No books are associated with this translator.";
-	public const string BookNotFound = "Book not found.";
 	public const string NotAvailableRemovedBook = "No removed books found.";
 
 
 	// Duplicate
 	public const string DuplicateBooksNotAllowedByName = "A book with the same name already exists.";
 	public const string DuplicateBooksNotAllowedByISBN = "A book with the same ISBN already exists.";
-	public const string AuthorAlreadyAssignedToBook = "This author is already associated with this book.";
 
 	// Validation
 	public const string InvalidBookName = "Invalid book name. Please enter a name between 3 and 100 characters.";
@@ -155,7 +145,6 @@ public static class Messages
 	public const string InvalidGenre = "Invalid genre. Please select a valid genre.";
 	public const string InvalidLanguage = "Invalid language. Please select a valid language.";
 	public const string WrongTotalCopies = "Total copies must be greater than zero.";
-	public const string InvalidIdSelection = "ID {0} is not in the available list. Please select from the list above.";
 
 	//Restore
 	public const string BookRestoredSuccessfully = "Book restored successfully.";

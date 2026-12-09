@@ -275,7 +275,6 @@ public static class LoanMenu
 			{
 				case "loans.view.own":
 				{
-					//Console.Clear();
 					BrowseMyLoans(loanManagementService, session, menuService);
 					ConsoleHelper.Pause();
 					break;
@@ -294,7 +293,6 @@ public static class LoanMenu
 				}
 				case "loans.view.full":
 				{
-					Console.Clear();
 					DisplayLoans(loanManagementService.GetAllLoans(session, LoanFilter.All),
 						Messages.NotAvailableLoanHistory);
 					ConsoleHelper.Pause();
