@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Entities;
@@ -129,6 +130,12 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		if (!personChanged && !roleChanged)
 			return ServiceResult<ContributorDto>.Warning(entity.ToDto(), Messages.NoChangesDetected);
 
+		var personAuditDetails = PersonUpdateAuditDetailsBuilder.Build(person, dto);
+		var changes = new List<string>();
+		if (personAuditDetails is not null) changes.Add(personAuditDetails);
+		if (entity.Biography != dto.Biography) changes.Add("Changed biography.");
+		var auditDetails = changes.Count > 0 ? string.Join(" ", changes) : $"{_audit.EntityName} updated.";
+
 		using var tx = _unitOfWork.Begin();
 
 		if (personChanged)
@@ -145,11 +152,10 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 			_repository.Update(entity);
 		}
 
-		_auditLog.Record(_audit.Updated, _audit.EntityName, entity.Id,
-			$"{_audit.EntityName} and/or Person information updated.");
-		var refreshed = _repository.GetById(dto.Id, EntityFilter.Active) ?? entity;
-
+		_auditLog.Record(_audit.Updated, _audit.EntityName, entity.Id, auditDetails);
 		tx.Commit();
+
+		var refreshed = _repository.GetById(dto.Id, EntityFilter.Active) ?? entity;
 		return ServiceResult<ContributorDto>.Ok(refreshed.ToDto(), _messages.UpdatedSuccessfully);
 	}
 

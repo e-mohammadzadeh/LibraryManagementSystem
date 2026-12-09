@@ -5,16 +5,13 @@ namespace LibraryManagementSystem.Application.Common;
 
 public static class BookUpdateAuditDetailsBuilder
 {
-	public static string? BuildBookUpdateAuditDetails(Book book, BookDto dto,
-		IReadOnlyList<Author>? resolvedAuthors = null, IReadOnlyList<Translator>? resolvedTranslators = null)
+	public static string? Build(Book book, BookDto dto, IReadOnlyList<Author>? resolvedAuthors = null, IReadOnlyList<Translator>? resolvedTranslators = null)
 	{
 		var changes = new List<string>();
 
-		if (dto.Title != book.Title)
-			changes.Add($"Changed book name from '{book.Title}' to '{dto.Title}'.");
+		if (dto.Title != book.Title) changes.Add($"Changed book name from '{book.Title}' to '{dto.Title}'.");
 
-		if (dto.ISBN != book.ISBN)
-			changes.Add($"Changed ISBN from '{book.ISBN}' to '{dto.ISBN}'.");
+		if (dto.ISBN != book.ISBN) changes.Add($"Changed ISBN from '{book.ISBN}' to '{dto.ISBN}'.");
 
 		if (dto.PublishDate != book.PublishDate)
 			changes.Add(
@@ -23,8 +20,7 @@ public static class BookUpdateAuditDetailsBuilder
 		if (dto.TotalCopies != book.TotalCopies)
 			changes.Add($"Changed total copies from '{book.TotalCopies}' to '{dto.TotalCopies}'.");
 
-		if (dto.Genre != book.Genre)
-			changes.Add($"Changed genre from '{book.Genre}' to '{dto.Genre}'.");
+		if (dto.Genre != book.Genre) changes.Add($"Changed genre from '{book.Genre}' to '{dto.Genre}'.");
 
 		if (dto.Publisher != book.Publisher)
 			changes.Add($"Changed publisher from '{book.Publisher}' to '{dto.Publisher}'.");
@@ -77,6 +73,16 @@ public static class BookUpdateAuditDetailsBuilder
 				changes.Add($"Changed translators from '{oldText}' to '{newText}'.");
 			}
 		}
+
+		if (dto.OriginalLanguage != book.OriginalLanguage)
+			changes.Add($"Changed original language from '{book.OriginalLanguage}' to '{dto.OriginalLanguage}'.");
+
+		var oldTranslatedLanguage = book.BookTranslators
+			.Select(bt => bt.TranslationLanguage)
+			.FirstOrDefault();
+
+		if (dto.TranslatedLanguage != oldTranslatedLanguage)
+			changes.Add($"Changed translated language from '{oldTranslatedLanguage}' to '{dto.TranslatedLanguage}'.");
 
 		return changes.Count > 0 ? string.Join(" ", changes) : null;
 	}

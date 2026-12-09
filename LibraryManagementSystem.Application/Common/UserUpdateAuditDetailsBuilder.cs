@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Users;
 
 namespace LibraryManagementSystem.Application.Common;
@@ -8,37 +9,33 @@ public class UserUpdateAuditDetailsBuilder
 {
 	private readonly IRoleRepository _roleRepository;
 
-	public UserUpdateAuditDetailsBuilder(IRoleRepository roleRepository)
-	{
-		_roleRepository = roleRepository;
-	}
+	public UserUpdateAuditDetailsBuilder(IRoleRepository roleRepository) { _roleRepository = roleRepository; }
 
-	public string? BuildUserUpdateAuditDetails(User user, UserDto dto)
+
+	public static string? Build(User user, UserDto dto, string? oldRoleName)
 	{
 		var changes = new List<string>();
 
-		if (dto.FirstName != user.Person.FirstName)
-			changes.Add($"Changed first name from '{user.Person.FirstName}' to '{dto.FirstName}'.");
-
-		if (dto.LastName != user.Person.LastName)
-			changes.Add($"Changed last name from '{user.Person.LastName}' to '{dto.LastName}'.");
-
-		if (dto.NationalCode != user.Person.NationalCode)
-			changes.Add($"Changed national code from '{user.Person.NationalCode}' to '{dto.NationalCode}'.");
-
-		if (dto.Email != user.Person.Email)
-			changes.Add($"Changed email from '{user.Person.Email}' to '{dto.Email}'.");
-
-		if (dto.PhoneNumber != user.Person.PhoneNumber)
-			changes.Add($"Changed phone number from '{user.Person.PhoneNumber}' to '{dto.PhoneNumber}'.");
-
-		if (dto.BirthDate != user.Person.BirthDate)
-			changes.Add($"Changed birth date from '{user.Person.BirthDate:yyyy-MM-dd}' to '{dto.BirthDate:yyyy-MM-dd}'.");
-
-		var roleName = _roleRepository.GetById(user.Id)?.Name;
-		if (roleName != dto.RoleName)
-			changes.Add($"Changed roles from '{roleName}' to '{dto.RoleName}'.");
+		AddIfChanged(changes, "first name", user.Person.FirstName, dto.FirstName);
+		AddIfChanged(changes, "last name", user.Person.LastName, dto.LastName);
+		AddIfChanged(changes, "national code", user.Person.NationalCode, dto.NationalCode, sensitive: true);
+		AddIfChanged(changes, "email", user.Person.Email.Value, dto.Email, sensitive: true);
+		AddIfChanged(changes, "phone number", user.Person.PhoneNumber.Value, dto.PhoneNumber, sensitive: true);
+		AddIfChanged(changes, "birth date", user.Person.BirthDate.ToString(ValidationConstants.DateFormat),
+			dto.BirthDate.ToString(ValidationConstants.DateFormat));
+		AddIfChanged(changes, "role", oldRoleName, dto.RoleName.ToString());
 
 		return changes.Count > 0 ? string.Join(" ", changes) : null;
+	}
+
+
+	private static void AddIfChanged(List<string> changes, string field, string? oldValue, string? newValue,
+		bool sensitive = false)
+	{
+		if (oldValue == newValue) return;
+
+		changes.Add(sensitive
+			? $"Changed {field}."
+			: $"Changed {field} from '{oldValue}' to '{newValue}'.");
 	}
 }

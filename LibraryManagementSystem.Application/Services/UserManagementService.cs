@@ -132,8 +132,10 @@ public class UserManagementService : IUserManagementService
 			if (requestedRole is null) return ServiceResult<UserDto>.Fail(Messages.CanOnlyAssignAllowedRoles);
 		}
 
-		var auditBuilder = new UserUpdateAuditDetailsBuilder(_roleRepository);
-		var auditDetails = auditBuilder.BuildUserUpdateAuditDetails(user, dto);
+		var changes = new List<string>();
+		var personAuditDetails = UserUpdateAuditDetailsBuilder.Build(user, dto, user.Role.Name.ToString());
+		if (personAuditDetails is not null) changes.Add(personAuditDetails);
+		var auditDetails = changes.Count > 0 ? string.Join(" ", changes) : "User updated.";
 
 		using var tx = _unitOfWork.Begin();
 
@@ -154,7 +156,7 @@ public class UserManagementService : IUserManagementService
 
 		var updatedUser = _userRepository.GetById(dto.Id, EntityFilter.Active);
 		if (updatedUser is null) return ServiceResult<UserDto>.Fail(Messages.UserUpdateFailed);
-		_auditLog.Record(AuditAction.UserUpdated, "User", dto.Id, auditDetails ?? "User updated.");
+		_auditLog.Record(AuditAction.UserUpdated, "User", dto.Id, auditDetails);
 		tx.Commit();
 
 		if (session.CurrentUser.Id == dto.Id) session.UpdateCurrentUser(updatedUser.ToAuthUserDto());

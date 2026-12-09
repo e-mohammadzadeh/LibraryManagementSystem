@@ -6,16 +6,16 @@ namespace LibraryManagementSystem.Application.Common;
 
 public static class PersonUpdateAuditDetailsBuilder
 {
-	public static string? BuildPersonUpdateAuditDetails(Person contributor, ContributorDto dto)
+	public static string? Build(Person person, ContributorDto dto)
 	{
 		var changes = new List<string>();
 
-		AddIfChanged(changes, "first name", contributor.FirstName, dto.FirstName);
-		AddIfChanged(changes, "last name", contributor.LastName, dto.LastName);
-		AddIfChanged(changes, "national code", contributor.NationalCode, dto.NationalCode, sensitive: true);
-		AddIfChanged(changes, "email", contributor.Email.Value, dto.Email, sensitive: true);
-		AddIfChanged(changes, "phone number", contributor.PhoneNumber.Value, dto.PhoneNumber, sensitive: true);
-		AddIfChanged(changes, "birth date", contributor.BirthDate.ToString(ValidationConstants.DateFormat),
+		AddIfChanged(changes, "first name", person.FirstName, dto.FirstName);
+		AddIfChanged(changes, "last name", person.LastName, dto.LastName);
+		AddIfChanged(changes, "national code", person.NationalCode, dto.NationalCode, sensitive: true);
+		AddIfChanged(changes, "email", person.Email, dto.Email, sensitive: true);
+		AddIfChanged(changes, "phone number", person.PhoneNumber, dto.PhoneNumber, sensitive: true);
+		AddIfChanged(changes, "birth date", person.BirthDate.ToString(ValidationConstants.DateFormat),
 			dto.BirthDate.ToString(ValidationConstants.DateFormat));
 
 		return changes.Count > 0 ? string.Join(" ", changes) : null;
@@ -25,16 +25,11 @@ public static class PersonUpdateAuditDetailsBuilder
 	private static void AddIfChanged(List<string> changes, string field, string? oldValue, string? newValue,
 		bool sensitive = false)
 	{
-		// A null new value means "this field is not being updated".
-		if (newValue is null) return;
-
-		var oldText = string.IsNullOrWhiteSpace(oldValue) ? "None" : oldValue;
-		var newText = string.IsNullOrWhiteSpace(newValue) ? "None" : newValue;
-
-		if (oldText == newText) return;
+		if (oldValue == newValue)
+			return;
 
 		changes.Add(sensitive
 			? $"Changed {field}."
-			: $"Changed {field} from '{oldText}' to '{newText}'.");
+			: $"Changed {field} from '{oldValue}' to '{newValue}'.");
 	}
 }

@@ -193,7 +193,7 @@ public class BookManagementService : IBookManagementService
 		}
 
 		var auditDetails =
-			BookUpdateAuditDetailsBuilder.BuildBookUpdateAuditDetails(book, dto, resolvedAuthors, resolvedTranslators);
+			BookUpdateAuditDetailsBuilder.Build(book, dto, resolvedAuthors, resolvedTranslators);
 
 		using var tx = _unitOfWork.Begin();
 
