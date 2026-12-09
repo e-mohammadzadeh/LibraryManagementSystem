@@ -2,7 +2,7 @@
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Books;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class BookDto
 {
