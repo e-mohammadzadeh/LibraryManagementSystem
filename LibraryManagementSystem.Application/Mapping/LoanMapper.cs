@@ -1,5 +1,5 @@
 ﻿using LibraryManagementSystem.Domain.Entities;
-using LibraryManagementSystem.Infrastructure.DTOs.Loans;
+using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Application.Mapping;
 

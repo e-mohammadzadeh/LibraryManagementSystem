@@ -1,7 +1,7 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 
-namespace LibraryManagementSystem.Infrastructure.DTOs.Loans;
+namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class LoanDto
 {
