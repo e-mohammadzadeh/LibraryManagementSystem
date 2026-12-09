@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Validators;
+﻿using LibraryManagementSystem.Application.Mapping;
+using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -23,7 +24,7 @@ public class PersonManagementService : IPersonManagementService
 	}
 
 
-	public ServiceResult<Person> ResolveOrCreatePerson(ContributorDto dto)
+	public ServiceResult<PersonDto> ResolveOrCreatePerson(ContributorDto dto)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
@@ -37,13 +38,13 @@ public class PersonManagementService : IPersonManagementService
 					dto.PhoneNumber));
 
 			return existingDuplicate is not null
-				? ServiceResult<Person>.Fail(existingDuplicate)
-				: ServiceResult<Person>.Ok(existingPerson, "Existing person found. Stored details are used.");
+				? ServiceResult<PersonDto>.Fail(existingDuplicate)
+				: ServiceResult<PersonDto>.Ok(existingPerson.ToDto(), "Existing person found. Stored details are used.");
 		}
 
 		var duplicateMessage = GetDuplicateMessage(_uniquenessChecker.Check(dto.NationalCode, dto.Email, dto.PhoneNumber));
 		if (duplicateMessage is not null)
-			return ServiceResult<Person>.Fail(duplicateMessage);
+			return ServiceResult<PersonDto>.Fail(duplicateMessage);
 		
 		var person = new Person
 		{
@@ -56,20 +57,20 @@ public class PersonManagementService : IPersonManagementService
 		};
 
 		_personRepository.Add(person);
-		return ServiceResult<Person>.Ok(person, "Person was created successfully.");
+		return ServiceResult<PersonDto>.Ok(person.ToDto(), "Person was created successfully.");
 	}
 
 
-	public ServiceResult<Person> UpdatePerson(Guid personId, ContributorDto dto, Guid? updatedBy = null)
+	public ServiceResult<PersonDto> UpdatePerson(Guid personId, ContributorDto dto, Guid? updatedBy = null)
 	{
 		ArgumentNullException.ThrowIfNull(dto);
 
 		var person = _personRepository.GetById(personId);
-		if (person is null) return ServiceResult<Person>.Fail("Person was not found.");
+		if (person is null) return ServiceResult<PersonDto>.Fail("Person was not found.");
 
 		var duplicate = _uniquenessChecker.Check(person, dto.NationalCode, dto.Email, dto.PhoneNumber);
 		var duplicateMessage = GetDuplicateMessage(duplicate);
-		if (duplicateMessage is not null) return ServiceResult<Person>.Fail(duplicateMessage);
+		if (duplicateMessage is not null) return ServiceResult<PersonDto>.Fail(duplicateMessage);
 
 		var noChanges =
 			person.FirstName == dto.FirstName &&
@@ -79,7 +80,7 @@ public class PersonManagementService : IPersonManagementService
 			person.PhoneNumber == dto.PhoneNumber &&
 			person.BirthDate == dto.BirthDate;
 
-		if (noChanges) return ServiceResult<Person>.Warning(person, Messages.NoChangesDetected);
+		if (noChanges) return ServiceResult<PersonDto>.Warning(person.ToDto(), Messages.NoChangesDetected);
 
 		person.FirstName = dto.FirstName;
 		person.LastName = dto.LastName;
@@ -90,7 +91,7 @@ public class PersonManagementService : IPersonManagementService
 		person.UpdatedByUserId = updatedBy;
 
 		_personRepository.Update(person);
-		return ServiceResult<Person>.Ok(person, "Person information was updated successfully.");
+		return ServiceResult<PersonDto>.Ok(person.ToDto(), "Person information was updated successfully.");
 	}
 
 

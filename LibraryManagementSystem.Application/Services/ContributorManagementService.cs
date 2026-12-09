@@ -37,7 +37,7 @@ public sealed record ContributorAudit(
 public abstract class ContributorManagementService<TEntity> where TEntity : Contributor, new()
 {
 	private readonly IContributorRepository<TEntity> _repository;
-	private readonly PersonManagementService _personService;
+	private readonly IPersonManagementService _personService;
 	private readonly IAuthorizationService _authorization;
 	private readonly IAuditLogManagementService _auditLog;
 	private readonly ContributorMessages _messages;
@@ -46,7 +46,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 
 	public ContributorManagementService(IContributorRepository<TEntity> repository,
-		PersonManagementService personService, IAuthorizationService authorization, IAuditLogManagementService auditLog,
+		IPersonManagementService personService, IAuthorizationService authorization, IAuditLogManagementService auditLog,
 		ContributorMessages messages, ContributorAudit audit, IUnitOfWork unitOfWork)
 	{
 		_repository = repository;

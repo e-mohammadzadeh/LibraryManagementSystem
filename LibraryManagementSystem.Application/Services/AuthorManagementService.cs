@@ -17,7 +17,7 @@ public class AuthorManagementService : ContributorManagementService<Author>
 	private readonly IBookAuthorRepository _bookAuthorRepository;
 
 
-	public AuthorManagementService(IAuthorRepository authorRepository, PersonManagementService personService,
+	public AuthorManagementService(IAuthorRepository authorRepository, IPersonManagementService personService,
 		IAuthorizationService authorization, IAuditLogManagementService auditLog,
 		IBookAuthorRepository bookAuthorRepository, IUnitOfWork unitOfWork)
 		: base(authorRepository, personService, authorization, auditLog, new ContributorMessages(
