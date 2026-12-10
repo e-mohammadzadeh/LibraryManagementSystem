@@ -9,54 +9,70 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public class AuthorMenu
+public sealed class AuthorMenu
 {
-	public static void AuthorMenuController(IAuthorManagementService authorManagementService,
-		ILibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
-		IMenuService menuService)
+	private readonly IAuthorManagementService _authors;
+	private readonly ILibraryStatisticsService _statistics;
+	private readonly ICurrentUserSession _session;
+	private readonly IAuthorizationService _authorization;
+	private readonly IMenuService _menu;
+
+
+	public AuthorMenu(IAuthorManagementService authors, ILibraryStatisticsService statistics,
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
 	{
-		if (!authorization.CanAccessContributorManagement()) return;
+		_authors = authors;
+		_statistics = statistics;
+		_session = session;
+		_authorization = authorization;
+		_menu = menu;
+	}
+
+
+	public void Run()
+	{
+		if (!_authorization.CanAccessContributorManagement()) return;
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (AuthorMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (AuthorMenuList())
 			{
 				case "authors.add":
 				{
 					Console.Clear();
-					AddAuthor(authorManagementService);
+					AddAuthor();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.edit":
 				{
 					Console.Clear();
-					EditAuthor(authorManagementService, authorization, session, menuService);
+					EditAuthor();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.remove":
 				{
 					Console.Clear();
-					RemoveAuthor(authorManagementService, authorization, session);
+					RemoveAuthor();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.search":
 				{
-					SearchAuthor(authorManagementService, session, menuService);
+					SearchAuthor();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.sort":
 				{
-					SortAuthors(authorManagementService, menuService, authorization);
+					SortAuthors();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "authors.view":
 				{
-					ViewAuthors(authorManagementService, menuService, authorization, session);
+					ViewAuthors();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -70,65 +86,59 @@ public class AuthorMenu
 	}
 
 
-	private static string? AuthorMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("AUTHOR MENU", menuService.GetChildren("authors"));
+	private string? AuthorMenuList() => MenuHelper.DisplayMenu("AUTHOR MENU", _menu.GetChildren("authors"));
 
 
-
-	private static void AddAuthor(IAuthorManagementService authorManagementService)
+	private void AddAuthor()
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING AUTHOR MENU " + new string('=', 36));
 		var authorDto = ContributorMenu.PromptForContributorDto(PersonInputKind.Author);
 		if (authorDto is null) return;
 
-		var result = authorManagementService.AddAuthor(authorDto);
+		var result = _authors.AddAuthor(authorDto);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void EditAuthor(IAuthorManagementService authorManagementService, IAuthorizationService authorization,
-		ICurrentUserSession session, IMenuService menuService)
+	private void EditAuthor()
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING AUTHOR MENU " + new string('=', 36));
-		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
+		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
+			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;
 
-		ContributorMenu.EditContributor(desiredAuthor, "Author", "authors", menuService,
-			authorManagementService.UpdateAuthor, session.CurrentUser.Id);
+		ContributorMenu.EditContributor(desiredAuthor, "Author", "authors", _menu,
+			_authors.UpdateAuthor, _session.CurrentUser.Id);
 	}
 
 
-	private static void RemoveAuthor(IAuthorManagementService authorManagementService,
-		IAuthorizationService authorization, ICurrentUserSession session)
+	private void RemoveAuthor()
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING AUTHOR MENU " + new string('=', 36));
-		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
+		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
+			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
 
 		ContributorMenu.RemoveContributor(desiredAuthor, x => ContributorPrinter.PrintDetails(x, "Remove"),
-			() => authorManagementService.RemoveAuthor(desiredAuthor!.Id, session.CurrentUser.Id));
+			() => _authors.RemoveAuthor(desiredAuthor!.Id, _session.CurrentUser.Id));
 	}
 
 
-	private static void SearchAuthor(IAuthorManagementService authorManagementService, ICurrentUserSession session,
-		IMenuService menuService) =>
-		ContributorMenu.SearchContributor(authorManagementService.GetAllAuthors(), "Author", "authors", menuService,
-			session, authorManagementService.SearchAuthor, Messages.NotAuthorMatched);
+	private void SearchAuthor() =>
+		ContributorMenu.SearchContributor(_authors.GetAllAuthors(), "Author", "authors", _menu,
+			_session, _authors.SearchAuthor, Messages.NotAuthorMatched);
 
 
-	private static void SortAuthors(IAuthorManagementService authorManagementService, IMenuService menuService,
-		IAuthorizationService authorization) =>
+	private void SortAuthors() =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
-			menuService,
+			_menu,
 			sortMenuId: "authors.sort",
 			menuTitle: "SORT AUTHORS",
 			mapField: TryMapAuthorSortField,
-			loadSorted: authorManagementService.GetAllAuthors,
+			loadSorted: _authors.GetAllAuthors,
 			display: (authors, description) =>
 			{
 				var title = $"Sorted Authors - {description}";
-				if (authorization.HasPermission(Permission.FullSortContributor))
+				if (_authorization.HasPermission(Permission.FullSortContributor))
 					ContributorPrinter.PrintFullTable(authors, title);
 				else
 					ContributorPrinter.PrintTable(authors, title);
@@ -171,38 +181,27 @@ public class AuthorMenu
 	}
 
 
-	private static void ViewAuthors(IAuthorManagementService authorManagementService, IMenuService menuService,
-		IAuthorizationService authorization, ICurrentUserSession session) =>
-		ContributorMenu.ViewContributors(
-			contributorName: "Author",
-			menuIdPrefix: "authors",
-			backMessage: Messages.BackToAuthorMenu,
-			unavailableMessage: Messages.NotAvailableAuthor,
-			unavailableRemovedMessage: Messages.NotAvailableRemovedAuthor,
-			menuService: menuService,
-			getAllContributors: () => authorManagementService.GetAllAuthors(),
-			getRemovedContributors: authorManagementService.GetRemovedAuthors,
-			selectContributor: () => MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-				a => MenuHelper.SelectAuthor(a, authorization), Messages.NotAvailableAuthor),
-			viewBooks: () => ViewBooksByAuthor(authorManagementService, authorization),
-			session);
-	
+	private void ViewAuthors() =>
+		ContributorMenu.ViewContributors("Author", "authors", Messages.BackToAuthorMenu, Messages.NotAvailableAuthor,
+			Messages.NotAvailableRemovedAuthor, _menu, () => _authors.GetAllAuthors(), _authors.GetRemovedAuthors, () =>
+				MenuHelper.SelectExisting(_authors.GetAllAuthors(),
+					a => MenuHelper.SelectAuthor(a, _authorization), Messages.NotAvailableAuthor),
+			ViewBooksByAuthor, _session);
 
 
-	private static void ViewBooksByAuthor(IAuthorManagementService authorManagementService,
-		IAuthorizationService authorization)
+	private void ViewBooksByAuthor()
 	{
-		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, authorization), Messages.NotAvailableAuthor);
+		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
+			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;
 
-		var books = authorManagementService.GetBooksByAuthor(desiredAuthor.Id);
+		var books = _authors.GetBooksByAuthor(desiredAuthor.Id);
 		if (books.Count == 0)
 		{
 			ConsoleHelper.ShowWarning(Messages.AuthorHasNoBooks);
 			return;
 		}
 
-		BookPrinter.PrintTable(books, authorization);
+		BookPrinter.PrintTable(books, _authorization);
 	}
 }

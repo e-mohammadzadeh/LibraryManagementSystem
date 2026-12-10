@@ -825,17 +825,11 @@ public sealed class BookMenu
 
 
 	private void SortBook() =>
-		MenuHelper.SortByMenu<BookSortField, BookDto>(
-			_menu,
-			"books.sort",
-			"SORT BOOKS",
-			TryMapBookSortField,
+		MenuHelper.SortByMenu<BookSortField, BookDto>(_menu, "books.sort", "SORT BOOKS", TryMapBookSortField,
 			_books.GetAllBooks,
 			display: (books, description) =>
 				BookPrinter.PrintTable(books, _authorization, $"Sorted Books - {description}"),
-			Messages.NotAvailableBook,
-			"Book",
-			"books.sort.back");
+			Messages.NotAvailableBook, "Book", "books.sort.back");
 
 
 

@@ -97,6 +97,8 @@ public static class Program
 		services.AddScoped<MainMenu>();
 		services.AddScoped<LoginMenu>();
 		services.AddScoped<RegisterMenu>();
+		services.AddScoped<AuthorMenu>();
+		services.AddScoped<TranslatorMenu>();
 		services.AddScoped<BookMenu>();
 
 		// ── Database ─────────────────────────────────
