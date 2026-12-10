@@ -12,7 +12,7 @@ public interface IBookManagementService
 	ServiceResult<BookDto> UpdateBook(BookDto dto, Guid? updatedBy = null);
 	ServiceResult<BookDto> RemoveBook(Guid bookId, Guid? removedBy = null);
 	IReadOnlyList<BookDto> SearchBooks(string searchTerm, BookSearchField field);
-	IReadOnlyList<BookDto> SearchBooksByDate(DateOnly from, DateOnly to, Func<Book, DateOnly> selector);
+	IReadOnlyList<BookDto> SearchBooksByDate(DateOnly from, DateOnly to, Func<BookDto, DateOnly> selector);
 
 
 	IReadOnlyList<BookDto> GetAllBooks(BookSortField sortField = BookSortField.Title,

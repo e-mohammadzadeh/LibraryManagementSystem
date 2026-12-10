@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -11,7 +10,7 @@ public static class AuditLogMenu
 {
 	public static void AuditLogMenuController(IAuditLogManagementService auditLogManagementService,
 		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session,
-		LibraryStatisticsService statisticsService)
+		ILibraryStatisticsService statisticsService)
 	{
 		if (!authorization.CanAccessAuditLogManagement()) return;
 		while (true)

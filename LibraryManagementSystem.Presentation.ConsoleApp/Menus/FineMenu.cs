@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
@@ -13,7 +12,7 @@ public static class FineMenu
 {
 	public static void FineMenuController(IFineManagementService fineManagementService,
 		IUserManagementService userManagementService, ICurrentUserSession session,
-		LibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
+		ILibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
 	{
 		if (!authorization.CanAccessFineManagement()) return;
 		while (true)

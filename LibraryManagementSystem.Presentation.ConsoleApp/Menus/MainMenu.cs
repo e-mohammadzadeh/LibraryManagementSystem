@@ -91,16 +91,14 @@ public sealed class MainMenu
 				case "fines":
 				{
 					Console.Clear();
-					FineMenu.FineMenuController(_fines, _users, _session,
-						_statistics, _authorization, _menu);
+					FineMenu.FineMenuController(_fines, _users, _session, _statistics, _authorization, _menu);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "auditLog":
 				{
 					Console.Clear();
-					AuditLogMenu.AuditLogMenuController(_auditLog, _menu, _authorization, _session,
-						_statistics);
+					AuditLogMenu.AuditLogMenuController(_auditLog, _menu, _authorization, _session, _statistics);
 					ConsoleHelper.Pause();
 					break;
 				}

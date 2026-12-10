@@ -211,7 +211,7 @@ public class BookManagementService : IBookManagementService
 		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage);
 
 		_bookRepository.Update(book);
-		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails ?? "Book updated.");
+		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails);
 
 		tx.Commit();
 		var refreshed = _bookRepository.GetById(dto.Id, EntityFilter.Active) ??
@@ -316,21 +316,20 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public IReadOnlyList<BookDto> SearchBooksByDate(DateOnly from, DateOnly to, Func<Book, DateOnly> selector)
+	public IReadOnlyList<BookDto> SearchBooksByDate(DateOnly from, DateOnly to, Func<BookDto, DateOnly> selector)
 	{
 		ArgumentNullException.ThrowIfNull(selector);
-
 		if (from > to) throw new ArgumentException("'From' date cannot be later than 'To' date.");
 
 		return
 		[
 			.. _bookRepository.GetAll(EntityFilter.Active)
+				.Select(book => book.ToDto())
 				.Where(book =>
 				{
 					var date = selector(book);
 					return date >= from && date <= to;
 				})
-				.Select(book => book.ToDto())
 		];
 	}
 
