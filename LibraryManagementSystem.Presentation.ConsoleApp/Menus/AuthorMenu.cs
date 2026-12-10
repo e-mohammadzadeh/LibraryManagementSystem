@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -12,8 +11,8 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public class AuthorMenu
 {
-	public static void AuthorMenuController(AuthorManagementService authorManagementService,
-		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
+	public static void AuthorMenuController(IAuthorManagementService authorManagementService,
+		ILibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
 		if (!authorization.CanAccessContributorManagement()) return;
@@ -76,7 +75,7 @@ public class AuthorMenu
 
 
 
-	private static void AddAuthor(AuthorManagementService authorManagementService)
+	private static void AddAuthor(IAuthorManagementService authorManagementService)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING AUTHOR MENU " + new string('=', 36));
 		var authorDto = ContributorMenu.PromptForContributorDto(PersonInputKind.Author);
@@ -87,7 +86,7 @@ public class AuthorMenu
 	}
 
 
-	private static void EditAuthor(AuthorManagementService authorManagementService, IAuthorizationService authorization,
+	private static void EditAuthor(IAuthorManagementService authorManagementService, IAuthorizationService authorization,
 		ICurrentUserSession session, IMenuService menuService)
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING AUTHOR MENU " + new string('=', 36));
@@ -100,7 +99,7 @@ public class AuthorMenu
 	}
 
 
-	private static void RemoveAuthor(AuthorManagementService authorManagementService,
+	private static void RemoveAuthor(IAuthorManagementService authorManagementService,
 		IAuthorizationService authorization, ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING AUTHOR MENU " + new string('=', 36));
@@ -112,13 +111,13 @@ public class AuthorMenu
 	}
 
 
-	private static void SearchAuthor(AuthorManagementService authorManagementService, ICurrentUserSession session,
+	private static void SearchAuthor(IAuthorManagementService authorManagementService, ICurrentUserSession session,
 		IMenuService menuService) =>
 		ContributorMenu.SearchContributor(authorManagementService.GetAllAuthors(), "Author", "authors", menuService,
 			session, authorManagementService.SearchAuthor, Messages.NotAuthorMatched);
 
 
-	private static void SortAuthors(AuthorManagementService authorManagementService, IMenuService menuService,
+	private static void SortAuthors(IAuthorManagementService authorManagementService, IMenuService menuService,
 		IAuthorizationService authorization) =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
 			menuService,
@@ -172,7 +171,7 @@ public class AuthorMenu
 	}
 
 
-	private static void ViewAuthors(AuthorManagementService authorManagementService, IMenuService menuService,
+	private static void ViewAuthors(IAuthorManagementService authorManagementService, IMenuService menuService,
 		IAuthorizationService authorization, ICurrentUserSession session) =>
 		ContributorMenu.ViewContributors(
 			contributorName: "Author",
@@ -190,7 +189,7 @@ public class AuthorMenu
 	
 
 
-	private static void ViewBooksByAuthor(AuthorManagementService authorManagementService,
+	private static void ViewBooksByAuthor(IAuthorManagementService authorManagementService,
 		IAuthorizationService authorization)
 	{
 		var desiredAuthor = MenuHelper.SelectExisting(authorManagementService.GetAllAuthors(),

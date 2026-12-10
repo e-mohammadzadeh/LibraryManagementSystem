@@ -12,7 +12,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class AuthorManagementService : ContributorManagementService<Author>
+public class AuthorManagementService : ContributorManagementService<Author>, IAuthorManagementService
 {
 	private readonly IBookAuthorRepository _bookAuthorRepository;
 
@@ -35,7 +35,8 @@ public class AuthorManagementService : ContributorManagementService<Author>
 		_bookAuthorRepository.GetByAuthorId(authorId, EntityFilter.Active).Select(ba => ba.Book.ToDto());
 
 
-	public ServiceResult<ContributorDto> AddAuthor(ContributorDto dto, Guid? restoredBy = null) => AddContributor(dto, restoredBy);
+	public ServiceResult<ContributorDto> AddAuthor(ContributorDto dto, Guid? restoredBy = null) =>
+		AddContributor(dto, restoredBy);
 
 
 	public ServiceResult<ContributorDto> UpdateAuthor(ContributorDto dto, Guid? updatedBy = null) =>
@@ -50,8 +51,7 @@ public class AuthorManagementService : ContributorManagementService<Author>
 		SearchContributors(searchItem, field);
 
 
-	public IReadOnlyList<ContributorDto> GetAllAuthors(ContributorSortField sortField = ContributorSortField.FullName,
-		SortDirection sortDirection = SortDirection.Ascending) =>
+	public IReadOnlyList<ContributorDto> GetAllAuthors(ContributorSortField sortField, SortDirection sortDirection) =>
 		GetAllContributors(sortField, sortDirection);
 
 

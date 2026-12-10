@@ -12,7 +12,7 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public class TranslatorMenu
 {
-	public static void TranslatorMenuController(TranslatorManagementService translatorManagementService,
+	public static void TranslatorMenuController(ITranslatorManagementService translatorManagementService,
 		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
@@ -75,7 +75,7 @@ public class TranslatorMenu
 		MenuHelper.DisplayMenu("TRANSLATOR MENU", menuService.GetChildren("translators"));
 
 
-	private static void AddTranslator(TranslatorManagementService translatorManagementService)
+	private static void AddTranslator(ITranslatorManagementService translatorManagementService)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING TRANSLATOR MENU " + new string('=', 36));
 		var translatorDto = ContributorMenu.PromptForContributorDto(PersonInputKind.Translator);
@@ -86,7 +86,7 @@ public class TranslatorMenu
 	}
 
 
-	private static void EditTranslator(TranslatorManagementService translatorManagementService,
+	private static void EditTranslator(ITranslatorManagementService translatorManagementService,
 		IAuthorizationService authorization, ICurrentUserSession session, IMenuService menuService)
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING TRANSLATOR MENU " + new string('=', 36));
@@ -99,7 +99,7 @@ public class TranslatorMenu
 	}
 
 
-	private static void RemoveTranslator(TranslatorManagementService translatorManagementService,
+	private static void RemoveTranslator(ITranslatorManagementService translatorManagementService,
 		IAuthorizationService authorization, ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING TRANSLATOR MENU " + new string('=', 36));
@@ -111,14 +111,14 @@ public class TranslatorMenu
 	}
 
 
-	private static void SearchTranslator(TranslatorManagementService translatorManagementService,
+	private static void SearchTranslator(ITranslatorManagementService translatorManagementService,
 		ICurrentUserSession session, IMenuService menuService) =>
 		ContributorMenu.SearchContributor(translatorManagementService.GetAllTranslators(), "Translator", "translators",
 			menuService, session, translatorManagementService.SearchTranslator, Messages.NotTranslatorMatched);
 
 
 
-	private static void SortTranslators(TranslatorManagementService translatorManagementService,
+	private static void SortTranslators(ITranslatorManagementService translatorManagementService,
 		IMenuService menuService, IAuthorizationService authorization) =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(
 			menuService,
@@ -172,7 +172,7 @@ public class TranslatorMenu
 	}
 
 
-	private static void ViewTranslators(TranslatorManagementService translatorManagementService,
+	private static void ViewTranslators(ITranslatorManagementService translatorManagementService,
 		IMenuService menuService, IAuthorizationService authorization, ICurrentUserSession session) =>
 		ContributorMenu.ViewContributors(
 			contributorName: "Translator",
@@ -190,7 +190,7 @@ public class TranslatorMenu
 
 
 
-	private static void ViewBooksByTranslator(TranslatorManagementService translatorManagementService,
+	private static void ViewBooksByTranslator(ITranslatorManagementService translatorManagementService,
 		IAuthorizationService authorization)
 	{
 		var desiredTranslator = MenuHelper.SelectExisting(translatorManagementService.GetAllTranslators(),

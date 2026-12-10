@@ -12,7 +12,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class TranslatorManagementService : ContributorManagementService<Translator>
+public class TranslatorManagementService : ContributorManagementService<Translator>, ITranslatorManagementService
 {
 	private readonly IBookTranslatorRepository _bookTranslatorRepository;
 
