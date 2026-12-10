@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
@@ -9,28 +10,25 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 public class LoginMenu
 {
 	private readonly AuthenticationService _auth;
+	private readonly IMenuService _menu;
+	private readonly RegisterMenu _registerMenu;
 
 
-	public LoginMenu(AuthenticationService auth) => _auth = auth;
+	public LoginMenu(AuthenticationService auth, IMenuService menu, RegisterMenu registerMenu)
+	{
+		_auth = auth;
+		_menu = menu;
+		_registerMenu = registerMenu;
+	}
 
 
 	public AuthUserDto? Run()
 	{
 		while (true)
 		{
-			Console.Clear();
-			Console.WriteLine(new string('=', 35) + " LOGIN MENU " + new string('=', 35));
-			Console.WriteLine("1. Login");
-			Console.WriteLine("2. Create Account");
-			Console.WriteLine("3. Exit");
-			Console.WriteLine(new string('=', 82));
-
-			var choice = ConsoleHelper.ReadInt(Messages.MainMenuQuestion, 1, 3, allowCancel: false);
-			if (choice is null) return null;
-
-			switch (choice.Value)
+			switch (LoginMenuList(_menu))
 			{
-				case 1:
+				case "login":
 				{
 					Console.Clear();
 					var loggedInUser = PerformLogin();
@@ -38,15 +36,15 @@ public class LoginMenu
 					ConsoleHelper.Pause();
 					break;
 				}
-				case 2:
+				case "create-account":
 				{
 					Console.Clear();
-					var registeredUser = RegisterMenu.Show(_auth);
+					var registeredUser = _registerMenu.Show();
 					if (registeredUser is not null) return registeredUser;
 					ConsoleHelper.Pause();
 					break;
 				}
-				case 3:
+				case "exit":
 				{
 					ConsoleHelper.ShowInfo(Messages.ExitingProgram);
 					return null;
@@ -55,6 +53,9 @@ public class LoginMenu
 		}
 	}
 
+
+	private static string? LoginMenuList(IMenuService menuService) =>
+		MenuHelper.DisplayMenu("LOGIN MENU", menuService.GetChildren("login"));
 
 
 	private AuthUserDto? PerformLogin()
@@ -72,8 +73,9 @@ public class LoginMenu
 			var result = _auth.Login(Email.Create(email), password);
 			if (result is { IsSuccess: true, Data: not null })
 			{
-				ConsoleHelper.ShowSuccess(result.Data.LastLoginDate is not null
-					? $"\nWelcome back, {result.Data.FullName}! Your last login was on {result.Data.LastLoginDate:f}."
+				var lastLogin = result.Data.LastLoginDate;
+				ConsoleHelper.ShowSuccess(lastLogin is not null
+					? $"\nWelcome back, {result.Data.FullName}! Your last login was on {lastLogin:f}."
 					: $"\nWelcome, {result.Data.FullName}! This is your first login.");
 				return result.Data;
 			}

@@ -7,9 +7,17 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class RegisterMenu
+public class RegisterMenu
 {
-	public static AuthUserDto? Show(AuthenticationService authenticationService)
+	private readonly AuthenticationService _auth;
+
+
+	public RegisterMenu(AuthenticationService auth)
+	{
+		_auth = auth;
+	}
+
+	public AuthUserDto? Show()
 	{
 		Console.Clear();
 		Console.WriteLine(new string('=', 30) + " CREATE ACCOUNT " + new string('=', 30));
@@ -43,7 +51,7 @@ public static class RegisterMenu
 			Password = newPassword
 		};
 
-		var result = authenticationService.Register(dto);
+		var result = _auth.Register(dto);
 
 		if (!result.IsSuccess || result.Data is null)
 		{

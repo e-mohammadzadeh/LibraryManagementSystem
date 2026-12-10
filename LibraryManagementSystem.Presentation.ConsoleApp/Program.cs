@@ -96,6 +96,7 @@ public static class Program
 		// ── Menus ─────────────────────────────────────────────
 		services.AddScoped<MainMenu>();
 		services.AddScoped<LoginMenu>();
+		services.AddScoped<RegisterMenu>();
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));
@@ -206,7 +207,7 @@ public static class Program
 		var mainMenu = sp.GetRequiredService<MainMenu>();
 
 		Console.Clear();
-		if (!loginMenu.Run()) return false;
+		if (loginMenu.Run() is null) return false;
 		ConsoleHelper.Pause();
 
 		var result = mainMenu.Run();

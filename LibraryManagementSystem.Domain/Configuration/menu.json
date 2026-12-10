@@ -962,6 +962,24 @@
 					"label": "Exit Application"
 				}
 			]
+		},
+		{
+			"id": "login",
+			"label": "LogIn",
+			"children": [
+				{
+					"id": "login",
+					"label": "LogIn"
+				},
+				{
+					"id": "create-account",
+					"label": "Create Account"
+				},
+				{
+					"id": "exit",
+					"label": "Exit"
+				}
+			]
 		}
 	]
 }
