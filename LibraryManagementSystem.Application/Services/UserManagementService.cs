@@ -272,7 +272,7 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public UserDto? GetUserById(Guid id) { return _userRepository.GetById(id, EntityFilter.Active)?.ToDto(); }
+	public UserDto? GetUserById(Guid id) => _userRepository.GetById(id, EntityFilter.Active)?.ToDto(); 
 
 
 	public IReadOnlyList<UserDto> GetRemovedUsers()

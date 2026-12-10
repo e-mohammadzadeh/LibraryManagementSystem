@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -13,7 +12,7 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 public class TranslatorMenu
 {
 	public static void TranslatorMenuController(ITranslatorManagementService translatorManagementService,
-		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
+		ILibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
 		if (!authorization.CanAccessContributorManagement()) return;

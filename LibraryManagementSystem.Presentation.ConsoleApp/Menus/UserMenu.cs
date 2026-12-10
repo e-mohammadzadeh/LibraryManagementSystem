@@ -1,6 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Mapping;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
@@ -16,8 +14,8 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public static class UserMenu
 {
-	public static void UserMenuController(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, LibraryStatisticsService statisticsService,
+	public static void UserMenuController(IUserManagementService userManagementService,
+		IRoleManagementService roleManagementService, ILibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
 		if (!authorization.CanAccessUserManagement()) return;
@@ -98,8 +96,8 @@ public static class UserMenu
 
 
 
-	private static void AddUser(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, ICurrentUserSession session)
+	private static void AddUser(IUserManagementService userManagementService,
+		IRoleManagementService roleManagementService, ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING USER MENU " + new string('=', 36));
 		var userDto = PromptForUserDto(userManagementService, roleManagementService);
@@ -110,8 +108,8 @@ public static class UserMenu
 	}
 
 
-	private static UserDto? PromptForUserDto(UserManagementService userManagementService,
-		RoleManagementService roleManagementService)
+	private static UserDto? PromptForUserDto(IUserManagementService userManagementService,
+		IRoleManagementService roleManagementService)
 	{
 		var fields = ContributorMenu.PromptForContributorDto(PersonInputKind.User);
 		if (fields is null) return null;
@@ -145,8 +143,8 @@ public static class UserMenu
 	}
 
 
-	private static IReadOnlyList<RoleDto> GetAssignableRoles(UserManagementService userManagementService
-		, RoleManagementService roleManagementService) =>
+	private static IReadOnlyList<RoleDto> GetAssignableRoles(IUserManagementService userManagementService
+		, IRoleManagementService roleManagementService) =>
 	[
 		.. roleManagementService.GetAllRoles()
 			.Where(role => userManagementService.CanAssignRole(role.Name))
@@ -154,8 +152,8 @@ public static class UserMenu
 	];
 
 
-	private static void EditUser(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session,
+	private static void EditUser(IUserManagementService userManagementService,
+		IRoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session,
 		IMenuService menuService)
 	{
 		UserDto? desiredUser;
@@ -187,8 +185,8 @@ public static class UserMenu
 
 
 
-	private static void EditUserLoop(UserManagementService userManagementService, IAuthorizationService authorization,
-		RoleManagementService roleManagementService, ICurrentUserSession session, IMenuService menuService,
+	private static void EditUserLoop(IUserManagementService userManagementService, IAuthorizationService authorization,
+		IRoleManagementService roleManagementService, ICurrentUserSession session, IMenuService menuService,
 		UserDto desiredUser, bool isSelfServiceEdit)
 	{
 		while (true)
@@ -239,8 +237,8 @@ public static class UserMenu
 	}
 
 
-	private static bool TryUpdateUserField(UserDto user, string selectedItem, UserManagementService userService,
-		RoleManagementService roleService, ICurrentUserSession session)
+	private static bool TryUpdateUserField(UserDto user, string selectedItem, IUserManagementService userService,
+		IRoleManagementService roleService, ICurrentUserSession session)
 	{
 		switch (selectedItem)
 		{
@@ -307,7 +305,7 @@ public static class UserMenu
 	}
 
 
-	private static void RemoveUser(UserManagementService userManagementService, ICurrentUserSession session)
+	private static void RemoveUser(IUserManagementService userManagementService, ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING USER MENU " + new string('=', 36));
 		var desiredUser = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
@@ -326,8 +324,8 @@ public static class UserMenu
 	}
 
 
-	private static void SearchUser(UserManagementService userManagementService, IMenuService menuService,
-		RoleManagementService roleManagementService)
+	private static void SearchUser(IUserManagementService userManagementService, IMenuService menuService,
+		IRoleManagementService roleManagementService)
 	{
 		if (userManagementService.GetAllUsers().Count == 0)
 		{
@@ -396,8 +394,8 @@ public static class UserMenu
 	}
 
 
-	private static void SearchRoleAndDisplay(UserManagementService userManagementService,
-		RoleManagementService roleManagementService, string prompt)
+	private static void SearchRoleAndDisplay(IUserManagementService userManagementService,
+		IRoleManagementService roleManagementService, string prompt)
 	{
 		var availableRoles = roleManagementService.GetAllRoles().Select(r => r.ToDto()).ToList();
 		var roles = ConsoleHelper.ReadRoles(prompt, availableRoles, allowMultiple: false);
@@ -420,7 +418,7 @@ public static class UserMenu
 	}
 
 
-	private static void SortUsers(UserManagementService userManagementService, IMenuService menuService) =>
+	private static void SortUsers(IUserManagementService userManagementService, IMenuService menuService) =>
 		MenuHelper.SortByMenu<UserSortField, UserDto>(
 			menuService,
 			sortMenuId: "users.sort",
@@ -474,7 +472,7 @@ public static class UserMenu
 	}
 
 
-	private static void ViewUsers(UserManagementService userManagementService, ICurrentUserSession session,
+	private static void ViewUsers(IUserManagementService userManagementService, ICurrentUserSession session,
 		IMenuService menuService)
 	{
 		while (true)
@@ -543,7 +541,7 @@ public static class UserMenu
 		MenuHelper.DisplayMenu("VIEW USER MENU", menuService.GetChildren("users.view"));
 
 
-	private static void RenewMembership(UserManagementService userManagementService,
+	private static void RenewMembership(IUserManagementService userManagementService,
 		IAuthorizationService authorization)
 	{
 		Console.WriteLine(new string('=', 56) + " RENEW MEMBERSHIP " + new string('=', 56));
@@ -584,7 +582,7 @@ public static class UserMenu
 	}
 
 
-	private static void ChangePassword(UserManagementService userManagementService, ICurrentUserSession session,
+	private static void ChangePassword(IUserManagementService userManagementService, ICurrentUserSession session,
 		IMenuService menuService)
 	{
 		Console.Clear();

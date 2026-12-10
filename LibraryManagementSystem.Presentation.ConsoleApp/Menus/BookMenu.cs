@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -16,9 +15,9 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public static class BookMenu
 {
-	public static void BookMenuController(AuthorManagementService authorManagementService,
-		TranslatorManagementService translatorManagementService, BookManagementService bookManagementService,
-		LoanManagementService loanManagementService, LibraryStatisticsService statisticsService,
+	public static void BookMenuController(IAuthorManagementService authorManagementService,
+		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
+		ILoanManagementService loanManagementService, ILibraryStatisticsService statisticsService,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
 	{
 		if (!authorization.CanAccessBookManagement()) return;
@@ -86,8 +85,8 @@ public static class BookMenu
 
 
 
-	private static void AddBook(AuthorManagementService authorManagementService,
-		TranslatorManagementService translatorManagementService, BookManagementService bookManagementService,
+	private static void AddBook(IAuthorManagementService authorManagementService,
+		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
 		ICurrentUserSession session)
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING BOOK MENU " + new string('=', 36));
@@ -151,7 +150,7 @@ public static class BookMenu
 	}
 
 
-	private static List<ContributorDto>? ResolveAuthorIds(AuthorManagementService authorManagementService)
+	private static List<ContributorDto>? ResolveAuthorIds(IAuthorManagementService authorManagementService)
 	{
 		var availableAuthors = authorManagementService.GetAllAuthors();
 		if (availableAuthors.Count != 0)
@@ -191,7 +190,7 @@ public static class BookMenu
 	}
 
 
-	private static List<ContributorDto>? ResolveTranslatorIds(TranslatorManagementService translatorManagementService)
+	private static List<ContributorDto>? ResolveTranslatorIds(ITranslatorManagementService translatorManagementService)
 	{
 		var availableTranslators = translatorManagementService.GetAllTranslators();
 		if (availableTranslators.Count != 0)
@@ -221,8 +220,8 @@ public static class BookMenu
 	}
 
 
-	private static void EditBook(AuthorManagementService authorManagementService, IMenuService menuService,
-		TranslatorManagementService translatorManagementService, BookManagementService bookManagementService,
+	private static void EditBook(IAuthorManagementService authorManagementService, IMenuService menuService,
+		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
 		ICurrentUserSession session)
 	{
 		var desiredBook = SelectExistingBook(bookManagementService, "EDITING BOOK MENU");
@@ -405,7 +404,7 @@ public static class BookMenu
 	}
 
 
-	private static BookDto? SelectExistingBook(BookManagementService bookManagementService, string title)
+	private static BookDto? SelectExistingBook(IBookManagementService bookManagementService, string title)
 	{
 		var bookList = bookManagementService.GetAllBooks();
 		if (bookList.Count is not 0) return MenuHelper.SelectBook(bookList, title);
@@ -415,8 +414,8 @@ public static class BookMenu
 	}
 
 
-	private static List<ContributorDto>? AuthorSubMenu(Guid bookId, AuthorManagementService authorManagementService,
-		BookManagementService bookManagementService, IMenuService menuService)
+	private static List<ContributorDto>? AuthorSubMenu(Guid bookId, IAuthorManagementService authorManagementService,
+		IBookManagementService bookManagementService, IMenuService menuService)
 	{
 		var currentBook = bookManagementService.GetBookById(bookId);
 		if (currentBook is null)
@@ -496,8 +495,8 @@ public static class BookMenu
 
 
 	private static (List<ContributorDto>, Language?)? TranslatorSubMenu(Guid bookId,
-		TranslatorManagementService translatorManagementService, IMenuService menuService,
-		BookManagementService bookManagementService)
+		ITranslatorManagementService translatorManagementService, IMenuService menuService,
+		IBookManagementService bookManagementService)
 	{
 		var currentBook = bookManagementService.GetBookById(bookId);
 		if (currentBook is null)
@@ -605,7 +604,7 @@ public static class BookMenu
 	}
 
 
-	private static void RemoveBook(BookManagementService bookManagementService)
+	private static void RemoveBook(IBookManagementService bookManagementService)
 	{
 		var desiredBook = SelectExistingBook(bookManagementService, "REMOVING BOOK MENU");
 		if (desiredBook is null) return;
@@ -620,7 +619,7 @@ public static class BookMenu
 	}
 
 
-	private static void SearchBook(BookManagementService bookManagementService, IAuthorizationService authorization,
+	private static void SearchBook(IBookManagementService bookManagementService, IAuthorizationService authorization,
 		IMenuService menuService)
 	{
 		if (bookManagementService.GetAllBooks().Count == 0)
@@ -755,7 +754,7 @@ public static class BookMenu
 	}
 
 
-	private static IReadOnlyList<BookDto>? SearchByPublishDate(BookManagementService bookManagementService,
+	private static IReadOnlyList<BookDto>? SearchByPublishDate(IBookManagementService bookManagementService,
 		IMenuService menuService)
 	{
 		while (true)
@@ -826,7 +825,7 @@ public static class BookMenu
 
 
 
-	private static void SortBook(BookManagementService bookManagementService, IAuthorizationService authorization,
+	private static void SortBook(IBookManagementService bookManagementService, IAuthorizationService authorization,
 		IMenuService menuService) =>
 		MenuHelper.SortByMenu<BookSortField, BookDto>(
 			menuService,
@@ -877,9 +876,9 @@ public static class BookMenu
 	}
 
 
-	private static void ViewBooks(BookManagementService bookManagementService,
-		LoanManagementService loanManagementService, IAuthorizationService authorization,
-		ICurrentUserSession session, LibraryStatisticsService statisticsService, IMenuService menuService)
+	private static void ViewBooks(IBookManagementService bookManagementService,
+		ILoanManagementService loanManagementService, IAuthorizationService authorization,
+		ICurrentUserSession session, ILibraryStatisticsService statisticsService, IMenuService menuService)
 	{
 		while (true)
 		{
@@ -930,8 +929,8 @@ public static class BookMenu
 		MenuHelper.DisplayMenu("VIEW BOOK MENU", menuService.GetChildren("books.view"));
 
 
-	private static void ViewBookDetails(BookManagementService bookManagementService,
-		LoanManagementService loanManagementService, ICurrentUserSession session)
+	private static void ViewBookDetails(IBookManagementService bookManagementService,
+		ILoanManagementService loanManagementService, ICurrentUserSession session)
 	{
 		var desiredBook = SelectExistingBook(bookManagementService, "Book Details");
 		if (desiredBook is null) return;

@@ -1,6 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Common;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -56,41 +55,36 @@ public sealed class MainMenu
 				case "authors":
 				{
 					Console.Clear();
-					AuthorMenu.AuthorMenuController(_authors, _statistics, _session, _authorization,
-						_menu);
+					AuthorMenu.AuthorMenuController(_authors, _statistics, _session, _authorization, _menu);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "translators":
 				{
 					Console.Clear();
-					TranslatorMenu.TranslatorMenuController(_translators, _statistics, _session,
-						_authorization, _menu);
+					TranslatorMenu.TranslatorMenuController(_translators, _statistics, _session, _authorization, _menu);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books":
 				{
 					Console.Clear();
-					BookMenu.BookMenuController(_authors, _translators,
-						_books, _loans, _statistics, _session, _authorization,
-						_menu);
+					BookMenu.BookMenuController(_authors, _translators, _books, _loans, _statistics, _session,
+						_authorization, _menu);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users":
 				{
 					Console.Clear();
-					UserMenu.UserMenuController(_users, _roles, _statistics,
-						_session, _authorization, _menu);
+					UserMenu.UserMenuController(_users, _roles, _statistics, _session, _authorization, _menu);
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans":
 				{
 					Console.Clear();
-					LoanMenu.LoanMenuController(_loans, _menu, _users,
-						_books, _statistics, _session, _authorization);
+					LoanMenu.LoanMenuController(_loans, _menu, _users, _books, _statistics, _session, _authorization);
 					ConsoleHelper.Pause();
 					break;
 				}
