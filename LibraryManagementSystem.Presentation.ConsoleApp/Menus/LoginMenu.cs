@@ -6,9 +6,15 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class LoginMenu
+public class LoginMenu
 {
-	public static AuthUserDto? ShowLoginMenu(AuthenticationService authenticationService)
+	private readonly AuthenticationService _auth;
+
+
+	public LoginMenu(AuthenticationService auth) => _auth = auth;
+
+
+	public AuthUserDto? Run()
 	{
 		while (true)
 		{
@@ -27,7 +33,7 @@ public static class LoginMenu
 				case 1:
 				{
 					Console.Clear();
-					var loggedInUser = PerformLogin(authenticationService);
+					var loggedInUser = PerformLogin();
 					if (loggedInUser is not null) return loggedInUser;
 					ConsoleHelper.Pause();
 					break;
@@ -35,7 +41,7 @@ public static class LoginMenu
 				case 2:
 				{
 					Console.Clear();
-					var registeredUser = RegisterMenu.Show(authenticationService);
+					var registeredUser = RegisterMenu.Show(_auth);
 					if (registeredUser is not null) return registeredUser;
 					ConsoleHelper.Pause();
 					break;
@@ -51,7 +57,7 @@ public static class LoginMenu
 
 
 
-	private static AuthUserDto? PerformLogin(AuthenticationService authenticationService)
+	private AuthUserDto? PerformLogin()
 	{
 		while (true)
 		{
@@ -63,7 +69,7 @@ public static class LoginMenu
 			var password =
 				ConsoleHelper.GetValidPassword(string.Format(Messages.EnterPasswordPrompt, "").Replace("  ", " "));
 			if (password is null) return null;
-			var result = authenticationService.Login(Email.Create(email), password);
+			var result = _auth.Login(Email.Create(email), password);
 			if (result is { IsSuccess: true, Data: not null })
 			{
 				ConsoleHelper.ShowSuccess(result.Data.LastLoginDate is not null

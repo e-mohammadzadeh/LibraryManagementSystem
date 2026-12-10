@@ -23,6 +23,9 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp;
 
 public static class Program
 {
+	private static volatile bool _cancelled;
+
+
 	private static void Main()
 	{
 		Console.OutputEncoding = Encoding.UTF8;
@@ -32,22 +35,13 @@ public static class Program
 		{
 			var configuration = LoadConfiguration();
 
-			var zoneId = configuration["App:TimeZone"] ?? "UTC";
-			AppClock.Zone = TimeZoneInfo.FindSystemTimeZoneById(zoneId);
+			AppClock.Zone = TimeZoneInfo.FindSystemTimeZoneById(configuration["App:TimeZone"] ?? "UTC");
+			ErrorReporter.ShowDetails = bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 
-			ErrorReporter.ShowDetails =
-				bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 			using var provider = BuildServiceProvider(configuration);
 			InitializeDatabase(provider, configuration);
 
 			Console.Title = "Library Management System";
-			using (var scope = provider.CreateScope())
-			{
-				var context = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
-				context.Database.Migrate();
-			}
-
-			Console.WriteLine("Database ready!");
 			RunApplication(provider);
 		}
 		catch (Exception ex)
@@ -75,7 +69,7 @@ public static class Program
 		Console.CancelKeyPress += (_, e) =>
 		{
 			e.Cancel = true;
-			Environment.Exit(0);
+			_cancelled = true;
 		};
 	}
 
@@ -98,6 +92,10 @@ public static class Program
 
 		var connectionString = configuration.GetConnectionString("LibraryDb") ??
 		                       throw new InvalidOperationException("Connection string 'LibraryDb' was not found.");
+
+		// ── Menus ─────────────────────────────────────────────
+		services.AddScoped<MainMenu>();
+		services.AddScoped<LoginMenu>();
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));
@@ -123,7 +121,28 @@ public static class Program
 		services.AddScoped<ICurrentUserSession, CurrentUserSession>();
 		services.AddScoped<IAuthorizationService, AuthorizationService>();
 
-		// ── Application services (interface + concrete share one instance) ──────
+		// ── Application services — pair every concrete with its interface ──────
+		services.AddScoped<BookManagementService>();
+		services.AddScoped<IBookManagementService>(sp => sp.GetRequiredService<BookManagementService>());
+
+		services.AddScoped<AuthorManagementService>();
+		services.AddScoped<IAuthorManagementService>(sp => sp.GetRequiredService<AuthorManagementService>());
+
+		services.AddScoped<TranslatorManagementService>();
+		services.AddScoped<ITranslatorManagementService>(sp => sp.GetRequiredService<TranslatorManagementService>());
+
+		services.AddScoped<LoanManagementService>();
+		services.AddScoped<ILoanManagementService>(sp => sp.GetRequiredService<LoanManagementService>());
+
+		services.AddScoped<AuthenticationService>();
+		services.AddScoped<IAuthenticationService>(sp => sp.GetRequiredService<AuthenticationService>());
+
+		services.AddScoped<LibraryStatisticsService>();
+		services.AddScoped<ILibraryStatisticsService>(sp => sp.GetRequiredService<LibraryStatisticsService>());
+
+		services.AddScoped<RoleManagementService>();
+		services.AddScoped<IRoleManagementService>(sp => sp.GetRequiredService<RoleManagementService>());
+
 		services.AddScoped<PersonUniquenessChecker>();
 
 		services.AddScoped<PersonManagementService>();
@@ -143,14 +162,6 @@ public static class Program
 
 		services.AddScoped<MenuService>();
 		services.AddScoped<IMenuService>(sp => sp.GetRequiredService<MenuService>());
-
-		services.AddScoped<BookManagementService>();
-		services.AddScoped<AuthorManagementService>();
-		services.AddScoped<TranslatorManagementService>();
-		services.AddScoped<LoanManagementService>();
-		services.AddScoped<AuthenticationService>();
-		services.AddScoped<LibraryStatisticsService>();
-		services.AddScoped<RoleManagementService>();
 
 		services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
@@ -181,7 +192,7 @@ public static class Program
 
 	private static void RunApplication(ServiceProvider provider)
 	{
-		while (true)
+		while (!_cancelled)
 		{
 			using var scope = provider.CreateScope();
 			if (!RunSession(scope.ServiceProvider)) return;
@@ -191,29 +202,14 @@ public static class Program
 
 	private static bool RunSession(IServiceProvider sp)
 	{
-		var currentUserSession = sp.GetRequiredService<ICurrentUserSession>();
-		var authorization = sp.GetRequiredService<IAuthorizationService>();
-		var authService = sp.GetRequiredService<AuthenticationService>();
-		var authorService = sp.GetRequiredService<AuthorManagementService>();
-		var translatorService = sp.GetRequiredService<TranslatorManagementService>();
-		var userService = sp.GetRequiredService<UserManagementService>();
-		var bookService = sp.GetRequiredService<BookManagementService>();
-		var loanService = sp.GetRequiredService<LoanManagementService>();
-		var fineService = sp.GetRequiredService<IFineManagementService>();
-		var statisticsService = sp.GetRequiredService<LibraryStatisticsService>();
-		var auditLogService = sp.GetRequiredService<IAuditLogManagementService>();
-		var roleService = sp.GetRequiredService<RoleManagementService>();
-		var menuService = sp.GetRequiredService<IMenuService>();
+		var loginMenu = sp.GetRequiredService<LoginMenu>();
+		var mainMenu = sp.GetRequiredService<MainMenu>();
 
 		Console.Clear();
-		var loggedInUser = LoginMenu.ShowLoginMenu(authService);
-
+		if (!loginMenu.Run()) return false;
 		ConsoleHelper.Pause();
-		if (loggedInUser is null) return false;
 
-		var result = MainMenu.MainMenuController(authorService, translatorService, userService,
-			bookService, loanService, fineService, authService, currentUserSession, authorization,
-			statisticsService, auditLogService, roleService, menuService);
+		var result = mainMenu.Run();
 
 		if (result == MainMenuResult.Exit) return false;
 		ConsoleHelper.Pause();
