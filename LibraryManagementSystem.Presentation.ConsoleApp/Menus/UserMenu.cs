@@ -470,6 +470,7 @@ public static class UserMenu
 	{
 		while (true)
 		{
+			ConsoleHelper.ClearConsole();
 			switch (ViewUserMenuList(menuService))
 			{
 				case "users.view.own-details":

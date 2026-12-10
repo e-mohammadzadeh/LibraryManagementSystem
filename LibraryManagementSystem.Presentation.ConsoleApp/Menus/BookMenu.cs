@@ -13,60 +13,80 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class BookMenu
+public sealed class BookMenu
 {
-	public static void BookMenuController(IAuthorManagementService authorManagementService,
-		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
-		ILoanManagementService loanManagementService, ILibraryStatisticsService statisticsService,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
+	private readonly IAuthorManagementService _authors;
+	private readonly ITranslatorManagementService _translators;
+	private readonly IBookManagementService _books;
+	private readonly ILoanManagementService _loans;
+	private readonly ILibraryStatisticsService _statistics;
+	private readonly ICurrentUserSession _session;
+	private readonly IAuthorizationService _authorization;
+	private readonly IMenuService _menu;
+
+
+	public BookMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
+		IBookManagementService books, ILoanManagementService loans, ILibraryStatisticsService statistics,
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
 	{
-		if (!authorization.CanAccessBookManagement()) return;
+		_authors = authors;
+		_translators = translators;
+		_books = books;
+		_loans = loans;
+		_statistics = statistics;
+		_session = session;
+		_authorization = authorization;
+		_menu = menu;
+	}
+
+
+	public void Run()
+	{
+		if (!_authorization.CanAccessBookManagement()) return;
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (BookMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (BookMenuList())
 			{
 				case "books.add":
 				{
 					Console.Clear();
-					AddBook(authorManagementService, translatorManagementService, bookManagementService, session);
+					AddBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.edit":
 				{
 					Console.Clear();
-					EditBook(authorManagementService, menuService, translatorManagementService, bookManagementService,
-						session);
+					EditBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.remove":
 				{
 					Console.Clear();
-					RemoveBook(bookManagementService);
+					RemoveBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.search":
 				{
 					Console.Clear();
-					SearchBook(bookManagementService, authorization, menuService);
+					SearchBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.sort":
 				{
 					Console.Clear();
-					SortBook(bookManagementService, authorization, menuService);
+					SortBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.view":
 				{
 					Console.Clear();
-					ViewBooks(bookManagementService, loanManagementService, authorization, session, statisticsService,
-						menuService);
+					ViewBooks();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -80,14 +100,10 @@ public static class BookMenu
 	}
 
 
-	private static string? BookMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("BOOK MENU", menuService.GetChildren("books"));
+	private string? BookMenuList() => MenuHelper.DisplayMenu("BOOK MENU", _menu.GetChildren("books"));
 
 
-
-	private static void AddBook(IAuthorManagementService authorManagementService,
-		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
-		ICurrentUserSession session)
+	private void AddBook()
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING BOOK MENU " + new string('=', 36));
 
@@ -98,10 +114,10 @@ public static class BookMenu
 			ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength);
 		if (bookName is null) return;
 
-		var authorIds = ResolveAuthorIds(authorManagementService);
+		var authorIds = ResolveAuthorIds();
 		if (authorIds is null) return;
 
-		var translatorIds = ResolveTranslatorIds(translatorManagementService);
+		var translatorIds = ResolveTranslatorIds();
 		if (translatorIds is null) return;
 
 		var publishDate = ConsoleHelper.GetValidDate("Enter the publication date for this book");
@@ -145,14 +161,14 @@ public static class BookMenu
 			TranslatedLanguage = translatedLanguage
 		};
 
-		var result = bookManagementService.AddBook(x, session.CurrentUser.Id);
+		var result = _books.AddBook(x, _session.CurrentUser.Id);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static List<ContributorDto>? ResolveAuthorIds(IAuthorManagementService authorManagementService)
+	private List<ContributorDto>? ResolveAuthorIds()
 	{
-		var availableAuthors = authorManagementService.GetAllAuthors();
+		var availableAuthors = _authors.GetAllAuthors();
 		if (availableAuthors.Count != 0)
 			return ConsoleHelper.SelectAuthors("Select author(s) for this book", availableAuthors);
 
@@ -173,7 +189,7 @@ public static class BookMenu
 				break;
 			}
 
-			var addResult = authorManagementService.AddAuthor(authorDto);
+			var addResult = _authors.AddAuthor(authorDto);
 			ConsoleHelper.ShowResult(addResult);
 			if (addResult is { IsSuccess: true, Data: not null })
 				createdAuthors.Add(addResult.Data);
@@ -190,9 +206,9 @@ public static class BookMenu
 	}
 
 
-	private static List<ContributorDto>? ResolveTranslatorIds(ITranslatorManagementService translatorManagementService)
+	private List<ContributorDto>? ResolveTranslatorIds()
 	{
-		var availableTranslators = translatorManagementService.GetAllTranslators();
+		var availableTranslators = _translators.GetAllTranslators();
 		if (availableTranslators.Count != 0)
 			return ConsoleHelper.SelectTranslators("Select one or more translators (optional)", availableTranslators);
 
@@ -204,7 +220,7 @@ public static class BookMenu
 		{
 			var translatorDto = ContributorMenu.PromptForContributorDto(PersonInputKind.Translator);
 			if (translatorDto is null) break;
-			var addResult = translatorManagementService.AddTranslator(translatorDto);
+			var addResult = _translators.AddTranslator(translatorDto);
 			ConsoleHelper.ShowResult(addResult);
 
 			if (addResult is { IsSuccess: true, Data: not null })
@@ -220,18 +236,16 @@ public static class BookMenu
 	}
 
 
-	private static void EditBook(IAuthorManagementService authorManagementService, IMenuService menuService,
-		ITranslatorManagementService translatorManagementService, IBookManagementService bookManagementService,
-		ICurrentUserSession session)
+	private void EditBook()
 	{
-		var desiredBook = SelectExistingBook(bookManagementService, "EDITING BOOK MENU");
+		var desiredBook = SelectExistingBook("EDITING BOOK MENU");
 		if (desiredBook is null) return;
 
 		while (true)
 		{
 			ConsoleHelper.ClearConsole();
 			BookPrinter.PrintDetails(desiredBook);
-			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", menuService.GetChildren("books.edit"),
+			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", _menu.GetChildren("books.edit"),
 				Messages.EditMenuQuestion);
 			switch (selectedItem)
 			{
@@ -279,8 +293,7 @@ public static class BookMenu
 				}
 				case "books.edit.authors":
 				{
-					var value = AuthorSubMenu(desiredBook.Id, authorManagementService, bookManagementService,
-						menuService);
+					var value = AuthorSubMenu(desiredBook.Id);
 					if (value != null)
 						desiredBook.Authors = value;
 					else
@@ -289,8 +302,7 @@ public static class BookMenu
 				}
 				case "books.edit.translator":
 				{
-					var value = TranslatorSubMenu(desiredBook.Id, translatorManagementService, menuService,
-						bookManagementService);
+					var value = TranslatorSubMenu(desiredBook.Id);
 					if (value != null)
 					{
 						var (newTranslators, newLanguage) = value.Value;
@@ -391,22 +403,22 @@ public static class BookMenu
 
 			if (updated)
 			{
-				var result = bookManagementService.UpdateBook(desiredBook, session.CurrentUser.Id);
+				var result = _books.UpdateBook(desiredBook, _session.CurrentUser.Id);
 				ConsoleHelper.ShowResult(result);
 			}
 
 			var choice = ConsoleHelper.ReadYesNo(Messages.EditContinuesQuestion);
 			if (choice != true) return;
 
-			var refreshedBook = bookManagementService.GetBookById(desiredBook.Id);
+			var refreshedBook = _books.GetBookById(desiredBook.Id);
 			if (refreshedBook is not null) desiredBook = refreshedBook;
 		}
 	}
 
 
-	private static BookDto? SelectExistingBook(IBookManagementService bookManagementService, string title)
+	private BookDto? SelectExistingBook(string title)
 	{
-		var bookList = bookManagementService.GetAllBooks();
+		var bookList = _books.GetAllBooks();
 		if (bookList.Count is not 0) return MenuHelper.SelectBook(bookList, title);
 
 		ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
@@ -414,10 +426,9 @@ public static class BookMenu
 	}
 
 
-	private static List<ContributorDto>? AuthorSubMenu(Guid bookId, IAuthorManagementService authorManagementService,
-		IBookManagementService bookManagementService, IMenuService menuService)
+	private List<ContributorDto>? AuthorSubMenu(Guid bookId)
 	{
-		var currentBook = bookManagementService.GetBookById(bookId);
+		var currentBook = _books.GetBookById(bookId);
 		if (currentBook is null)
 		{
 			ConsoleHelper.ShowError(Messages.NotAvailableBook);
@@ -426,7 +437,7 @@ public static class BookMenu
 
 		var currentAuthors = currentBook.Authors;
 
-		var items = menuService.GetChildren("books.edit.authors");
+		var items = _menu.GetChildren("books.edit.authors");
 		var selectedItem = MenuHelper.DisplayMenu("EDIT AUTHOR MENU", items, Messages.EditMenuQuestion);
 		if (selectedItem is null) return null;
 
@@ -434,7 +445,7 @@ public static class BookMenu
 		{
 			case "books.edit.authors.add":
 			{
-				var allAuthors = authorManagementService.GetAllAuthors();
+				var allAuthors = _authors.GetAllAuthors();
 				if (allAuthors.Count == 0)
 				{
 					ConsoleHelper.ShowError(Messages.NotAvailableAuthor);
@@ -472,7 +483,7 @@ public static class BookMenu
 			}
 			case "books.edit.authors.replace":
 			{
-				var allAuthors = authorManagementService.GetAllAuthors();
+				var allAuthors = _authors.GetAllAuthors();
 				if (allAuthors.Count == 0)
 				{
 					ConsoleHelper.ShowError(Messages.NotAvailableActionLoan);
@@ -494,11 +505,9 @@ public static class BookMenu
 	}
 
 
-	private static (List<ContributorDto>, Language?)? TranslatorSubMenu(Guid bookId,
-		ITranslatorManagementService translatorManagementService, IMenuService menuService,
-		IBookManagementService bookManagementService)
+	private (List<ContributorDto>, Language?)? TranslatorSubMenu(Guid bookId)
 	{
-		var currentBook = bookManagementService.GetBookById(bookId);
+		var currentBook = _books.GetBookById(bookId);
 		if (currentBook is null)
 		{
 			ConsoleHelper.ShowError(Messages.NotAvailableBook);
@@ -507,7 +516,7 @@ public static class BookMenu
 
 		var currentTranslators = currentBook.Translators;
 
-		var items = menuService.GetChildren("books.edit.translator");
+		var items = _menu.GetChildren("books.edit.translator");
 		var selectedItem = MenuHelper.DisplayMenu("EDIT TRANSLATOR MENU", items, Messages.EditMenuQuestion);
 		if (selectedItem is null) return null;
 
@@ -515,7 +524,7 @@ public static class BookMenu
 		{
 			case "books.edit.translator.add":
 			{
-				var allTranslators = translatorManagementService.GetAllTranslators();
+				var allTranslators = _translators.GetAllTranslators();
 				if (allTranslators.Count == 0)
 				{
 					ConsoleHelper.ShowWarning(Messages.NotAvailableTranslator);
@@ -564,7 +573,7 @@ public static class BookMenu
 			}
 			case "books.edit.translator.replace":
 			{
-				var allTranslators = translatorManagementService.GetAllTranslators();
+				var allTranslators = _translators.GetAllTranslators();
 				if (allTranslators.Count == 0)
 				{
 					ConsoleHelper.ShowWarning(Messages.NotAvailableTranslator);
@@ -604,9 +613,9 @@ public static class BookMenu
 	}
 
 
-	private static void RemoveBook(IBookManagementService bookManagementService)
+	private void RemoveBook()
 	{
-		var desiredBook = SelectExistingBook(bookManagementService, "REMOVING BOOK MENU");
+		var desiredBook = SelectExistingBook("REMOVING BOOK MENU");
 		if (desiredBook is null) return;
 
 		BookPrinter.PrintDetails(desiredBook);
@@ -614,15 +623,14 @@ public static class BookMenu
 			ConsoleHelper.ReadYesNo(string.Format(Messages.BookRemoveConfirmation, desiredBook.Title));
 
 		if (choice != true) return;
-		var result = bookManagementService.RemoveBook(desiredBook.Id);
+		var result = _books.RemoveBook(desiredBook.Id);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void SearchBook(IBookManagementService bookManagementService, IAuthorizationService authorization,
-		IMenuService menuService)
+	private void SearchBook()
 	{
-		if (bookManagementService.GetAllBooks().Count == 0)
+		if (_books.GetAllBooks().Count == 0)
 		{
 			ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
 			return;
@@ -631,7 +639,7 @@ public static class BookMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING BOOK MENU", menuService.GetChildren("books.search"),
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING BOOK MENU", _menu.GetChildren("books.search"),
 				Messages.SearchMenuQuestion);
 			if (selectedId is null) return;
 
@@ -648,9 +656,8 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadString("Enter a title to search");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
-					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.BookName);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm, BookSearchField.BookName);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.isbn":
@@ -658,9 +665,8 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadISBN("Enter an ISBN to search");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
-					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.ISBN);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm, BookSearchField.ISBN);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.author":
@@ -668,9 +674,8 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadString("Enter an author name");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
-					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.AuthorName);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm, BookSearchField.AuthorName);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.translator":
@@ -678,17 +683,15 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadString("Enter a translator name");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
-					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.TranslatorName);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm, BookSearchField.TranslatorName);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.publish-date":
 				{
 					Console.Clear();
-					var results = SearchByPublishDate(bookManagementService, menuService);
-					DisplayBookResults(results!, authorization);
-					ConsoleHelper.Pause();
+					var results = SearchByPublishDate();
+					DisplayBookResults(results!);
 					break;
 				}
 				case "books.search.genre":
@@ -696,9 +699,8 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadGenre("Enter a genre to search");
 					if (searchTerm is null) continue;
-					var results = bookManagementService.SearchBooks(searchTerm.Value.ToString(), BookSearchField.Genre);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm.Value.ToString(), BookSearchField.Genre);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.publisher":
@@ -706,43 +708,41 @@ public static class BookMenu
 					Console.Clear();
 					var searchTerm = ConsoleHelper.ReadString("Enter a publisher to search");
 					if (string.IsNullOrWhiteSpace(searchTerm)) continue;
-					var results = bookManagementService.SearchBooks(searchTerm, BookSearchField.Publisher);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					var results = _books.SearchBooks(searchTerm, BookSearchField.Publisher);
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.original-language":
 				{
 					var searchTerm = ConsoleHelper.ReadLanguage("Select a language to search between original ones");
 					if (searchTerm is null) continue;
-					var results = bookManagementService.SearchBooks(searchTerm.Value.ToString(),
+					var results = _books.SearchBooks(searchTerm.Value.ToString(),
 						BookSearchField.OriginalLanguage);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					DisplayBookResults(results);
 					break;
 				}
 				case "books.search.translated-language":
 				{
 					var searchTerm = ConsoleHelper.ReadLanguage("Select a language to search between translated ones");
 					if (searchTerm is null) continue;
-					var results = bookManagementService.SearchBooks(searchTerm.Value.ToString(),
+					var results = _books.SearchBooks(searchTerm.Value.ToString(),
 						BookSearchField.TranslatedLanguage);
-					DisplayBookResults(results, authorization);
-					ConsoleHelper.Pause();
+					DisplayBookResults(results);
 					break;
 				}
 				default:
 				{
 					ConsoleHelper.ShowError(Messages.InvalidMenuChoice);
-					ConsoleHelper.Pause();
-					continue;
+					break;
 				}
 			}
+
+			ConsoleHelper.Pause();
 		}
 	}
 
 
-	private static void DisplayBookResults(IReadOnlyList<BookDto> result, IAuthorizationService authorization)
+	private void DisplayBookResults(IReadOnlyList<BookDto> result)
 	{
 		if (result.Count == 0)
 		{
@@ -750,19 +750,18 @@ public static class BookMenu
 			return;
 		}
 
-		BookPrinter.PrintTable(result, authorization, "Search Result");
+		BookPrinter.PrintTable(result, _authorization, "Search Result");
 	}
 
 
-	private static IReadOnlyList<BookDto>? SearchByPublishDate(IBookManagementService bookManagementService,
-		IMenuService menuService)
+	private IReadOnlyList<BookDto>? SearchByPublishDate()
 	{
 		while (true)
 		{
 			Console.Clear();
 
 			var selectedId = MenuHelper.DisplayMenu("SEARCH BY PUBLISH DATE",
-				menuService.GetChildren("books.search.publish-date"), Messages.SearchMenuQuestion);
+				_menu.GetChildren("books.search.publish-date"), Messages.SearchMenuQuestion);
 			if (selectedId is null) return null;
 
 			if (selectedId.Equals("books.search.publish-date.back", StringComparison.OrdinalIgnoreCase)) return null;
@@ -819,22 +818,21 @@ public static class BookMenu
 					continue;
 			}
 
-			return bookManagementService.SearchBooksByDate(from, to, book => book.PublishDate);
+			return _books.SearchBooksByDate(from, to, book => book.PublishDate);
 		}
 	}
 
 
 
-	private static void SortBook(IBookManagementService bookManagementService, IAuthorizationService authorization,
-		IMenuService menuService) =>
+	private void SortBook() =>
 		MenuHelper.SortByMenu<BookSortField, BookDto>(
-			menuService,
+			_menu,
 			"books.sort",
 			"SORT BOOKS",
 			TryMapBookSortField,
-			bookManagementService.GetAllBooks,
+			_books.GetAllBooks,
 			display: (books, description) =>
-				BookPrinter.PrintTable(books, authorization, $"Sorted Books - {description}"),
+				BookPrinter.PrintTable(books, _authorization, $"Sorted Books - {description}"),
 			Messages.NotAvailableBook,
 			"Book",
 			"books.sort.back");
@@ -876,38 +874,36 @@ public static class BookMenu
 	}
 
 
-	private static void ViewBooks(IBookManagementService bookManagementService,
-		ILoanManagementService loanManagementService, IAuthorizationService authorization,
-		ICurrentUserSession session, ILibraryStatisticsService statisticsService, IMenuService menuService)
+	private void ViewBooks()
 	{
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (ViewBookMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (ViewBookMenuList())
 			{
 				case "books.view.book-details":
 				{
-					if (!authorization.HasPermission(Permission.ViewBookDetails)) break;
+					if (!_authorization.HasPermission(Permission.ViewBookDetails)) break;
 					Console.Clear();
-					ViewBookDetails(bookManagementService, loanManagementService, session);
+					ViewBookDetails();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.view.all-books":
 				{
 					Console.Clear();
-					var books = bookManagementService.GetAllBooks();
+					var books = _books.GetAllBooks();
 					if (books.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
 					else
-						BookPrinter.PrintTable(books, authorization, "All Books");
+						BookPrinter.PrintTable(books, _authorization, "All Books");
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "books.view.removed-books":
 				{
 					Console.Clear();
-					var removedBooks = bookManagementService.GetRemovedBooks();
+					var removedBooks = _books.GetRemovedBooks();
 					if (removedBooks.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableRemovedBook);
 					else
@@ -925,25 +921,23 @@ public static class BookMenu
 	}
 
 
-	private static string? ViewBookMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("VIEW BOOK MENU", menuService.GetChildren("books.view"));
+	private string? ViewBookMenuList() => MenuHelper.DisplayMenu("VIEW BOOK MENU", _menu.GetChildren("books.view"));
 
 
-	private static void ViewBookDetails(IBookManagementService bookManagementService,
-		ILoanManagementService loanManagementService, ICurrentUserSession session)
+	private void ViewBookDetails()
 	{
-		var desiredBook = SelectExistingBook(bookManagementService, "Book Details");
+		var desiredBook = SelectExistingBook("Book Details");
 		if (desiredBook is null) return;
 		BookPrinter.PrintDetails(desiredBook);
 
-		if (session.IsMember)
+		if (_session.IsMember)
 		{
-			var ownLoans = loanManagementService.GetOwnLoansByBook(desiredBook.Id, session);
+			var ownLoans = _loans.GetOwnLoansByBook(desiredBook.Id, _session);
 			BookPrinter.PrintLoanHistory(ownLoans);
 			return;
 		}
 
-		var loans = loanManagementService.GetLoanByBook(desiredBook.Id, session, LoanFilter.Active);
+		var loans = _loans.GetLoanByBook(desiredBook.Id, _session, LoanFilter.Active);
 		BookPrinter.PrintLoanHistory(loans);
 	}
 }

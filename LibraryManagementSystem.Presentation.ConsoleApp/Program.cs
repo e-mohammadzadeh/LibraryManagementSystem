@@ -97,6 +97,7 @@ public static class Program
 		services.AddScoped<MainMenu>();
 		services.AddScoped<LoginMenu>();
 		services.AddScoped<RegisterMenu>();
+		services.AddScoped<BookMenu>();
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));

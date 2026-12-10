@@ -452,13 +452,14 @@
 //			FirstName = "Fateme",
 //			LastName = "Hosseini",
 //			NationalCode = "3780254906",
-//			Email = Email.Create("f.hosseini@example.com"),
+//			Email = Email.Create("f.hosseini@gmail.com"),
 //			PhoneNumber = PhoneNumber.Create("09120000013"),
 //			BirthDate = new DateOnly(2000, 7, 25),
 //			Role = memberRole,
 //			MembershipStartDate = new DateOnly(2026, 9, 1)
 //		};
 //		userRepository.Add(member2);
+//		SetPassword(member2, "Member2@123");
 
 //		var member3 = new User
 //		{
@@ -478,7 +479,7 @@
 //			FirstName = "Narges",
 //			LastName = "Salehi",
 //			NationalCode = "3780254908",
-//			Email = Email.Create("n.salehi@example.com"),
+//			Email = Email.Create("n.salehi@gmail.com"),
 //			PhoneNumber = PhoneNumber.Create("09120000017"),
 //			BirthDate = new DateOnly(2001, 2, 28),
 //			Role = memberRole,
@@ -492,13 +493,15 @@
 //			FirstName = "Ali",
 //			LastName = "Rezaei",
 //			NationalCode = "3780254909",
-//			Email = Email.Create("a.rezaei@example.com"),
+//			Email = Email.Create("a.rezaei@gmail.com"),
 //			PhoneNumber = PhoneNumber.Create("09120000018"),
 //			BirthDate = new DateOnly(1997, 6, 15),
 //			Role = memberRole,
 //			MembershipStartDate = DateOnly.FromDateTime(DateTime.Today)
 //		};
 //		userRepository.Add(member5);
+//		SetPassword(member5, "Member5@123");
+
 
 //		var member6 = new User
 //		{
