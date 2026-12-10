@@ -9,26 +9,26 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public sealed class MainMenu
 {
-	private readonly AuthorManagementService _authors;
-	private readonly TranslatorManagementService _translators;
-	private readonly UserManagementService _users;
-	private readonly BookManagementService _books;
-	private readonly LoanManagementService _loans;
+	private readonly IAuthorManagementService _authors;
+	private readonly ITranslatorManagementService _translators;
+	private readonly IUserManagementService _users;
+	private readonly IBookManagementService _books;
+	private readonly ILoanManagementService _loans;
 	private readonly IFineManagementService _fines;
-	private readonly AuthenticationService _auth;
+	private readonly IAuthenticationService _auth;
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
-	private readonly LibraryStatisticsService _statistics;
+	private readonly ILibraryStatisticsService _statistics;
 	private readonly IAuditLogManagementService _auditLog;
-	private readonly RoleManagementService _roles;
+	private readonly IRoleManagementService _roles;
 	private readonly IMenuService _menu;
 
 
-	public MainMenu(AuthorManagementService authors, TranslatorManagementService translators,
-		UserManagementService users, BookManagementService books, LoanManagementService loans,
-		IFineManagementService fines, AuthenticationService auth, ICurrentUserSession session,
-		IAuthorizationService authorization, LibraryStatisticsService statistics, IAuditLogManagementService auditLog,
-		RoleManagementService roles, IMenuService menu)
+	public MainMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
+		IUserManagementService users, IBookManagementService books, ILoanManagementService loans,
+		IFineManagementService fines, IAuthenticationService auth, ICurrentUserSession session,
+		IAuthorizationService authorization, ILibraryStatisticsService statistics, IAuditLogManagementService auditLog,
+		IRoleManagementService roles, IMenuService menu)
 	{
 		_authors = authors;
 		_translators = translators;

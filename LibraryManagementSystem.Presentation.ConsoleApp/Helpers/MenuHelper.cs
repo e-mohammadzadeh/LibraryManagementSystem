@@ -272,7 +272,7 @@ public static class MenuHelper
 	}
 
 
-	public static void PrintHeader(IAuthorizationService authorization, LibraryStatisticsService statisticsService,
+	public static void PrintHeader(IAuthorizationService authorization, ILibraryStatisticsService statisticsService,
 		ICurrentUserSession session)
 	{
 		ConsoleHelper.ClearConsole();

@@ -11,7 +11,7 @@ using LibraryManagementSystem.Infrastructure.ValueObjects;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class AuthenticationService
+public class AuthenticationService : IAuthenticationService
 {
 	private readonly IPersonRepository _personRepository;
 	private readonly IUserRepository _userRepository;

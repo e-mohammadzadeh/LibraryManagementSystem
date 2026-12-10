@@ -1,5 +1,4 @@
-﻿using LibraryManagementSystem.Application.Services;
-using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
@@ -9,12 +8,12 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public class LoginMenu
 {
-	private readonly AuthenticationService _auth;
+	private readonly IAuthenticationService _auth;
 	private readonly IMenuService _menu;
 	private readonly RegisterMenu _registerMenu;
 
 
-	public LoginMenu(AuthenticationService auth, IMenuService menu, RegisterMenu registerMenu)
+	public LoginMenu(IAuthenticationService auth, IMenuService menu, RegisterMenu registerMenu)
 	{
 		_auth = auth;
 		_menu = menu;

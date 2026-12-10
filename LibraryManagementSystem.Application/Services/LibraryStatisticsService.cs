@@ -6,7 +6,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class LibraryStatisticsService
+public class LibraryStatisticsService : ILibraryStatisticsService
 {
 	private readonly IBookRepository _bookRepository;
 	private readonly IAuthorRepository _authorRepository;

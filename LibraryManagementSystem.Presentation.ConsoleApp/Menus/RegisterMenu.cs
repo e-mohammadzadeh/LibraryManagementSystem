@@ -1,7 +1,7 @@
-﻿using LibraryManagementSystem.Application.Services;
-using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
+using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
@@ -9,10 +9,10 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public class RegisterMenu
 {
-	private readonly AuthenticationService _auth;
+	private readonly IAuthenticationService _auth;
 
 
-	public RegisterMenu(AuthenticationService auth)
+	public RegisterMenu(IAuthenticationService auth)
 	{
 		_auth = auth;
 	}
