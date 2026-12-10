@@ -11,72 +11,90 @@ using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class UserMenu
+public sealed class UserMenu
 {
-	public static void UserMenuController(IUserManagementService userManagementService,
-		IRoleManagementService roleManagementService, ILibraryStatisticsService statisticsService,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menuService)
+	private readonly IUserManagementService _users;
+	private readonly IRoleManagementService _roles;
+	private readonly ILibraryStatisticsService _statistics;
+	private readonly ICurrentUserSession _session;
+	private readonly IAuthorizationService _authorization;
+	private readonly IMenuService _menu;
+
+
+	public UserMenu(IUserManagementService users, IRoleManagementService roles, ILibraryStatisticsService statistics,
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
 	{
-		if (!authorization.CanAccessUserManagement()) return;
+		_users = users;
+		_roles = roles;
+		_statistics = statistics;
+		_session = session;
+		_authorization = authorization;
+		_menu = menu;
+	}
+
+
+	public void Run()
+	{
+		if (!_authorization.CanAccessUserManagement()) return;
 
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (UserMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (UserMenuList())
 			{
 				case "users.register":
 				{
 					Console.Clear();
-					AddUser(userManagementService, roleManagementService, session);
+					AddUser();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.edit":
 				{
 					Console.Clear();
-					EditUser(userManagementService, roleManagementService, authorization, session, menuService);
+					EditUser();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.remove":
 				{
 					Console.Clear();
-					RemoveUser(userManagementService, session);
+					RemoveUser();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.search":
 				{
 					Console.Clear();
-					SearchUser(userManagementService, menuService, roleManagementService);
+					SearchUser();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.sort":
 				{
 					Console.Clear();
-					SortUsers(userManagementService, menuService);
+					SortUsers();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.view":
 				{
 					Console.Clear();
-					ViewUsers(userManagementService, session, menuService);
+					ViewUsers();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.renew":
 				{
 					Console.Clear();
-					RenewMembership(userManagementService, authorization);
+					RenewMembership();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "users.change-password":
 				{
 					Console.Clear();
-					ChangePassword(userManagementService, session, menuService);
+					ChangePassword();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -90,30 +108,26 @@ public static class UserMenu
 	}
 
 
-	private static string? UserMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("USER MENU", menuService.GetChildren("users"));
+	private string? UserMenuList() => MenuHelper.DisplayMenu("USER MENU", _menu.GetChildren("users"));
 
 
-
-	private static void AddUser(IUserManagementService userManagementService,
-		IRoleManagementService roleManagementService, ICurrentUserSession session)
+	private void AddUser()
 	{
 		Console.WriteLine(new string('=', 36) + " ADDING USER MENU " + new string('=', 36));
-		var userDto = PromptForUserDto(userManagementService, roleManagementService);
+		var userDto = PromptForUserDto();
 		if (userDto is null) return;
 
-		var result = userManagementService.AddUser(userDto, session);
+		var result = _users.AddUser(userDto, _session);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static UserDto? PromptForUserDto(IUserManagementService userManagementService,
-		IRoleManagementService roleManagementService)
+	private UserDto? PromptForUserDto()
 	{
 		var fields = ContributorMenu.PromptForContributorDto(PersonInputKind.User);
 		if (fields is null) return null;
 
-		var availableRoles = GetAssignableRoles(userManagementService, roleManagementService);
+		var availableRoles = GetAssignableRoles();
 		if (availableRoles.Count == 0)
 		{
 			ConsoleHelper.ShowError(Messages.NoRolesToAssign);
@@ -142,21 +156,18 @@ public static class UserMenu
 	}
 
 
-	private static IReadOnlyList<RoleDto> GetAssignableRoles(IUserManagementService userManagementService
-		, IRoleManagementService roleManagementService) =>
-		[.. roleManagementService.GetAllRoles().Where(role => userManagementService.CanAssignRole(role.Name))];
+	private IReadOnlyList<RoleDto> GetAssignableRoles() =>
+		[.. _roles.GetAllRoles().Where(role => _users.CanAssignRole(role.Name))];
 
 
-	private static void EditUser(IUserManagementService userManagementService,
-		IRoleManagementService roleManagementService, IAuthorizationService authorization, ICurrentUserSession session,
-		IMenuService menuService)
+	private void EditUser()
 	{
 		UserDto? desiredUser;
 		var isSelfServiceEdit = false;
 
-		if (authorization.HasPermission(Permission.EditOwnProfile))
+		if (_authorization.HasPermission(Permission.EditOwnProfile))
 		{
-			desiredUser = userManagementService.GetUserById(session.CurrentUser.Id);
+			desiredUser = _users.GetUserById(_session.CurrentUser.Id);
 			if (desiredUser is null)
 			{
 				ConsoleHelper.ShowError(Messages.NotAvailableUser);
@@ -168,21 +179,18 @@ public static class UserMenu
 		else
 		{
 			Console.WriteLine(new string('=', 36) + " EDITING USER MENU " + new string('=', 36));
-			desiredUser = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
+			desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
 				list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
 				Messages.NotAvailableUser);
 			if (desiredUser is null) return;
 		}
 
-		EditUserLoop(userManagementService, authorization, roleManagementService, session, menuService, desiredUser,
-			isSelfServiceEdit);
+		EditUserLoop(desiredUser, isSelfServiceEdit);
 	}
 
 
 
-	private static void EditUserLoop(IUserManagementService userManagementService, IAuthorizationService authorization,
-		IRoleManagementService roleManagementService, ICurrentUserSession session, IMenuService menuService,
-		UserDto desiredUser, bool isSelfServiceEdit)
+	private void EditUserLoop(UserDto desiredUser, bool isSelfServiceEdit)
 	{
 		while (true)
 		{
@@ -198,7 +206,7 @@ public static class UserMenu
 			rows.Add([[(rows.Count + 1).ToString()], ["Phone Number"], [desiredUser.PhoneNumber]]);
 			rows.Add([[(rows.Count + 1).ToString()], ["Birth Date"], [desiredUser.BirthDate.ToString("yyyy-MM-dd")]]);
 
-			var canChangeRole = !isSelfServiceEdit && authorization.HasPermission(Permission.EditUserRoles);
+			var canChangeRole = !isSelfServiceEdit && _authorization.HasPermission(Permission.EditUserRoles);
 			if (canChangeRole) rows.Add([[(rows.Count + 1).ToString()], ["Role"], [desiredUser.RoleName.ToString()]]);
 
 			rows.Add([[(rows.Count + 1).ToString()], ["Back"], ["-"]]);
@@ -206,7 +214,7 @@ public static class UserMenu
 			ConsoleTable.PrintTable(isSelfServiceEdit ? "Edit My Profile" : "Edit User",
 				["#", "Field", "Current Value"], rows);
 
-			var selectedItem = MenuHelper.DisplayMenu("EDIT USER", menuService.GetChildren("users.edit"),
+			var selectedItem = MenuHelper.DisplayMenu("EDIT USER", _menu.GetChildren("users.edit"),
 				Messages.EditMenuQuestion);
 			switch (selectedItem)
 			{
@@ -217,12 +225,11 @@ public static class UserMenu
 					return;
 			}
 
-			var updated = TryUpdateUserField(desiredUser, selectedItem, userManagementService, roleManagementService,
-				session);
+			var updated = TryUpdateUserField(desiredUser, selectedItem);
 
 			if (updated)
 			{
-				var refreshed = userManagementService.GetUserById(desiredUser.Id);
+				var refreshed = _users.GetUserById(desiredUser.Id);
 				if (refreshed is not null) desiredUser = refreshed;
 			}
 
@@ -232,8 +239,7 @@ public static class UserMenu
 	}
 
 
-	private static bool TryUpdateUserField(UserDto user, string selectedItem, IUserManagementService userService,
-		IRoleManagementService roleService, ICurrentUserSession session)
+	private bool TryUpdateUserField(UserDto user, string selectedItem)
 	{
 		switch (selectedItem)
 		{
@@ -283,7 +289,7 @@ public static class UserMenu
 			}
 			case "users.edit.role":
 			{
-				var newRole = ConsoleHelper.ReadRoles("\nSelect role for this user", [.. roleService.GetAllRoles()],
+				var newRole = ConsoleHelper.ReadRoles("\nSelect role for this user", [.. _roles.GetAllRoles()],
 					allowMultiple: false);
 				if (newRole is null || newRole.Count == 0) return false;
 				user.RoleName = newRole[0].Name;
@@ -293,35 +299,34 @@ public static class UserMenu
 				return false;
 		}
 
-		var result = userService.UpdateUser(user, session, session.CurrentUser.Id);
+		var result = _users.UpdateUser(user, _session, _session.CurrentUser.Id);
 		ConsoleHelper.ShowResult(result);
 		return result.IsSuccess;
 	}
 
 
-	private static void RemoveUser(IUserManagementService userManagementService, ICurrentUserSession session)
+	private void RemoveUser()
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING USER MENU " + new string('=', 36));
-		var desiredUser = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
+		var desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
 			list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)), Messages.NotAvailableUser);
 		if (desiredUser is null) return;
 
 		// Block removing self
-		if (session.CurrentUser.Id == desiredUser.Id)
+		if (_session.CurrentUser.Id == desiredUser.Id)
 		{
 			ConsoleHelper.ShowError(Messages.CannotRemoveYourself);
 			return;
 		}
 
 		ContributorMenu.RemoveContributor(desiredUser, user => UserPrinter.PrintDetails(user),
-			() => userManagementService.RemoveUser(desiredUser.Id, session));
+			() => _users.RemoveUser(desiredUser.Id, _session));
 	}
 
 
-	private static void SearchUser(IUserManagementService userManagementService, IMenuService menuService,
-		IRoleManagementService roleManagementService)
+	private void SearchUser()
 	{
-		if (userManagementService.GetAllUsers().Count == 0)
+		if (_users.GetAllUsers().Count == 0)
 		{
 			ConsoleHelper.ShowWarning(Messages.NotAvailableUser);
 			return;
@@ -330,7 +335,7 @@ public static class UserMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING USER MENU", menuService.GetChildren("users.search"),
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING USER MENU", _menu.GetChildren("users.search"),
 				Messages.SearchMenuQuestion);
 
 			if (selectedId is null) return;
@@ -346,34 +351,34 @@ public static class UserMenu
 				case "users.search.name":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchName,
-						term => userManagementService.SearchUser(term, UserSearchField.FullName),
+						term => _users.SearchUser(term, UserSearchField.FullName),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.national-code":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchNationalCode,
-						term => userManagementService.SearchUser(term, UserSearchField.NationalCode),
+						term => _users.SearchUser(term, UserSearchField.NationalCode),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.email":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchEmail,
-						term => userManagementService.SearchUser(term, UserSearchField.Email),
+						term => _users.SearchUser(term, UserSearchField.Email),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.phone-number":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchPhoneNumber,
-						term => userManagementService.SearchUser(term, UserSearchField.PhoneNumber),
+						term => _users.SearchUser(term, UserSearchField.PhoneNumber),
 						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.role":
 				{
-					SearchRoleAndDisplay(userManagementService, roleManagementService, "Enter a role to search");
+					SearchRoleAndDisplay("Enter a role to search");
 					break;
 				}
 				default:
@@ -388,13 +393,12 @@ public static class UserMenu
 	}
 
 
-	private static void SearchRoleAndDisplay(IUserManagementService userManagementService,
-		IRoleManagementService roleManagementService, string prompt)
+	private void SearchRoleAndDisplay(string prompt)
 	{
-		var roles = ConsoleHelper.ReadRoles(prompt, [.. roleManagementService.GetAllRoles()], allowMultiple: false);
+		var roles = ConsoleHelper.ReadRoles(prompt, [.. _roles.GetAllRoles()], allowMultiple: false);
 		if (roles is null || roles.Count == 0) return;
 
-		var result = userManagementService.SearchByRole(roles[0].Id);
+		var result = _users.SearchByRole(roles[0].Id);
 		DisplayUserResults(result);
 	}
 
@@ -411,17 +415,11 @@ public static class UserMenu
 	}
 
 
-	private static void SortUsers(IUserManagementService userManagementService, IMenuService menuService) =>
-		MenuHelper.SortByMenu<UserSortField, UserDto>(
-			menuService,
-			sortMenuId: "users.sort",
-			menuTitle: "SORT USERS",
-			mapField: TryMapUserSortField,
-			loadSorted: userManagementService.GetAllUsers,
-			display: (users, description) => UserPrinter.PrintFullTable(users, $"Sorted Users - {description}"),
-			emptyMessage: Messages.NotAvailableUser,
-			entityNameForCancel: "User",
-			backMenuId: "users.sort.back");
+	private void SortUsers() =>
+		MenuHelper.SortByMenu<UserSortField, UserDto>(_menu, "users.sort", "SORT USERS", TryMapUserSortField,
+			_users.GetAllUsers,
+			(users, description) => UserPrinter.PrintFullTable(users, $"Sorted Users - {description}"),
+			Messages.NotAvailableUser, "User", "users.sort.back");
 
 
 	private static bool TryMapUserSortField(string menuId, out UserSortField field)
@@ -465,18 +463,17 @@ public static class UserMenu
 	}
 
 
-	private static void ViewUsers(IUserManagementService userManagementService, ICurrentUserSession session,
-		IMenuService menuService)
+	private void ViewUsers()
 	{
 		while (true)
 		{
 			ConsoleHelper.ClearConsole();
-			switch (ViewUserMenuList(menuService))
+			switch (ViewUserMenuList())
 			{
 				case "users.view.own-details":
 				{
 					Console.Clear();
-					var userDto = userManagementService.GetUserById(session.CurrentUser.Id);
+					var userDto = _users.GetUserById(_session.CurrentUser.Id);
 					if (userDto is null)
 					{
 						ConsoleHelper.ShowError(Messages.NotUserMatched);
@@ -491,7 +488,7 @@ public static class UserMenu
 				case "users.view.user-details":
 				{
 					Console.Clear();
-					var userDto = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
+					var userDto = MenuHelper.SelectExisting(_users.GetAllUsers(),
 						list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
 						Messages.NotAvailableUser);
 					if (userDto is null) break;
@@ -502,7 +499,7 @@ public static class UserMenu
 				case "users.view.all-users":
 				{
 					Console.Clear();
-					var users = userManagementService.GetAllUsers();
+					var users = _users.GetAllUsers();
 					if (users.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableUser);
 					else
@@ -513,7 +510,7 @@ public static class UserMenu
 				case "users.view.removed-users":
 				{
 					Console.Clear();
-					var removedUsers = userManagementService.GetRemovedUsers();
+					var removedUsers = _users.GetRemovedUsers();
 					if (removedUsers.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableRemovedUser);
 					else
@@ -531,19 +528,17 @@ public static class UserMenu
 	}
 
 
-	private static string? ViewUserMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("VIEW USER MENU", menuService.GetChildren("users.view"));
+	private string? ViewUserMenuList() => MenuHelper.DisplayMenu("VIEW USER MENU", _menu.GetChildren("users.view"));
 
 
-	private static void RenewMembership(IUserManagementService userManagementService,
-		IAuthorizationService authorization)
+	private void RenewMembership()
 	{
 		Console.WriteLine(new string('=', 56) + " RENEW MEMBERSHIP " + new string('=', 56));
 
-		var canRenewMembers = authorization.HasPermission(Permission.RenewMemberMembership);
-		var canRenewLibrarians = authorization.HasPermission(Permission.RenewLibrarianMembership);
+		var canRenewMembers = _authorization.HasPermission(Permission.RenewMemberMembership);
+		var canRenewLibrarians = _authorization.HasPermission(Permission.RenewLibrarianMembership);
 
-		var allUsers = userManagementService.GetAllUsers();
+		var allUsers = _users.GetAllUsers();
 
 		var renewableUsers = allUsers
 			.Where(u =>
@@ -571,16 +566,15 @@ public static class UserMenu
 			ValidationConstants.MinRenewMembershipYear, ValidationConstants.MaxRenewMembershipYear);
 		if (years is null) return;
 
-		var result = userManagementService.RenewMembership(selectedUser.Id, years.Value);
+		var result = _users.RenewMembership(selectedUser.Id, years.Value);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void ChangePassword(IUserManagementService userManagementService, ICurrentUserSession session,
-		IMenuService menuService)
+	private void ChangePassword()
 	{
 		Console.Clear();
-		var selectedItem = MenuHelper.DisplayMenu("CHANGE PASSWORD", menuService.GetChildren("users.change-password"));
+		var selectedItem = MenuHelper.DisplayMenu("CHANGE PASSWORD", _menu.GetChildren("users.change-password"));
 		if (selectedItem is null) return;
 		Guid targetUserId;
 		bool isOwn;
@@ -590,14 +584,14 @@ public static class UserMenu
 			case "users.change-password.own":
 			{
 				Console.Clear();
-				targetUserId = session.CurrentUser.Id;
+				targetUserId = _session.CurrentUser.Id;
 				isOwn = true;
 				break;
 			}
 			case "users.change-password.other":
 			{
 				Console.Clear();
-				var user = MenuHelper.SelectExisting(userManagementService.GetAllUsers(),
+				var user = MenuHelper.SelectExisting(_users.GetAllUsers(),
 					list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
 					Messages.NotAvailableUser);
 				if (user is null) return;
@@ -608,7 +602,7 @@ public static class UserMenu
 				}
 
 				targetUserId = user.Id;
-				isOwn = targetUserId == session.CurrentUser.Id;
+				isOwn = targetUserId == _session.CurrentUser.Id;
 				break;
 			}
 			case "users.change-password.back":
@@ -632,7 +626,7 @@ public static class UserMenu
 		var newPassword = PromptNewPasswordWithConfirmation();
 		if (newPassword is null) return;
 
-		var result = userManagementService.ChangePassword(targetUserId, currentPassword, newPassword, session);
+		var result = _users.ChangePassword(targetUserId, currentPassword, newPassword, _session);
 		ConsoleHelper.ShowResult(result);
 	}
 

@@ -100,6 +100,7 @@ public static class Program
 		services.AddScoped<AuthorMenu>();
 		services.AddScoped<TranslatorMenu>();
 		services.AddScoped<BookMenu>();
+		services.AddScoped<UserMenu>();
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));
