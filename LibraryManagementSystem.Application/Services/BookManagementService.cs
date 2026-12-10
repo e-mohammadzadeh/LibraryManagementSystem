@@ -375,18 +375,11 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	public BookDto? GetBookById(Guid id)
-	{
-		var book = _bookRepository.GetById(id, EntityFilter.Active);
-		return book?.ToDto();
-	}
+	public BookDto? GetBookById(Guid id) => _bookRepository.GetById(id, EntityFilter.Active)?.ToDto();
 
 
-
-	public IReadOnlyList<BookDto> GetAvailableBooks(EntityFilter filter)
-	{
-		return [.. _bookRepository.GetAll(filter).Where(b => b.AvailableCopies > 0).Select(b => b.ToDto())];
-	}
+	public IReadOnlyList<BookDto> GetAvailableBooks(EntityFilter filter) =>
+		[.. _bookRepository.GetAll(filter).Where(b => b.AvailableCopies > 0).Select(b => b.ToDto())];
 
 
 	public IReadOnlyList<BookDto> GetRemovedBooks()

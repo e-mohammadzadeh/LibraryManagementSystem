@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 
@@ -19,5 +20,6 @@ public interface IBookManagementService
 
 
 	BookDto? GetBookById(Guid id);
+	IReadOnlyList<BookDto> GetAvailableBooks(EntityFilter filter);
 	IReadOnlyList<BookDto> GetRemovedBooks();
 }

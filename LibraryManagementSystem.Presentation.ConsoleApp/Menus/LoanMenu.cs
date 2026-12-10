@@ -12,9 +12,9 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public static class LoanMenu
 {
-	public static void LoanMenuController(LoanManagementService loanManagementService, IMenuService menuService,
-		UserManagementService userManagementService, BookManagementService bookManagementService,
-		LibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization)
+	public static void LoanMenuController(ILoanManagementService loanManagementService, IMenuService menuService,
+		IUserManagementService userManagementService, IBookManagementService bookManagementService,
+		ILibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization)
 	{
 		if (!authorization.CanAccessLoanManagement()) return;
 		while (true)
@@ -73,8 +73,8 @@ public static class LoanMenu
 		MenuHelper.DisplayMenu("LOAN MENU", [..menuService.GetChildren("loans").Where(c => c.Id != "loans.filter")]);
 
 
-	private static void BorrowBook(LoanManagementService loanManagementService,
-		BookManagementService bookManagementService, UserManagementService userManagementService,
+	private static void BorrowBook(ILoanManagementService loanManagementService,
+		IBookManagementService bookManagementService, IUserManagementService userManagementService,
 		ICurrentUserSession session, IAuthorizationService authorization)
 	{
 		Guid userId;
@@ -126,8 +126,8 @@ public static class LoanMenu
 	}
 
 
-	private static void ReturnBook(LoanManagementService loanManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session)
+	private static void ReturnBook(ILoanManagementService loanManagementService,
+		IUserManagementService userManagementService, ICurrentUserSession session)
 	{
 		var loan = MenuHelper.SelectActiveLoan(loanManagementService, userManagementService, session, "return");
 		if (loan is null) return;
@@ -137,8 +137,8 @@ public static class LoanMenu
 	}
 
 
-	private static void RenewLoan(LoanManagementService loanManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session)
+	private static void RenewLoan(ILoanManagementService loanManagementService,
+		IUserManagementService userManagementService, ICurrentUserSession session)
 	{
 		var loan = MenuHelper.SelectActiveLoan(loanManagementService, userManagementService, session, "renew");
 		if (loan is null) return;
@@ -148,7 +148,7 @@ public static class LoanMenu
 	}
 
 
-	private static void SearchLoan(LoanManagementService loanManagementService, ICurrentUserSession session,
+	private static void SearchLoan(ILoanManagementService loanManagementService, ICurrentUserSession session,
 		IMenuService menuService, bool activeOnly = false)
 	{
 		var loanList = activeOnly
@@ -236,7 +236,7 @@ public static class LoanMenu
 
 
 	private static void SearchLoanAndDisplay(Action<LoanSearchCriteria> configureCriteria, bool activeOnly,
-		LoanManagementService loanManagementService, ICurrentUserSession session)
+		ILoanManagementService loanManagementService, ICurrentUserSession session)
 	{
 		var criteria = new LoanSearchCriteria();
 		configureCriteria(criteria);
@@ -262,8 +262,8 @@ public static class LoanMenu
 	}
 
 
-	private static void ViewLoans(LoanManagementService loanManagementService, IMenuService menuService,
-		UserManagementService userManagementService, BookManagementService bookManagementService,
+	private static void ViewLoans(ILoanManagementService loanManagementService, IMenuService menuService,
+		IUserManagementService userManagementService, IBookManagementService bookManagementService,
 		ICurrentUserSession session)
 	{
 		while (true)
@@ -320,7 +320,7 @@ public static class LoanMenu
 		};
 
 
-	private static void BrowseMyLoans(LoanManagementService loanManagementService, ICurrentUserSession session,
+	private static void BrowseMyLoans(ILoanManagementService loanManagementService, ICurrentUserSession session,
 		IMenuService menuService)
 	{
 		var filter = PickLoanFilter(menuService);
@@ -336,8 +336,8 @@ public static class LoanMenu
 	}
 
 
-	private static void BrowseLoansByUser(LoanManagementService loanManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+	private static void BrowseLoansByUser(ILoanManagementService loanManagementService,
+		IUserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
 	{
 		var user = MenuHelper.SelectUser(userManagementService.GetAllUsers(),
 			users => UserPrinter.PrintTable(users));
@@ -352,8 +352,8 @@ public static class LoanMenu
 	}
 
 
-	private static void BrowseLoansByBook(LoanManagementService loanManagementService,
-		BookManagementService bookManagementService, ICurrentUserSession session, IMenuService menuService)
+	private static void BrowseLoansByBook(ILoanManagementService loanManagementService,
+		IBookManagementService bookManagementService, ICurrentUserSession session, IMenuService menuService)
 	{
 		var book = MenuHelper.SelectBook(bookManagementService.GetAllBooks(), "Books List");
 		if (book is null) return;

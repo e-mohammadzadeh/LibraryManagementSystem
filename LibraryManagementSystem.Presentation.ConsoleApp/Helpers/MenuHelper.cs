@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.DTOs.Library;
@@ -161,8 +160,8 @@ public static class MenuHelper
 	}
 
 
-	public static LoanDto? SelectActiveLoan(LoanManagementService loanManagementService,
-		UserManagementService userManagementService, ICurrentUserSession session, string purpose)
+	public static LoanDto? SelectActiveLoan(ILoanManagementService loanManagementService,
+		IUserManagementService userManagementService, ICurrentUserSession session, string purpose)
 	{
 		Guid userId;
 		if (session.IsMember)

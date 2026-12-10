@@ -167,7 +167,7 @@ public class LoanManagementService
 	}
 
 
-	public IReadOnlyList<LoanDto> GetAllLoans(ICurrentUserSession session, LoanFilter filter) =>
+	public IReadOnlyList<LoanDto> GetAllLoans(LoanFilter filter) =>
 		[.. _loanRepository.GetAll(filter).Select(loan => loan.ToDto())];
 
 
