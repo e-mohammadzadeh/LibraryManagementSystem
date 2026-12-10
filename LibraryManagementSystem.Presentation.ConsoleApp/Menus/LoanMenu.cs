@@ -151,8 +151,8 @@ public static class LoanMenu
 		IMenuService menuService, bool activeOnly = false)
 	{
 		var loanList = activeOnly
-			? loanManagementService.GetAllLoans(session, LoanFilter.Active)
-			: loanManagementService.GetAllLoans(session, LoanFilter.All);
+			? loanManagementService.GetAllLoans(LoanFilter.Active)
+			: loanManagementService.GetAllLoans(LoanFilter.All);
 
 		if (loanList.Count == 0)
 		{
@@ -290,7 +290,7 @@ public static class LoanMenu
 				}
 				case "loans.view.full":
 				{
-					DisplayLoans(loanManagementService.GetAllLoans(session, LoanFilter.All),
+					DisplayLoans(loanManagementService.GetAllLoans(LoanFilter.All),
 						Messages.NotAvailableLoanHistory);
 					ConsoleHelper.Pause();
 					break;

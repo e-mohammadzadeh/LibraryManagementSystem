@@ -1,9 +1,9 @@
-﻿using System.Data;
+﻿using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Infrastructure.Interfaces;
 
 public interface IRoleManagementService
 {
-	IReadOnlyList<Role> GetAllRoles();
-	Role? GetById(Guid id);
+	IReadOnlyList<RoleDto> GetAllRoles();
+	RoleDto? GetById(Guid id);
 }

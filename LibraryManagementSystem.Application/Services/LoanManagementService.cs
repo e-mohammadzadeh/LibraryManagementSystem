@@ -15,7 +15,7 @@ using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Application.Services;
 
-public class LoanManagementService
+public class LoanManagementService : ILoanManagementService
 {
 	private readonly ILoanRepository _loanRepository;
 	private readonly IUserRepository _userRepository;

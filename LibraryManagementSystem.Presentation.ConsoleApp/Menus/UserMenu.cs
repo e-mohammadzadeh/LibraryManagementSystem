@@ -7,7 +7,6 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
-using System.Net;
 using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
@@ -145,11 +144,7 @@ public static class UserMenu
 
 	private static IReadOnlyList<RoleDto> GetAssignableRoles(IUserManagementService userManagementService
 		, IRoleManagementService roleManagementService) =>
-	[
-		.. roleManagementService.GetAllRoles()
-			.Where(role => userManagementService.CanAssignRole(role.Name))
-			.Select(role => role.ToDto())
-	];
+		[.. roleManagementService.GetAllRoles().Where(role => userManagementService.CanAssignRole(role.Name))];
 
 
 	private static void EditUser(IUserManagementService userManagementService,
@@ -288,9 +283,8 @@ public static class UserMenu
 			}
 			case "users.edit.role":
 			{
-				var availableRoles = roleService.GetAllRoles().Select(r => r.ToDto()).ToList();
-				var newRole =
-					ConsoleHelper.ReadRoles("\nSelect role for this user", availableRoles, allowMultiple: false);
+				var newRole = ConsoleHelper.ReadRoles("\nSelect role for this user", [.. roleService.GetAllRoles()],
+					allowMultiple: false);
 				if (newRole is null || newRole.Count == 0) return false;
 				user.RoleName = newRole[0].Name;
 				break;
@@ -397,8 +391,7 @@ public static class UserMenu
 	private static void SearchRoleAndDisplay(IUserManagementService userManagementService,
 		IRoleManagementService roleManagementService, string prompt)
 	{
-		var availableRoles = roleManagementService.GetAllRoles().Select(r => r.ToDto()).ToList();
-		var roles = ConsoleHelper.ReadRoles(prompt, availableRoles, allowMultiple: false);
+		var roles = ConsoleHelper.ReadRoles(prompt, [.. roleManagementService.GetAllRoles()], allowMultiple: false);
 		if (roles is null || roles.Count == 0) return;
 
 		var result = userManagementService.SearchByRole(roles[0].Id);
