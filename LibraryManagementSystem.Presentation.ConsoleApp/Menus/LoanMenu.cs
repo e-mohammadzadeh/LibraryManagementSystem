@@ -9,52 +9,71 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class LoanMenu
+public class LoanMenu
 {
-	public static void LoanMenuController(ILoanManagementService loanManagementService, IMenuService menuService,
-		IUserManagementService userManagementService, IBookManagementService bookManagementService,
-		ILibraryStatisticsService statisticsService, ICurrentUserSession session, IAuthorizationService authorization)
+	private readonly ILoanManagementService _loans;
+	private readonly IUserManagementService _users;
+	private readonly IBookManagementService _book;
+	private readonly IAuthorizationService _authorization;
+	private readonly ICurrentUserSession _session;
+	private readonly ILibraryStatisticsService _statistics;
+	private readonly IMenuService _menu;
+
+
+	public LoanMenu(ILoanManagementService loans, IUserManagementService users, IBookManagementService books,
+		IAuthorizationService authorization, ICurrentUserSession session, ILibraryStatisticsService statistics,
+		IMenuService menu)
 	{
-		if (!authorization.CanAccessLoanManagement()) return;
+		_loans = loans;
+		_users = users;
+		_book = books;
+		_authorization = authorization;
+		_session = session;
+		_statistics = statistics;
+		_menu = menu;
+	}
+
+
+	public void Run()
+	{
+		if (!_authorization.CanAccessLoanManagement()) return;
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (LoanMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (LoanMenuList())
 			{
 				case "loans.borrow":
 				{
 					Console.Clear();
-					BorrowBook(loanManagementService, bookManagementService, userManagementService, session,
-						authorization);
+					BorrowBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.return":
 				{
 					Console.Clear();
-					ReturnBook(loanManagementService, userManagementService, session);
+					ReturnBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.renew":
 				{
 					Console.Clear();
-					RenewLoan(loanManagementService, userManagementService, session);
+					RenewLoan();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.search":
 				{
 					Console.Clear();
-					SearchLoan(loanManagementService, session, menuService);
+					SearchLoan();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.view":
 				{
 					Console.Clear();
-					ViewLoans(loanManagementService, menuService, userManagementService, bookManagementService,
-						session);
+					ViewLoans();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -68,24 +87,22 @@ public static class LoanMenu
 	}
 
 
-	private static string? LoanMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("LOAN MENU", [..menuService.GetChildren("loans").Where(c => c.Id != "loans.filter")]);
+	private string? LoanMenuList() =>
+		MenuHelper.DisplayMenu("LOAN MENU", [.. _menu.GetChildren("loans").Where(c => c.Id != "loans.filter")]);
 
 
-	private static void BorrowBook(ILoanManagementService loanManagementService,
-		IBookManagementService bookManagementService, IUserManagementService userManagementService,
-		ICurrentUserSession session, IAuthorizationService authorization)
+	private void BorrowBook()
 	{
 		Guid userId;
 		UserDto? user;
-		if (session.IsMember)
+		if (_session.IsMember)
 		{
-			userId = session.CurrentUser.Id;
-			user = userManagementService.GetUserById(userId);
+			userId = _session.CurrentUser.Id;
+			user = _users.GetUserById(userId);
 		}
 		else
 		{
-			user = MenuHelper.SelectUser(userManagementService.GetAllUsers(), users => UserPrinter.PrintTable(users));
+			user = MenuHelper.SelectUser(_users.GetAllUsers(), users => UserPrinter.PrintTable(users));
 			if (user is null)
 			{
 				ConsoleHelper.ShowWarning(Messages.UserNotFound);
@@ -95,21 +112,21 @@ public static class LoanMenu
 			userId = user.Id;
 		}
 
-		var eligibilityResult = authorization.CheckBorrowEligibility(user!);
+		var eligibilityResult = _authorization.CheckBorrowEligibility(user!);
 		if (!eligibilityResult.IsSuccess)
 		{
 			ConsoleHelper.ShowError(eligibilityResult.Message!);
 			return;
 		}
 
-		var availableBooks = bookManagementService.GetAvailableBooks(EntityFilter.Active);
+		var availableBooks = _book.GetAvailableBooks(EntityFilter.Active);
 		if (availableBooks.Count is 0)
 		{
 			ConsoleHelper.ShowWarning(Messages.NotAvailableBookToBorrow);
 			return;
 		}
 
-		BookPrinter.PrintTable(availableBooks, authorization);
+		BookPrinter.PrintTable(availableBooks, _authorization);
 		BookDto selectedBook;
 		while (true)
 		{
@@ -120,39 +137,34 @@ public static class LoanMenu
 		}
 
 		var dto = new LoanDto { BookId = selectedBook.Id, UserId = userId };
-		var result = loanManagementService.BorrowBook(dto, session);
+		var result = _loans.BorrowBook(dto, _session);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void ReturnBook(ILoanManagementService loanManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session)
+	private void ReturnBook()
 	{
-		var loan = MenuHelper.SelectActiveLoan(loanManagementService, userManagementService, session, "return");
+		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, "return");
 		if (loan is null) return;
 
-		var result = loanManagementService.ReturnBook(loan.Id, session);
+		var result = _loans.ReturnBook(loan.Id, _session);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void RenewLoan(ILoanManagementService loanManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session)
+	private void RenewLoan()
 	{
-		var loan = MenuHelper.SelectActiveLoan(loanManagementService, userManagementService, session, "renew");
+		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, "renew");
 		if (loan is null) return;
 
-		var result = loanManagementService.RenewLoan(loan, session);
+		var result = _loans.RenewLoan(loan, _session);
 		ConsoleHelper.ShowResult(result);
 	}
 
 
-	private static void SearchLoan(ILoanManagementService loanManagementService, ICurrentUserSession session,
-		IMenuService menuService, bool activeOnly = false)
+	private void SearchLoan(bool activeOnly = false)
 	{
-		var loanList = activeOnly
-			? loanManagementService.GetAllLoans(LoanFilter.Active)
-			: loanManagementService.GetAllLoans(LoanFilter.All);
+		var loanList = activeOnly ? _loans.GetAllLoans(LoanFilter.Active) : _loans.GetAllLoans(LoanFilter.All);
 
 		if (loanList.Count == 0)
 		{
@@ -163,7 +175,7 @@ public static class LoanMenu
 		while (true)
 		{
 			Console.Clear();
-			var selectedId = MenuHelper.DisplayMenu("SEARCHING LOAN MENU", menuService.GetChildren("loans.search"),
+			var selectedId = MenuHelper.DisplayMenu("SEARCHING LOAN MENU", _menu.GetChildren("loans.search"),
 				Messages.SearchMenuQuestion);
 			if (selectedId is null) return;
 
@@ -172,10 +184,9 @@ public static class LoanMenu
 				case "loans.search.title":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(
-						criteria => criteria.BookTitle = ConsoleHelper.GetValidName("Enter a book title to search",
-							ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength), activeOnly,
-						loanManagementService, session);
+					SearchLoanAndDisplay(criteria => criteria.BookTitle = ConsoleHelper.GetValidName(
+						"Enter a book title to search", ValidationConstants.MinBookNameLength,
+						ValidationConstants.MaxBookNameLength), activeOnly);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -183,8 +194,8 @@ public static class LoanMenu
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						criteria => criteria.ISBN = ConsoleHelper.ReadString("Enter a book ISBN to search"), activeOnly,
-						loanManagementService, session);
+						criteria => criteria.ISBN = ConsoleHelper.ReadString("Enter a book ISBN to search"),
+						activeOnly);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -201,7 +212,7 @@ public static class LoanMenu
 						var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 						criteria.UserFirstName = parts[0];
 						if (parts.Length > 1) criteria.UserLastName = parts[1];
-					}, activeOnly, loanManagementService, session);
+					}, activeOnly);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -210,8 +221,7 @@ public static class LoanMenu
 					Console.Clear();
 					SearchLoanAndDisplay(
 						criteria => criteria.NationalCode =
-							ConsoleHelper.GetValidNationalCode("Enter a member national code to search"), activeOnly,
-						loanManagementService, session);
+							ConsoleHelper.GetValidNationalCode("Enter a member national code to search"), activeOnly);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -219,8 +229,7 @@ public static class LoanMenu
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						criteria => criteria.Status = ConsoleHelper.ReadLoanStatus("Enter loan status"), activeOnly,
-						loanManagementService, session);
+						criteria => criteria.Status = ConsoleHelper.ReadLoanStatus("Enter loan status"), activeOnly);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -234,15 +243,14 @@ public static class LoanMenu
 	}
 
 
-	private static void SearchLoanAndDisplay(Action<LoanSearchCriteria> configureCriteria, bool activeOnly,
-		ILoanManagementService loanManagementService, ICurrentUserSession session)
+	private void SearchLoanAndDisplay(Action<LoanSearchCriteria> configureCriteria, bool activeOnly)
 	{
 		var criteria = new LoanSearchCriteria();
 		configureCriteria(criteria);
 
 		var filter = activeOnly ? LoanFilter.Active : LoanFilter.All;
 
-		var results = loanManagementService.SearchLoan(criteria, session, filter);
+		var results = _loans.SearchLoan(criteria, _session, filter);
 		DisplayLoanResults(results);
 	}
 
@@ -261,37 +269,34 @@ public static class LoanMenu
 	}
 
 
-	private static void ViewLoans(ILoanManagementService loanManagementService, IMenuService menuService,
-		IUserManagementService userManagementService, IBookManagementService bookManagementService,
-		ICurrentUserSession session)
+	private void ViewLoans()
 	{
 		while (true)
 		{
 			ConsoleHelper.ClearConsole();
-			switch (ShowViewLoanMenu(menuService))
+			switch (ShowViewLoanMenu())
 			{
 				case "loans.view.own":
 				{
-					BrowseMyLoans(loanManagementService, session, menuService);
+					BrowseMyLoans();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.view.by-user":
 				{
-					BrowseLoansByUser(loanManagementService, userManagementService, session, menuService);
+					BrowseLoansByUser();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.view.by-book":
 				{
-					BrowseLoansByBook(loanManagementService, bookManagementService, session, menuService);
+					BrowseLoansByBook();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.view.full":
 				{
-					DisplayLoans(loanManagementService.GetAllLoans(LoanFilter.All),
-						Messages.NotAvailableLoanHistory);
+					DisplayLoans(_loans.GetAllLoans(LoanFilter.All), Messages.NotAvailableLoanHistory);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -305,12 +310,11 @@ public static class LoanMenu
 	}
 
 
-	private static string? ShowViewLoanMenu(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("VIEW LOAN MENU", menuService.GetChildren("loans.view"));
+	private string? ShowViewLoanMenu() => MenuHelper.DisplayMenu("VIEW LOAN MENU", _menu.GetChildren("loans.view"));
 
 
-	private static LoanFilter? PickLoanFilter(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("LOAN FILTER", menuService.GetChildren("loans.filter")) switch
+	private LoanFilter? PickLoanFilter() =>
+		MenuHelper.DisplayMenu("LOAN FILTER", _menu.GetChildren("loans.filter")) switch
 		{
 			"loans.filter.active" => LoanFilter.Active,
 			"loans.filter.overdue" => LoanFilter.Overdue,
@@ -319,13 +323,12 @@ public static class LoanMenu
 		};
 
 
-	private static void BrowseMyLoans(ILoanManagementService loanManagementService, ICurrentUserSession session,
-		IMenuService menuService)
+	private void BrowseMyLoans()
 	{
-		var filter = PickLoanFilter(menuService);
+		var filter = PickLoanFilter();
 		if (filter is null) return;
 
-		DisplayLoans(loanManagementService.GetMyLoans(session, filter.Value),
+		DisplayLoans(_loans.GetMyLoans(_session, filter.Value),
 			filter.Value switch
 			{
 				LoanFilter.Active => Messages.NoActiveLoans,
@@ -335,33 +338,31 @@ public static class LoanMenu
 	}
 
 
-	private static void BrowseLoansByUser(ILoanManagementService loanManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+	private void BrowseLoansByUser()
 	{
-		var user = MenuHelper.SelectUser(userManagementService.GetAllUsers(),
+		var user = MenuHelper.SelectUser(_users.GetAllUsers(),
 			users => UserPrinter.PrintTable(users));
 		if (user is null) return;
 
-		var filter = PickLoanFilter(menuService);
+		var filter = PickLoanFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayLoans(loanManagementService.GetLoansByUser(user.Id, session, filter.Value),
+		DisplayLoans(_loans.GetLoansByUser(user.Id, _session, filter.Value),
 			Messages.NotAvailableLoan);
 	}
 
 
-	private static void BrowseLoansByBook(ILoanManagementService loanManagementService,
-		IBookManagementService bookManagementService, ICurrentUserSession session, IMenuService menuService)
+	private void BrowseLoansByBook()
 	{
-		var book = MenuHelper.SelectBook(bookManagementService.GetAllBooks(), "Books List");
+		var book = MenuHelper.SelectBook(_book.GetAllBooks(), "Books List");
 		if (book is null) return;
 
-		var filter = PickLoanFilter(menuService);
+		var filter = PickLoanFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayLoans(loanManagementService.GetLoanByBook(book.Id, session, filter.Value),
+		DisplayLoans(_loans.GetLoanByBook(book.Id, _session, filter.Value),
 			Messages.NotAvailableLoan);
 	}
 
