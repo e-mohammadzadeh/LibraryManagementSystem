@@ -16,10 +16,13 @@ public sealed class FineMenu
 	private readonly ILibraryStatisticsService _statistics;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
+	private readonly FinePrinter _finePrinter;
+	private readonly UserPrinter _userPrinter;
 
 
 	public FineMenu(IFineManagementService fines, IUserManagementService users, ICurrentUserSession session,
-		ILibraryStatisticsService statistics, IAuthorizationService authorization, IMenuService menu)
+		ILibraryStatisticsService statistics, IAuthorizationService authorization, IMenuService menu,
+		FinePrinter finePrinter, UserPrinter userPrinter)
 	{
 		_fines = fines;
 		_users = users;
@@ -27,6 +30,8 @@ public sealed class FineMenu
 		_statistics = statistics;
 		_authorization = authorization;
 		_menu = menu;
+		_finePrinter = finePrinter;
+		_userPrinter = userPrinter;
 	}
 
 
@@ -86,7 +91,7 @@ public sealed class FineMenu
 		}
 
 		Console.Clear();
-		FinePrinter.PrintTable(unpaidFines);
+		_finePrinter.PrintTable(unpaidFines);
 
 		var selection = ConsoleHelper.ReadInt(Messages.FineNumberForPay, 1, unpaidFines.Count);
 		if (selection is null) return;
@@ -112,7 +117,7 @@ public sealed class FineMenu
 		}
 
 		Console.Clear();
-		FinePrinter.PrintTable(unpaidFines);
+		_finePrinter.PrintTable(unpaidFines);
 
 		var selection = ConsoleHelper.ReadInt(Messages.FineNumberForWaive, 1, unpaidFines.Count);
 		if (selection is null) return;
@@ -179,7 +184,7 @@ public sealed class FineMenu
 		};
 
 
-	private  void BrowseMyFines()
+	private void BrowseMyFines()
 	{
 		var filter = PickFineFilter();
 		if (filter is null) return;
@@ -193,7 +198,7 @@ public sealed class FineMenu
 	private void BrowseFinesByUser()
 	{
 		var user = MenuHelper.SelectUser(_users.GetAllUsers(),
-			users => UserPrinter.PrintTable(users));
+			users => _userPrinter.PrintTable(users));
 		if (user is null) return;
 
 		var filter = PickFineFilter();
@@ -214,7 +219,7 @@ public sealed class FineMenu
 	}
 
 
-	private static void DisplayFines(IReadOnlyList<FineDto> fines, string emptyMessage)
+	private void DisplayFines(IReadOnlyList<FineDto> fines, string emptyMessage)
 	{
 		if (fines.Count == 0)
 		{
@@ -223,6 +228,6 @@ public sealed class FineMenu
 		}
 
 		Console.Clear();
-		FinePrinter.PrintTable(fines);
+		_finePrinter.PrintTable(fines);
 	}
 }

@@ -55,7 +55,7 @@ public sealed class BookPrinter : EntityPrinter<BookDto, BookViewMode>
 			: [b.AvailableCopies > 0 ? "Available" : "Not available"])
 	];
 
-	public static void PrintLoanHistory(IReadOnlyList<LoanDto> loans, LoanPrinter loanPrinter)
+	public void PrintLoanHistory(IReadOnlyList<LoanDto> loans, LoanPrinter loanPrinter)
 	{
 		if (loans.Count == 0)
 		{

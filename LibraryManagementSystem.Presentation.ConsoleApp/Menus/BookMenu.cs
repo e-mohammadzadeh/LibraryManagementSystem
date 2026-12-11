@@ -24,11 +24,13 @@ public sealed class BookMenu
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
 	private readonly BookPrinter _bookPrinter;
+	private readonly LoanPrinter _loanPrinter;
 
 
 	public BookMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
 		IBookManagementService books, ILoanManagementService loans, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, BookPrinter bookPrinter)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, BookPrinter bookPrinter,
+		LoanPrinter loanPrinter)
 	{
 		_authors = authors;
 		_translators = translators;
@@ -39,6 +41,7 @@ public sealed class BookMenu
 		_authorization = authorization;
 		_menu = menu;
 		_bookPrinter = bookPrinter;
+		_loanPrinter = loanPrinter;
 	}
 
 
@@ -246,7 +249,7 @@ public sealed class BookMenu
 		while (true)
 		{
 			ConsoleHelper.ClearConsole();
-			BookPrinter.PrintDetails(desiredBook);
+			_bookPrinter.PrintDetails(desiredBook);
 			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", _menu.GetChildren("books.edit"),
 				Messages.EditMenuQuestion);
 			switch (selectedItem)
@@ -421,7 +424,9 @@ public sealed class BookMenu
 	private BookDto? SelectExistingBook(string title)
 	{
 		var bookList = _books.GetAllBooks();
-		if (bookList.Count is not 0) return MenuHelper.SelectBook(bookList, list => _bookPrinter.PrintTable(list, BookViewMode.PublicCatalog, title: title));
+		if (bookList.Count is not 0)
+			return MenuHelper.SelectBook(bookList,
+				list => _bookPrinter.PrintTable(list, ResolveBookViewMode(), title: title));
 
 		ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
 		return null;
@@ -620,7 +625,7 @@ public sealed class BookMenu
 		var desiredBook = SelectExistingBook("REMOVING BOOK MENU");
 		if (desiredBook is null) return;
 
-		BookPrinter.PrintDetails(desiredBook);
+		_bookPrinter.PrintDetails(desiredBook);
 		var choice =
 			ConsoleHelper.ReadYesNo(string.Format(Messages.BookRemoveConfirmation, desiredBook.Title));
 
@@ -752,7 +757,7 @@ public sealed class BookMenu
 			return;
 		}
 
-		BookPrinter.PrintTable(result, _authorization, "Search Result");
+		_bookPrinter.PrintTable(result, ResolveBookViewMode(), "Search Result");
 	}
 
 
@@ -830,7 +835,7 @@ public sealed class BookMenu
 		MenuHelper.SortByMenu<BookSortField, BookDto>(_menu, "books.sort", "SORT BOOKS", TryMapBookSortField,
 			_books.GetAllBooks,
 			display: (books, description) =>
-				BookPrinter.PrintTable(books, _authorization, $"Sorted Books - {description}"),
+				_bookPrinter.PrintTable(books, ResolveBookViewMode(), $"Sorted Books - {description}"),
 			Messages.NotAvailableBook, "Book", "books.sort.back");
 
 
@@ -892,7 +897,7 @@ public sealed class BookMenu
 					if (books.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
 					else
-						BookPrinter.PrintTable(books, _authorization, "All Books");
+						_bookPrinter.PrintTable(books, ResolveBookViewMode(), "All Books");
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -903,7 +908,7 @@ public sealed class BookMenu
 					if (removedBooks.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableRemovedBook);
 					else
-						BookPrinter.PrintTable(removedBooks);
+						_bookPrinter.PrintTable(removedBooks);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -924,16 +929,22 @@ public sealed class BookMenu
 	{
 		var desiredBook = SelectExistingBook("Book Details");
 		if (desiredBook is null) return;
-		BookPrinter.PrintDetails(desiredBook);
+		_bookPrinter.PrintDetails(desiredBook);
 
 		if (_session.IsMember)
 		{
 			var ownLoans = _loans.GetOwnLoansByBook(desiredBook.Id, _session);
-			BookPrinter.PrintLoanHistory(ownLoans);
+			_bookPrinter.PrintLoanHistory(ownLoans, _loanPrinter);
 			return;
 		}
 
 		var loans = _loans.GetLoanByBook(desiredBook.Id, _session, LoanFilter.Active);
-		BookPrinter.PrintLoanHistory(loans);
+		_bookPrinter.PrintLoanHistory(loans, _loanPrinter);
 	}
+
+
+	private BookViewMode ResolveBookViewMode() =>
+		_authorization.HasAnyPermission(Permission.ViewBookDetails, Permission.AddBook, Permission.EditBook)
+			? BookViewMode.StaffCatalog
+			: BookViewMode.PublicCatalog;
 }

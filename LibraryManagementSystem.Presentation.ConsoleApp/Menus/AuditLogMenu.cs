@@ -13,17 +13,18 @@ public sealed class AuditLogMenu
 	private readonly IAuthorizationService _authorization;
 	private readonly ICurrentUserSession _session;
 	private readonly ILibraryStatisticsService _statistics;
+	private readonly AuditLogPrinter _auditLogPrinter;
 
 
 	public AuditLogMenu(IAuditLogManagementService auditLogs, IMenuService menu, IAuthorizationService authorization,
-		ICurrentUserSession session,
-		ILibraryStatisticsService statistics)
+		ICurrentUserSession session, ILibraryStatisticsService statistics, AuditLogPrinter auditLogPrinter)
 	{
 		_auditLogs = auditLogs;
 		_menu = menu;
 		_authorization = authorization;
 		_session = session;
 		_statistics = statistics;
+		_auditLogPrinter = auditLogPrinter;
 	}
 
 
@@ -38,7 +39,7 @@ public sealed class AuditLogMenu
 				case "auditLog.view":
 				{
 					Console.Clear();
-					AuditLogPrinter.PrintTable(_auditLogs.GetAll());
+					_auditLogPrinter.PrintTable(_auditLogs.GetAll());
 					ConsoleHelper.Pause();
 					break;
 				}

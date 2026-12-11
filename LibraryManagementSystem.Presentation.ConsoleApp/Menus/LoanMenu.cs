@@ -18,11 +18,13 @@ public class LoanMenu
 	private readonly ICurrentUserSession _session;
 	private readonly ILibraryStatisticsService _statistics;
 	private readonly IMenuService _menu;
+	private readonly LoanPrinter _loanPrinter;
+	private readonly UserPrinter _userPrinter;
 
 
 	public LoanMenu(ILoanManagementService loans, IUserManagementService users, IBookManagementService books,
 		IAuthorizationService authorization, ICurrentUserSession session, ILibraryStatisticsService statistics,
-		IMenuService menu)
+		IMenuService menu, LoanPrinter loanPrinter, UserPrinter userPrinter)
 	{
 		_loans = loans;
 		_users = users;
@@ -31,6 +33,8 @@ public class LoanMenu
 		_session = session;
 		_statistics = statistics;
 		_menu = menu;
+		_loanPrinter = loanPrinter;
+		_userPrinter = userPrinter;
 	}
 
 
@@ -102,7 +106,7 @@ public class LoanMenu
 		}
 		else
 		{
-			user = MenuHelper.SelectUser(_users.GetAllUsers(), users => UserPrinter.PrintTable(users));
+			user = MenuHelper.SelectUser(_users.GetAllUsers(), users => _userPrinter.PrintTable(users));
 			if (user is null)
 			{
 				ConsoleHelper.ShowWarning(Messages.UserNotFound);
@@ -256,7 +260,7 @@ public class LoanMenu
 
 
 
-	private static void DisplayLoanResults(IReadOnlyList<LoanDto> results)
+	private void DisplayLoanResults(IReadOnlyList<LoanDto> results)
 	{
 		if (results.Count == 0)
 		{
@@ -265,7 +269,7 @@ public class LoanMenu
 		}
 
 		Console.Clear();
-		LoanPrinter.PrintTable(results);
+		_loanPrinter.PrintTable(results);
 	}
 
 
@@ -341,7 +345,7 @@ public class LoanMenu
 	private void BrowseLoansByUser()
 	{
 		var user = MenuHelper.SelectUser(_users.GetAllUsers(),
-			users => UserPrinter.PrintTable(users));
+			users => _userPrinter.PrintTable(users));
 		if (user is null) return;
 
 		var filter = PickLoanFilter();
@@ -367,7 +371,7 @@ public class LoanMenu
 	}
 
 
-	private static void DisplayLoans(IReadOnlyList<LoanDto> loans, string emptyMessage)
+	private void DisplayLoans(IReadOnlyList<LoanDto> loans, string emptyMessage)
 	{
 		if (loans.Count == 0)
 		{
@@ -376,6 +380,6 @@ public class LoanMenu
 		}
 
 		Console.Clear();
-		LoanPrinter.PrintTable(loans);
+		_loanPrinter.PrintTable(loans);
 	}
 }
