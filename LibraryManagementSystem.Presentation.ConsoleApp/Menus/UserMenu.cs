@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
@@ -7,7 +8,6 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
-using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
@@ -19,11 +19,11 @@ public sealed class UserMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
-
+	private readonly UserPrinter _userPrinter;
 
 
 	public UserMenu(IUserManagementService users, IRoleManagementService roles, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, UserPrinter userPrinter)
 	{
 		_users = users;
 		_roles = roles;
@@ -31,6 +31,7 @@ public sealed class UserMenu
 		_session = session;
 		_authorization = authorization;
 		_menu = menu;
+		_userPrinter = userPrinter;
 	}
 
 
@@ -181,7 +182,7 @@ public sealed class UserMenu
 		{
 			Console.WriteLine(new string('=', 36) + " EDITING USER MENU " + new string('=', 36));
 			desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
-				list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
+				list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
 				Messages.NotAvailableUser);
 			if (desiredUser is null) return;
 		}
@@ -310,7 +311,7 @@ public sealed class UserMenu
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING USER MENU " + new string('=', 36));
 		var desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
-			list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)), Messages.NotAvailableUser);
+			list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)), Messages.NotAvailableUser);
 		if (desiredUser is null) return;
 
 		// Block removing self
@@ -320,7 +321,7 @@ public sealed class UserMenu
 			return;
 		}
 
-		ContributorMenu.RemoveContributor(desiredUser, user => UserPrinter.PrintDetails(user),
+		ContributorMenu.RemoveContributor(desiredUser, user => _userPrinter.PrintDetails(user),
 			() => _users.RemoveUser(desiredUser.Id, _session));
 	}
 
@@ -353,28 +354,28 @@ public sealed class UserMenu
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchName,
 						term => _users.SearchUser(term, UserSearchField.FullName),
-						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
+						u => _userPrinter.PrintTable(u, UserViewMode.Full), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.national-code":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchNationalCode,
 						term => _users.SearchUser(term, UserSearchField.NationalCode),
-						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
+						u => _userPrinter.PrintTable(u, UserViewMode.Full), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.email":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchEmail,
 						term => _users.SearchUser(term, UserSearchField.Email),
-						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
+						u => _userPrinter.PrintTable(u, UserViewMode.Full), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.phone-number":
 				{
 					ContributorMenu.SearchAndDisplay(Messages.SearchPhoneNumber,
 						term => _users.SearchUser(term, UserSearchField.PhoneNumber),
-						u => UserPrinter.PrintFullTable(u), Messages.NotUserMatched);
+						u => _userPrinter.PrintTable(u, UserViewMode.Full), Messages.NotUserMatched);
 					break;
 				}
 				case "users.search.role":
@@ -404,7 +405,7 @@ public sealed class UserMenu
 	}
 
 
-	private static void DisplayUserResults(IReadOnlyList<UserDto> result)
+	private void DisplayUserResults(IReadOnlyList<UserDto> result)
 	{
 		if (result.Count == 0)
 		{
@@ -412,14 +413,14 @@ public sealed class UserMenu
 			return;
 		}
 
-		UserPrinter.PrintFullTable(result);
+		_userPrinter.PrintTable(result, UserViewMode.Full);
 	}
 
 
 	private void SortUsers() =>
 		MenuHelper.SortByMenu<UserSortField, UserDto>(_menu, "users.sort", "SORT USERS", TryMapUserSortField,
 			_users.GetAllUsers,
-			(users, description) => UserPrinter.PrintFullTable(users, $"Sorted Users - {description}"),
+			(users, description) => _userPrinter.PrintTable(users, UserViewMode.Full, $"Sorted Users - {description}"),
 			Messages.NotAvailableUser, "User", "users.sort.back");
 
 
@@ -481,7 +482,7 @@ public sealed class UserMenu
 						break;
 					}
 
-					UserPrinter.PrintDetails(userDto, "My Details");
+					_userPrinter.PrintDetails(userDto, "My Details");
 					if (userDto.ShouldRemove) ConsoleHelper.ShowError(Messages.AccountScheduledForRemoval);
 					ConsoleHelper.Pause();
 					break;
@@ -490,10 +491,10 @@ public sealed class UserMenu
 				{
 					Console.Clear();
 					var userDto = MenuHelper.SelectExisting(_users.GetAllUsers(),
-						list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
+						list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
 						Messages.NotAvailableUser);
 					if (userDto is null) break;
-					UserPrinter.PrintDetails(userDto);
+					_userPrinter.PrintDetails(userDto);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -504,7 +505,7 @@ public sealed class UserMenu
 					if (users.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableUser);
 					else
-						UserPrinter.PrintFullTable(users);
+						_userPrinter.PrintTable(users, UserViewMode.Full);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -515,7 +516,7 @@ public sealed class UserMenu
 					if (removedUsers.Count is 0)
 						ConsoleHelper.ShowWarning(Messages.NotAvailableRemovedUser);
 					else
-						UserPrinter.PrintFullTable(removedUsers);
+						_userPrinter.PrintTable(removedUsers, UserViewMode.Full);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -559,7 +560,7 @@ public sealed class UserMenu
 		}
 
 		var selectedUser = MenuHelper.SelectExisting(renewableUsers,
-			list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTableForRenewingMembership(users)),
+			list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users, UserViewMode.Membership)),
 			Messages.NotAvailableUser);
 		if (selectedUser is null) return;
 
@@ -593,7 +594,7 @@ public sealed class UserMenu
 			{
 				Console.Clear();
 				var user = MenuHelper.SelectExisting(_users.GetAllUsers(),
-					list => MenuHelper.SelectUser(list, users => UserPrinter.PrintTable(users)),
+					list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
 					Messages.NotAvailableUser);
 				if (user is null) return;
 				if (user.ShouldRemove)

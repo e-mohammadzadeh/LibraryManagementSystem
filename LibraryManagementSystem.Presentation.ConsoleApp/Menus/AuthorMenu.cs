@@ -119,7 +119,7 @@ public sealed class AuthorMenu
 		if (desiredAuthor is null) return;
 
 		ContributorMenu.EditContributor(desiredAuthor, "Author", "authors", _menu,
-			_authors.UpdateAuthor, _session.CurrentUser.Id);
+			_authors.UpdateAuthor, _session.CurrentUser.Id, _contributorPrinter);
 	}
 
 
@@ -144,7 +144,7 @@ public sealed class AuthorMenu
 
 	private void SearchAuthor() =>
 		ContributorMenu.SearchContributor(_authors.GetAllAuthors(), "Author", "authors", _menu,
-			_session, _authors.SearchAuthor, Messages.NotAuthorMatched);
+			_session, _authors.SearchAuthor, Messages.NotAuthorMatched, _contributorPrinter);
 
 
 	private void SortAuthors() =>
@@ -212,7 +212,7 @@ public sealed class AuthorMenu
 				MenuHelper.SelectExisting(_authors.GetAllAuthors(),
 					a => MenuHelper.SelectAuthor(a, list => _contributorPrinter.PrintTable(list, contributorMode)),
 					Messages.NotAvailableAuthor),
-			ViewBooksByAuthor, _session);
+			ViewBooksByAuthor, _session, _contributorPrinter);
 	}
 
 

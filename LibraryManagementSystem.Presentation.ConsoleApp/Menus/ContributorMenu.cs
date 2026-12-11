@@ -79,12 +79,12 @@ public abstract class ContributorMenu
 
 	public static void EditContributor(ContributorDto contributor, string menuTitle, string menuIdPrefix,
 		IMenuService menuService, Func<ContributorDto, Guid?, ServiceResult<ContributorDto>> updateContributor,
-		Guid updatedBy)
+		Guid updatedBy, ContributorPrinter contributorPrinter)
 	{
 		while (true)
 		{
 			Console.Clear();
-			ContributorPrinter.PrintDetails(contributor, menuTitle);
+			contributorPrinter.PrintDetails(contributor, menuTitle);
 
 			var selectedItem = MenuHelper.DisplayMenu(menuTitle, menuService.GetChildren($"{menuIdPrefix}.edit"),
 				Messages.EditMenuQuestion);
@@ -223,7 +223,8 @@ public abstract class ContributorMenu
 
 	public static void SearchContributor(IReadOnlyList<ContributorDto> contributors, string contributorName,
 		string menuIdPrefix, IMenuService menuService, ICurrentUserSession session,
-		Func<string, ContributorSearchField, IReadOnlyList<ContributorDto>> searchContributor, string notMatchedMessage)
+		Func<string, ContributorSearchField, IReadOnlyList<ContributorDto>> searchContributor, string notMatchedMessage,
+		ContributorPrinter contributorPrinter)
 	{
 		if (contributors.Count == 0)
 		{
@@ -233,9 +234,9 @@ public abstract class ContributorMenu
 			return;
 		}
 
-		Action<IReadOnlyList<ContributorDto>> printer = session.IsMember
-			? results => ContributorPrinter.PrintTable(results, "Search Result")
-			: results => ContributorPrinter.PrintFullTable(results, "Search Result");
+		var searchMode = session.IsMember ? ContributorViewMode.Summary : ContributorViewMode.Full;
+		Action<IReadOnlyList<ContributorDto>> printer = results =>
+			contributorPrinter.PrintTable(results, searchMode, "Search Result");
 
 		while (true)
 		{
@@ -302,7 +303,7 @@ public abstract class ContributorMenu
 		string unavailableMessage, string unavailableRemovedMessage, IMenuService menuService,
 		Func<IReadOnlyList<ContributorDto>> getAllContributors,
 		Func<IReadOnlyList<ContributorDto>> getRemovedContributors, Func<ContributorDto?> selectContributor,
-		Action viewBooks, ICurrentUserSession session)
+		Action viewBooks, ICurrentUserSession session, ContributorPrinter contributorPrinter)
 	{
 		var contributorNameLower = contributorName.ToLowerInvariant();
 		var pluralName = $"{contributorNameLower}s";
@@ -328,7 +329,8 @@ public abstract class ContributorMenu
 				{
 					Console.Clear();
 					var contributor = selectContributor();
-					if (contributor is not null) ContributorPrinter.PrintDetails(contributor);
+					if (contributor is not null)
+						contributorPrinter.PrintDetails(contributor);
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -347,10 +349,11 @@ public abstract class ContributorMenu
 					var contributors = getAllContributors();
 					if (contributors.Count == 0)
 						ConsoleHelper.ShowWarning(unavailableMessage);
-					else if (session.IsMember)
-						ContributorPrinter.PrintTable(contributors);
 					else
-						ContributorPrinter.PrintFullTable(contributors);
+					{
+						var mode = session.IsMember ? ContributorViewMode.Summary : ContributorViewMode.Full;
+						contributorPrinter.PrintTable(contributors, mode);
+					}
 
 					ConsoleHelper.Pause();
 					break;
@@ -363,7 +366,7 @@ public abstract class ContributorMenu
 					if (removedContributors.Count == 0)
 						ConsoleHelper.ShowWarning(unavailableRemovedMessage);
 					else
-						ContributorPrinter.PrintFullTable(removedContributors);
+						contributorPrinter.PrintTable(removedContributors, ContributorViewMode.Full);
 
 					ConsoleHelper.Pause();
 					break;

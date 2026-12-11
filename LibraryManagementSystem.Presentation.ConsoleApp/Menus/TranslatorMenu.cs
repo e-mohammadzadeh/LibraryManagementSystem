@@ -120,7 +120,7 @@ public class TranslatorMenu
 		if (desiredTranslator is null) return;
 
 		ContributorMenu.EditContributor(desiredTranslator, "Translator", "translators", _menu,
-			_translators.UpdateTranslator, _session.CurrentUser.Id);
+			_translators.UpdateTranslator, _session.CurrentUser.Id, _contributorPrinter);
 	}
 
 
@@ -143,7 +143,7 @@ public class TranslatorMenu
 
 	private void SearchTranslator() =>
 		ContributorMenu.SearchContributor(_translators.GetAllTranslators(), "Translator", "translators",
-			_menu, _session, _translators.SearchTranslator, Messages.NotTranslatorMatched);
+			_menu, _session, _translators.SearchTranslator, Messages.NotTranslatorMatched, _contributorPrinter);
 
 
 
@@ -204,7 +204,7 @@ public class TranslatorMenu
 			() => _translators.GetAllTranslators(), _translators.GetRemovedTranslators, () =>
 				MenuHelper.SelectExisting(_translators.GetAllTranslators(),
 					t => MenuHelper.SelectTranslator(t, list => _contributorPrinter.PrintTable(list, contributorMode)),
-					Messages.NotAvailableTranslator), ViewBooksByTranslator, _session);
+					Messages.NotAvailableTranslator), ViewBooksByTranslator, _session, _contributorPrinter);
 	}
 
 
