@@ -48,7 +48,7 @@ public static class MenuHelper
 
 
 	public static ContributorDto? SelectAuthor(IReadOnlyList<ContributorDto> authorsList,
-		IAuthorizationService authorization)
+		Action<IReadOnlyList<ContributorDto>> printTable)
 	{
 		if (authorsList.Count == 0)
 		{
@@ -56,14 +56,9 @@ public static class MenuHelper
 			return null;
 		}
 
-		Action<IReadOnlyList<ContributorDto>> printer =
-			authorization.HasPermission(Permission.ViewContributorDetails)
-				? author => ContributorPrinter.PrintFullTable(author)
-				: author => ContributorPrinter.PrintTable(author);
 		while (true)
 		{
-			printer(authorsList);
-			// TODO	Max parameter has some logical issues when authors are removed and new authors are added.
+			printTable(authorsList);
 			var desiredAuthorId =
 				ConsoleHelper.ReadInt("Enter the number of the author you wish", 1, authorsList.Count);
 			return desiredAuthorId is null ? null : authorsList[desiredAuthorId.Value - 1];
@@ -73,7 +68,7 @@ public static class MenuHelper
 
 
 	public static ContributorDto? SelectTranslator(IReadOnlyList<ContributorDto> translatorsList,
-		IAuthorizationService authorization)
+		Action<IReadOnlyList<ContributorDto>> printTable)
 	{
 		if (translatorsList.Count == 0)
 		{
@@ -81,15 +76,9 @@ public static class MenuHelper
 			return null;
 		}
 
-		Action<IReadOnlyList<ContributorDto>> printer =
-			authorization.HasAnyPermission(Permission.ViewContributorDetails, Permission.ViewAllContributors)
-				? translator => ContributorPrinter.PrintFullTable(translator)
-				: translator => ContributorPrinter.PrintTable(translator);
-
 		while (true)
 		{
-			printer(translatorsList);
-			// TODO	Max parameter has some logical issues when authors are removed and new authors are added.
+			printTable(translatorsList);
 			var desiredTranslatorId =
 				ConsoleHelper.ReadInt(Messages.SelectTranslatorQuestion, 1, translatorsList.Count);
 			return desiredTranslatorId is null ? null : translatorsList[desiredTranslatorId.Value - 1];
@@ -97,7 +86,7 @@ public static class MenuHelper
 	}
 
 
-	public static BookDto? SelectBook(IReadOnlyList<BookDto> booksList, string title)
+	public static BookDto? SelectBook(IReadOnlyList<BookDto> booksList, Action<IReadOnlyList<BookDto>> printTable)
 	{
 		if (booksList.Count == 0)
 		{
@@ -107,9 +96,8 @@ public static class MenuHelper
 
 		while (true)
 		{
-			BookPrinter.PrintTable(booksList, authorization: null, title);
+			printTable(booksList);
 			var desiredId = ConsoleHelper.ReadInt(Messages.SelectBookQuestion, 1, booksList.Count);
-
 			return desiredId is null ? null : booksList[desiredId.Value - 1];
 		}
 	}
@@ -161,7 +149,8 @@ public static class MenuHelper
 
 
 	public static LoanDto? SelectActiveLoan(ILoanManagementService loanManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session, string purpose)
+		IUserManagementService userManagementService, ICurrentUserSession session, UserPrinter userPrinter,
+		LoanPrinter loanPrinter, string purpose)
 	{
 		Guid userId;
 		if (session.IsMember)
@@ -169,7 +158,8 @@ public static class MenuHelper
 		else
 		{
 			var user = SelectUser(userManagementService.GetAllUsers(),
-				users => UserPrinter.PrintTable(users));
+				users => userPrinter.PrintTable(users, UserViewMode.Summary));
+
 			if (user is null)
 			{
 				ConsoleHelper.ShowWarning(Messages.UserNotFound);
@@ -187,7 +177,7 @@ public static class MenuHelper
 		}
 
 		Console.Clear();
-		LoanPrinter.PrintTable(loans);
+		loanPrinter.PrintTable(loans);
 		var selection = ConsoleHelper.ReadInt($"Enter loan id to {purpose}", 1, loans.Count);
 		return selection is null ? null : loans[selection.Value - 1];
 	}

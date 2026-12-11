@@ -16,16 +16,21 @@ public sealed class AuthorMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
+	private readonly ContributorPrinter _contributorPrinter;
+	private readonly BookPrinter _bookPrinter;
 
 
 	public AuthorMenu(IAuthorManagementService authors, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu,
+		ContributorPrinter contributorPrinter, BookPrinter bookPrinter)
 	{
 		_authors = authors;
 		_statistics = statistics;
 		_session = session;
 		_authorization = authorization;
 		_menu = menu;
+		_contributorPrinter = contributorPrinter;
+		_bookPrinter = bookPrinter;
 	}
 
 
@@ -103,8 +108,14 @@ public sealed class AuthorMenu
 	private void EditAuthor()
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING AUTHOR MENU " + new string('=', 36));
+
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
+			author => MenuHelper.SelectAuthor(author, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;
 
 		ContributorMenu.EditContributor(desiredAuthor, "Author", "authors", _menu,
@@ -115,11 +126,19 @@ public sealed class AuthorMenu
 	private void RemoveAuthor()
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING AUTHOR MENU " + new string('=', 36));
-		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
 
-		ContributorMenu.RemoveContributor(desiredAuthor, x => ContributorPrinter.PrintDetails(x, "Remove"),
-			() => _authors.RemoveAuthor(desiredAuthor!.Id, _session.CurrentUser.Id));
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
+		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
+			author => MenuHelper.SelectAuthor(author, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableAuthor);
+
+		if (desiredAuthor is null) return;
+
+		ContributorMenu.RemoveContributor(desiredAuthor, x => _contributorPrinter.PrintDetails(x, "Remove"),
+			() => _authors.RemoveAuthor(desiredAuthor.Id, _session.CurrentUser.Id));
 	}
 
 
@@ -138,10 +157,11 @@ public sealed class AuthorMenu
 			display: (authors, description) =>
 			{
 				var title = $"Sorted Authors - {description}";
-				if (_authorization.HasPermission(Permission.FullSortContributor))
-					ContributorPrinter.PrintFullTable(authors, title);
-				else
-					ContributorPrinter.PrintTable(authors, title);
+				var mode = _authorization.HasPermission(Permission.FullSortContributor)
+					? ContributorViewMode.Full
+					: ContributorViewMode.Summary;
+
+				_contributorPrinter.PrintTable(authors, mode, title);
 			},
 			emptyMessage: Messages.NotAvailableAuthor,
 			entityNameForCancel: "Author",
@@ -181,18 +201,30 @@ public sealed class AuthorMenu
 	}
 
 
-	private void ViewAuthors() =>
+	private void ViewAuthors()
+	{
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		ContributorMenu.ViewContributors("Author", "authors", Messages.BackToAuthorMenu, Messages.NotAvailableAuthor,
 			Messages.NotAvailableRemovedAuthor, _menu, () => _authors.GetAllAuthors(), _authors.GetRemovedAuthors, () =>
 				MenuHelper.SelectExisting(_authors.GetAllAuthors(),
-					a => MenuHelper.SelectAuthor(a, _authorization), Messages.NotAvailableAuthor),
+					a => MenuHelper.SelectAuthor(a, list => _contributorPrinter.PrintTable(list, contributorMode)),
+					Messages.NotAvailableAuthor),
 			ViewBooksByAuthor, _session);
+	}
 
 
 	private void ViewBooksByAuthor()
 	{
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		var desiredAuthor = MenuHelper.SelectExisting(_authors.GetAllAuthors(),
-			author => MenuHelper.SelectAuthor(author, _authorization), Messages.NotAvailableAuthor);
+			author => MenuHelper.SelectAuthor(author, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableAuthor);
 		if (desiredAuthor is null) return;
 
 		var books = _authors.GetBooksByAuthor(desiredAuthor.Id);
@@ -202,6 +234,10 @@ public sealed class AuthorMenu
 			return;
 		}
 
-		BookPrinter.PrintTable(books, _authorization);
+		var bookMode = _session.IsMember
+			? BookViewMode.PublicCatalog
+			: BookViewMode.StaffCatalog;
+
+		_bookPrinter.PrintTable(books, bookMode);
 	}
 }

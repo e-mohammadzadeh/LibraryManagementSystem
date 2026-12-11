@@ -23,11 +23,12 @@ public sealed class BookMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
+	private readonly BookPrinter _bookPrinter;
 
 
 	public BookMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
 		IBookManagementService books, ILoanManagementService loans, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, BookPrinter bookPrinter)
 	{
 		_authors = authors;
 		_translators = translators;
@@ -37,6 +38,7 @@ public sealed class BookMenu
 		_session = session;
 		_authorization = authorization;
 		_menu = menu;
+		_bookPrinter = bookPrinter;
 	}
 
 
@@ -419,7 +421,7 @@ public sealed class BookMenu
 	private BookDto? SelectExistingBook(string title)
 	{
 		var bookList = _books.GetAllBooks();
-		if (bookList.Count is not 0) return MenuHelper.SelectBook(bookList, title);
+		if (bookList.Count is not 0) return MenuHelper.SelectBook(bookList, list => _bookPrinter.PrintTable(list, BookViewMode.PublicCatalog, title: title));
 
 		ConsoleHelper.ShowWarning(Messages.NotAvailableBook);
 		return null;
