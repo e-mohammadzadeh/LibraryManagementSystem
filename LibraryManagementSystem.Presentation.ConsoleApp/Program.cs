@@ -10,10 +10,12 @@ using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -175,13 +177,24 @@ public static class Program
 
 		services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
-
+		// ── Printers ─────────────────────────────────────────────
 		services.AddSingleton<UserPrinter>();
+		services.AddSingleton<IEntityPrinter<UserDto, UserViewMode>>(sp => sp.GetRequiredService<UserPrinter>());
+
 		services.AddSingleton<BookPrinter>();
+		services.AddSingleton<IEntityPrinter<BookDto, BookViewMode>>(sp => sp.GetRequiredService<BookPrinter>());
+
 		services.AddSingleton<ContributorPrinter>();
+		services.AddSingleton<IEntityPrinter<ContributorDto, ContributorViewMode>>(sp => sp.GetRequiredService<ContributorPrinter>());
+
 		services.AddSingleton<LoanPrinter>();
+		services.AddSingleton<IEntityPrinter<LoanDto, DefaultViewMode>>(sp => sp.GetRequiredService<LoanPrinter>());
+
 		services.AddSingleton<FinePrinter>();
+		services.AddSingleton<IEntityPrinter<FineDto, DefaultViewMode>>(sp => sp.GetRequiredService<FinePrinter>());
+
 		services.AddSingleton<AuditLogPrinter>();
+		services.AddSingleton<IEntityPrinter<AuditLogDto, DefaultViewMode>>(sp => sp.GetRequiredService<AuditLogPrinter>());
 
 		return services.BuildServiceProvider(new ServiceProviderOptions
 		{

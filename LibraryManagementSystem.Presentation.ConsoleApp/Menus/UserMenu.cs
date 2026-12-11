@@ -19,11 +19,12 @@ public sealed class UserMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
-	private readonly UserPrinter _userPrinter;
+	private readonly IEntityPrinter<UserDto, UserViewMode> _userPrinter;
 
 
 	public UserMenu(IUserManagementService users, IRoleManagementService roles, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, UserPrinter userPrinter)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu,
+		IEntityPrinter<UserDto, UserViewMode> userPrinter)
 	{
 		_users = users;
 		_roles = roles;

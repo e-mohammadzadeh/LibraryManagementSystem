@@ -7,6 +7,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
@@ -19,14 +20,15 @@ public class LoanMenu
 	private readonly ICurrentUserSession _session;
 	private readonly ILibraryStatisticsService _statistics;
 	private readonly IMenuService _menu;
-	private readonly LoanPrinter _loanPrinter;
-	private readonly UserPrinter _userPrinter;
-	private readonly BookPrinter _bookPrinter;
+	private readonly IEntityPrinter<LoanDto, DefaultViewMode> _loanPrinter;
+	private readonly IEntityPrinter<UserDto, UserViewMode> _userPrinter;
+	private readonly IEntityPrinter<BookDto, BookViewMode> _bookPrinter;
 
 
 	public LoanMenu(ILoanManagementService loans, IUserManagementService users, IBookManagementService books,
 		IAuthorizationService authorization, ICurrentUserSession session, ILibraryStatisticsService statistics,
-		IMenuService menu, LoanPrinter loanPrinter, UserPrinter userPrinter, BookPrinter bookPrinter)
+		IMenuService menu, IEntityPrinter<LoanDto, DefaultViewMode> loanPrinter,
+		IEntityPrinter<UserDto, UserViewMode> userPrinter, IEntityPrinter<BookDto, BookViewMode> bookPrinter)
 	{
 		_loans = loans;
 		_users = users;

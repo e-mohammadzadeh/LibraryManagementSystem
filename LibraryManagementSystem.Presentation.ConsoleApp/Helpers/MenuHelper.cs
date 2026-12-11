@@ -6,6 +6,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
@@ -148,8 +149,9 @@ public static class MenuHelper
 
 
 	public static LoanDto? SelectActiveLoan(ILoanManagementService loanManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session, UserPrinter userPrinter,
-		LoanPrinter loanPrinter, string purpose)
+		IUserManagementService userManagementService, ICurrentUserSession session,
+		IEntityPrinter<UserDto, UserViewMode> userPrinter, IEntityPrinter<LoanDto, DefaultViewMode> loanPrinter,
+		string purpose)
 	{
 		Guid userId;
 		if (session.IsMember)

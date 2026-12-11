@@ -79,7 +79,7 @@ public abstract class ContributorMenu
 
 	public static void EditContributor(ContributorDto contributor, string menuTitle, string menuIdPrefix,
 		IMenuService menuService, Func<ContributorDto, Guid?, ServiceResult<ContributorDto>> updateContributor,
-		Guid updatedBy, ContributorPrinter contributorPrinter)
+		Guid updatedBy, IEntityPrinter<ContributorDto, ContributorViewMode> contributorPrinter)
 	{
 		while (true)
 		{
@@ -224,7 +224,7 @@ public abstract class ContributorMenu
 	public static void SearchContributor(IReadOnlyList<ContributorDto> contributors, string contributorName,
 		string menuIdPrefix, IMenuService menuService, ICurrentUserSession session,
 		Func<string, ContributorSearchField, IReadOnlyList<ContributorDto>> searchContributor, string notMatchedMessage,
-		ContributorPrinter contributorPrinter)
+		IEntityPrinter<ContributorDto, ContributorViewMode> contributorPrinter)
 	{
 		if (contributors.Count == 0)
 		{
@@ -303,7 +303,8 @@ public abstract class ContributorMenu
 		string unavailableMessage, string unavailableRemovedMessage, IMenuService menuService,
 		Func<IReadOnlyList<ContributorDto>> getAllContributors,
 		Func<IReadOnlyList<ContributorDto>> getRemovedContributors, Func<ContributorDto?> selectContributor,
-		Action viewBooks, ICurrentUserSession session, ContributorPrinter contributorPrinter)
+		Action viewBooks, ICurrentUserSession session,
+		IEntityPrinter<ContributorDto, ContributorViewMode> contributorPrinter)
 	{
 		var contributorNameLower = contributorName.ToLowerInvariant();
 		var pluralName = $"{contributorNameLower}s";
@@ -329,8 +330,7 @@ public abstract class ContributorMenu
 				{
 					Console.Clear();
 					var contributor = selectContributor();
-					if (contributor is not null)
-						contributorPrinter.PrintDetails(contributor);
+					if (contributor is not null) contributorPrinter.PrintDetails(contributor);
 					ConsoleHelper.Pause();
 					break;
 				}

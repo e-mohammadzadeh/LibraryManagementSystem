@@ -5,6 +5,7 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
@@ -16,13 +17,13 @@ public sealed class FineMenu
 	private readonly ILibraryStatisticsService _statistics;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
-	private readonly FinePrinter _finePrinter;
-	private readonly UserPrinter _userPrinter;
+	private readonly IEntityPrinter<FineDto, DefaultViewMode> _finePrinter;
+	private readonly IEntityPrinter<UserDto, UserViewMode> _userPrinter;
 
 
 	public FineMenu(IFineManagementService fines, IUserManagementService users, ICurrentUserSession session,
 		ILibraryStatisticsService statistics, IAuthorizationService authorization, IMenuService menu,
-		FinePrinter finePrinter, UserPrinter userPrinter)
+		IEntityPrinter<FineDto, DefaultViewMode> finePrinter, IEntityPrinter<UserDto, UserViewMode> userPrinter)
 	{
 		_fines = fines;
 		_users = users;

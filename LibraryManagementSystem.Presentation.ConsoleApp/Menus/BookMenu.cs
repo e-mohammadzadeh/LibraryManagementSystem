@@ -10,6 +10,7 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
@@ -23,14 +24,14 @@ public sealed class BookMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
-	private readonly BookPrinter _bookPrinter;
-	private readonly LoanPrinter _loanPrinter;
+	private readonly IEntityPrinter<BookDto, BookViewMode> _bookPrinter;
+	private readonly IEntityPrinter<LoanDto, DefaultViewMode> _loanPrinter;
 
 
 	public BookMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
 		IBookManagementService books, ILoanManagementService loans, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu, BookPrinter bookPrinter,
-		LoanPrinter loanPrinter)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu,
+		IEntityPrinter<BookDto, BookViewMode> bookPrinter, IEntityPrinter<LoanDto, DefaultViewMode> loanPrinter)
 	{
 		_authors = authors;
 		_translators = translators;
@@ -931,15 +932,18 @@ public sealed class BookMenu
 		if (desiredBook is null) return;
 		_bookPrinter.PrintDetails(desiredBook);
 
-		if (_session.IsMember)
+		var loans = _session.IsMember
+			? _loans.GetOwnLoansByBook(desiredBook.Id, _session)
+			: _loans.GetLoanByBook(desiredBook.Id, _session, LoanFilter.Active);
+
+		if (loans.Count == 0)
 		{
-			var ownLoans = _loans.GetOwnLoansByBook(desiredBook.Id, _session);
-			_bookPrinter.PrintLoanHistory(ownLoans, _loanPrinter);
+			ConsoleHelper.ShowInfo(Messages.NoLoanHistoryForBook);
 			return;
 		}
 
-		var loans = _loans.GetLoanByBook(desiredBook.Id, _session, LoanFilter.Active);
-		_bookPrinter.PrintLoanHistory(loans, _loanPrinter);
+		Console.WriteLine($"\nLoan History ({loans.Count} loans):");
+		_loanPrinter.PrintTable(loans, clearConsole: false);
 	}
 
 

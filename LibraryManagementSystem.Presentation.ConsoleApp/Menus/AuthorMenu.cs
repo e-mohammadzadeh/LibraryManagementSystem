@@ -16,13 +16,14 @@ public sealed class AuthorMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
-	private readonly ContributorPrinter _contributorPrinter;
-	private readonly BookPrinter _bookPrinter;
+	private readonly IEntityPrinter<ContributorDto, ContributorViewMode> _contributorPrinter;
+	private readonly IEntityPrinter<BookDto, BookViewMode> _bookPrinter;
 
 
 	public AuthorMenu(IAuthorManagementService authors, ILibraryStatisticsService statistics,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu,
-		ContributorPrinter contributorPrinter, BookPrinter bookPrinter)
+		IEntityPrinter<ContributorDto, ContributorViewMode> contributorPrinter,
+		IEntityPrinter<BookDto, BookViewMode> bookPrinter)
 	{
 		_authors = authors;
 		_statistics = statistics;
