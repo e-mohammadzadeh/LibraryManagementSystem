@@ -103,6 +103,7 @@ public static class Program
 		services.AddScoped<UserMenu>();
 		services.AddScoped<LoanMenu>();
 		services.AddScoped<FineMenu>();
+		services.AddScoped<AuditLogMenu>();
 
 
 		// ── Database ─────────────────────────────────

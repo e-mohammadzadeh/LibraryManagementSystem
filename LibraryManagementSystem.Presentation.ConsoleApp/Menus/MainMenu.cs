@@ -8,18 +8,10 @@ namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
 public sealed class MainMenu
 {
-	private readonly IAuthorManagementService _authors;
-	private readonly ITranslatorManagementService _translators;
-	private readonly IUserManagementService _users;
-	private readonly IBookManagementService _books;
-	private readonly ILoanManagementService _loans;
-	private readonly IFineManagementService _fines;
 	private readonly IAuthenticationService _auth;
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly ILibraryStatisticsService _statistics;
-	private readonly IAuditLogManagementService _auditLog;
-	private readonly IRoleManagementService _roles;
 	private readonly IMenuService _menu;
 	private readonly AuthorMenu _authorMenu;
 	private readonly TranslatorMenu _translatorMenu;
@@ -27,26 +19,17 @@ public sealed class MainMenu
 	private readonly UserMenu _userMenu;
 	private readonly LoanMenu _loanMenu;
 	private readonly FineMenu _fineMenu;
+	private readonly AuditLogMenu _auditLogMenu;
 
-	public MainMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
-		IUserManagementService users, IBookManagementService books, ILoanManagementService loans,
-		IFineManagementService fines, IAuthenticationService auth, ICurrentUserSession session,
-		IAuthorizationService authorization, ILibraryStatisticsService statistics, IAuditLogManagementService auditLog,
-		IRoleManagementService roles, IMenuService menu, AuthorMenu authorMenu, TranslatorMenu translatorMenu,
-		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu, FineMenu fineMenu)
+
+	public MainMenu(IAuthenticationService auth, ICurrentUserSession session, IAuthorizationService authorization,
+		ILibraryStatisticsService statistics, IMenuService menu, AuthorMenu authorMenu, TranslatorMenu translatorMenu,
+		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu, FineMenu fineMenu, AuditLogMenu auditLogMenu)
 	{
-		_authors = authors;
-		_translators = translators;
-		_users = users;
-		_books = books;
-		_loans = loans;
-		_fines = fines;
 		_auth = auth;
 		_session = session;
 		_authorization = authorization;
 		_statistics = statistics;
-		_auditLog = auditLog;
-		_roles = roles;
 		_menu = menu;
 		_authorMenu = authorMenu;
 		_translatorMenu = translatorMenu;
@@ -54,6 +37,7 @@ public sealed class MainMenu
 		_userMenu = userMenu;
 		_loanMenu = loanMenu;
 		_fineMenu = fineMenu;
+		_auditLogMenu = auditLogMenu;
 	}
 
 
@@ -62,7 +46,7 @@ public sealed class MainMenu
 		while (true)
 		{
 			MenuHelper.PrintHeader(_authorization, _statistics, _session);
-			switch (MainMenuList(_menu))
+			switch (MainMenuList())
 			{
 				case "authors":
 				{
@@ -109,7 +93,7 @@ public sealed class MainMenu
 				case "auditLog":
 				{
 					Console.Clear();
-					AuditLogMenu.AuditLogMenuController(_auditLog, _menu, _authorization, _session, _statistics);
+					_auditLogMenu.Run();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -129,6 +113,5 @@ public sealed class MainMenu
 	}
 
 
-	private static string? MainMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("MAIN MENU", menuService.GetChildren("main"));
+	private string? MainMenuList() => MenuHelper.DisplayMenu("MAIN MENU", _menu.GetChildren("main"));
 }
