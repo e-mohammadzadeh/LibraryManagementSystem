@@ -1,40 +1,36 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
-public class AuditLogPrinter
+public sealed class AuditLogPrinter : EntityPrinter<AuditLogDto, DefaultViewMode>
 {
-	public static void PrintTable(IReadOnlyList<AuditLogDto> auditLogs, string title = "Audit Log List")
-	{
-		if (auditLogs.Count == 0)
-		{
-			ConsoleHelper.ShowWarning(Messages.NotAvailableAuditLog);
-			return;
-		}
+	protected override string EmptyMessage => Messages.NotAvailableAuditLog;
+	protected override bool UseWarningForEmpty => true;
 
-		var headers = new[] { "#", "Date & Time", "Performed By", "User ID", "Action", "Entity", "Entity ID", "Details" };
-		var rows = auditLogs.Select((log, index) =>
-			{
-				var details = string.IsNullOrWhiteSpace(log.Details)
-					? ["—"]
-					: ConsoleTable.WrapText(log.Details, 40);
 
-				return new[]
-				{
-					[(index + 1).ToString()],
-					[log.OccurredAt.ToString("yyyy-MM-dd HH:mm")],
-					ConsoleTable.WrapText(log.PerformedByName, 25),
-					[log.PerformedByUserId.ToString() ?? "N/A"],
-					ConsoleTable.WrapText(log.Action.ToString(), 20),
-					[log.EntityType],
-					[log.EntityId.ToString()],
-					details
-				};
-			})
-			.ToList();
+	protected override IReadOnlyList<DetailField<AuditLogDto>> GetDetailFields(AuditLogDto log) =>
+	[
+		new("Date & Time", l => DisplayFormat.DateTime(l.OccurredAt)),
+		new("Performed By", l => DisplayFormat.Text(l.PerformedByName, 25)),
+		new("User ID", l => [l.PerformedByUserId.ToString() ?? "N/A"]),
+		new("Action", l => DisplayFormat.Text(l.Action.ToString(), 20)),
+		new("Entity", l => [l.EntityType]),
+		new("Entity ID", l => [l.EntityId.ToString()]),
+		new("Details", l => DisplayFormat.Lines(l.Details))
+	];
 
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
+
+	protected override IReadOnlyList<TableColumn<AuditLogDto>> GetColumns(DefaultViewMode mode) =>
+	[
+		new("Date & Time", l => DisplayFormat.DateTime(l.OccurredAt)),
+		new("Performed By", l => DisplayFormat.Text(l.PerformedByName, 25)),
+		new("User ID", l => [l.PerformedByUserId.ToString() ?? "N/A"]),
+		new("Action", l => DisplayFormat.Text(l.Action.ToString(), 20)),
+		new("Entity", l => [l.EntityType]),
+		new("Entity ID", l => [l.EntityId.ToString()]),
+		new("Details", l => DisplayFormat.Text(l.Details, 40))
+	];
 }

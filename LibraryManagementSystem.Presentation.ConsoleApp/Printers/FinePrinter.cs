@@ -1,56 +1,39 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
-public static class FinePrinter
+public sealed class FinePrinter : EntityPrinter<FineDto, DefaultViewMode>
 {
-	public static void PrintDetails(FineDto fine)
-	{
-		Console.Clear();
-		var rows = new List<(string Label, string[] ValueLines)>
-		{
-			("Fine ID", [fine.Id.ToString()]),
-			("Loan ID", [fine.LoanId.ToString()[..8]]),
-			("User ID", [fine.UserId.ToString()[..8]]),
-			("User", [fine.UserFullName]),
-			("Book", [fine.BookName]),
-			("Overdue Days", [fine.OverdueDays.ToString()]),
-			("Amount", [fine.Money.ToString()]),
-			("Status", [fine.Status.ToString()]),
-			("Reason", string.IsNullOrWhiteSpace(fine.Reason) ? ["N/A"] : fine.Reason.Split('\n')),
-			("Created At", [fine.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [fine.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
-			("Paid At", [fine.PaidAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
-		};
-
-		ConsoleTable.PrintKeyValueTable("Fine Details", rows, labelWidth: 18, valueWidth: 55);
-	}
+	protected override string EmptyMessage => Messages.FineNotFound;
 
 
-	public static void PrintTable(IReadOnlyList<FineDto> fines)
-	{
-		if (fines.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.FineNotFound);
-			return;
-		}
+	protected override IReadOnlyList<DetailField<FineDto>> GetDetailFields(FineDto fine) =>
+	[
+		new("Fine ID", f => [f.Id.ToString()]),
+		new("Loan ID", f => [f.LoanId.ToString()[..8]]),
+		new("User ID", f => [f.UserId.ToString()[..8]]),
+		new("User", f => [f.UserFullName]),
+		new("Book", f => [f.BookName]),
+		new("Overdue Days", f => [f.OverdueDays.ToString()]),
+		new("Amount", f => [f.Money.ToString()]),
+		new("Status", f => [f.Status.ToString()]),
+		new("Reason", f => DisplayFormat.Lines(f.Reason, "N/A")),
+		new("Created At", f => DisplayFormat.DateTime(f.CreatedAt)),
+		new("Updated At", f => DisplayFormat.NullableDateTime(f.UpdatedAt)),
+		new("Paid At", f => DisplayFormat.NullableDateTime(f.PaidAt))
+	];
 
-		Console.Clear();
-		var headers = new[] { "#", "Loan ID", "User", "Book", "Amount", "Days", "Status" };
 
-		var rows = fines.Select((fine, index) => new[]
-		{
-			[(index + 1).ToString()],
-			[fine.LoanId.ToString()[..8]],
-			ConsoleTable.WrapText(fine.UserFullName, 28),
-			ConsoleTable.WrapText(fine.BookName, 35),
-			[fine.Money.ToString()],
-			[fine.OverdueDays.ToString()],
-			[fine.Status.ToString()]
-		}).ToList();
-
-		ConsoleTable.PrintTable("Fines List", headers, rows);
-	}
+	protected override IReadOnlyList<TableColumn<FineDto>> GetColumns(DefaultViewMode mode) =>
+	[
+		new("Loan ID", f => [f.LoanId.ToString()[..8]]),
+		new("User", f => DisplayFormat.Text(f.UserFullName, 28)),
+		new("Book", f => DisplayFormat.Text(f.BookName, 35)),
+		new("Amount", f => [f.Money.ToString()]),
+		new("Days", f => [f.OverdueDays.ToString()]),
+		new("Status", f => [f.Status.ToString()])
+	];
 }

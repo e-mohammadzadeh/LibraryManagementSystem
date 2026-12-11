@@ -1,56 +1,40 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
-public static class LoanPrinter
+public sealed class LoanPrinter : EntityPrinter<LoanDto, DefaultViewMode>
 {
-	public static void PrintDetails(LoanDto loan)
-	{
-		Console.Clear();
-		var rows = new List<(string Label, string[] ValueLines)>
-		{
-			("ID", [loan.Id.ToString()]),
-			("Book Name", [loan.BookName]),
-			("Book Id", [loan.BookId.ToString()]),
-			("User Name", [loan.UserName]),
-			("User Id", [loan.UserId.ToString()]),
-			("Borrow Date", [loan.BorrowDate.ToString("yyyy-MM-dd")]),
-			("Due Date", [loan.DueDate.ToString("yyyy-MM-dd")]),
-			("Return Date", [loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "N/A"]),
-			("Status", [loan.Status.ToString()]),
-			("Renewal Count", [loan.RenewalCount.ToString()]),
-			("Created At", [loan.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [loan.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
-		};
-
-		ConsoleTable.PrintKeyValueTable("Loan Details", rows, labelWidth: 18, valueWidth: 55);
-	}
+	protected override string EmptyMessage => Messages.NotAvailableLoan;
 
 
-	public static void PrintTable(IReadOnlyList<LoanDto> loans)
-	{
-		if (loans.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.NotAvailableLoan);
-			return;
-		}
+	protected override IReadOnlyList<DetailField<LoanDto>> GetDetailFields(LoanDto loan) =>
+	[
+		new("ID", l => [l.Id.ToString()]),
+		new("Book Name", l => [l.BookName]),
+		new("Book Id", l => [l.BookId.ToString()]),
+		new("User Name", l => [l.UserName]),
+		new("User Id", l => [l.UserId.ToString()]),
+		new("Borrow Date", l => DisplayFormat.Date(l.BorrowDate)),
+		new("Due Date", l => DisplayFormat.Date(l.DueDate)),
+		new("Return Date", l => DisplayFormat.NullableDate(l.ReturnDate)),
+		new("Status", l => [l.Status.ToString()]),
+		new("Renewal Count", l => [l.RenewalCount.ToString()]),
+		new("Created At", l => DisplayFormat.DateTime(l.CreatedAt)),
+		new("Updated At", l => DisplayFormat.NullableDateTime(l.UpdatedAt))
+	];
 
-		var headers = new[] { "ID", "Book", "User", "Borrow Date", "Return Date", "Due Date", "Status", "Overdue" };
 
-		var rows = loans.Select((loan, index) => new[]
-		{
-			[(index + 1).ToString()],
-			ConsoleTable.WrapText(loan.BookName, 40),
-			ConsoleTable.WrapText(loan.UserName, 35),
-			[loan.BorrowDate.ToString("yyyy-MM-dd")],
-			[loan.ReturnDate?.ToString("yyyy-MM-dd") ?? "N/A"],
-			[loan.DueDate.ToString("yyyy-MM-dd")],
-			[loan.Status.ToString()],
-			[loan.OverdueDays > 0 ? $"{loan.OverdueDays} days" : "No"]
-		}).ToList();
-
-		ConsoleTable.PrintTable("Loans List", headers, rows);
-	}
+	protected override IReadOnlyList<TableColumn<LoanDto>> GetColumns(DefaultViewMode mode) =>
+	[
+		new("Book", l => DisplayFormat.Text(l.BookName, 40)),
+		new("User", l => DisplayFormat.Text(l.UserName, 35)),
+		new("Borrow Date", l => DisplayFormat.Date(l.BorrowDate)),
+		new("Return Date", l => DisplayFormat.NullableDate(l.ReturnDate)),
+		new("Due Date", l => DisplayFormat.Date(l.DueDate)),
+		new("Status", l => [l.Status.ToString()]),
+		new("Overdue", l => [l.OverdueDays > 0 ? $"{l.OverdueDays} days" : "No"])
+	];
 }

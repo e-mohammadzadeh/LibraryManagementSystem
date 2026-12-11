@@ -1,76 +1,58 @@
-﻿using LibraryManagementSystem.Infrastructure.DTOs;
+﻿using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
-public class ContributorPrinter
+public enum ContributorViewMode
 {
-	public static void PrintDetails(ContributorDto contributor, string? title = null)
-	{
-		Console.Clear();
-		var rows = new List<(string Label, string[] ValueLines)>
+	Summary,
+	Full
+}
+
+
+public sealed class ContributorPrinter : EntityPrinter<ContributorDto, ContributorViewMode>
+{
+	protected override string EmptyMessage => Messages.NotAvailableContributor;
+	protected override bool UseWarningForEmpty => true;
+
+
+	protected override IReadOnlyList<DetailField<ContributorDto>> GetDetailFields(ContributorDto contributor) =>
+	[
+		new("First Name", c => [c.FirstName]),
+		new("Last Name", c => [c.LastName]),
+		new("National Code", c => [c.NationalCode]),
+		new("Email", c => [c.Email]),
+		new("Phone Number", c => [c.PhoneNumber]),
+		new("Birth Date", c => DisplayFormat.Date(c.BirthDate)),
+		new("Biography", c => [c.Biography ?? "N/A"]),
+		new("Created At", c => DisplayFormat.DateTime(c.CreatedAt)),
+		new("Updated At", c => DisplayFormat.NullableDateTime(c.UpdatedAt))
+	];
+
+
+	protected override IReadOnlyList<TableColumn<ContributorDto>> GetColumns(ContributorViewMode mode) =>
+		mode switch
 		{
-			("First Name", [contributor.FirstName]),
-			("Last Name", [contributor.LastName]),
-			("National Code", [contributor.NationalCode]),
-			("Email", [contributor.Email]),
-			("Phone Number", [contributor.PhoneNumber]),
-			("Birth Date", [contributor.BirthDate.ToString("yyyy-MM-dd")]),
-			("Biography", [contributor.Biography ?? "N/A"]),
-			("Created At", [contributor.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [contributor.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
+			ContributorViewMode.Summary =>
+			[
+				new TableColumn<ContributorDto>("First Name", c => [c.FirstName]),
+				new TableColumn<ContributorDto>("Last Name", c => [c.LastName]),
+				new TableColumn<ContributorDto>("Email", c => [c.Email.ToString()]),
+				new TableColumn<ContributorDto>("Biography", c => [c.Biography ?? "N/A"])
+			],
+			ContributorViewMode.Full =>
+			[
+				new TableColumn<ContributorDto>("First Name", c => [c.FirstName]),
+				new TableColumn<ContributorDto>("Last Name", c => [c.LastName]),
+				new TableColumn<ContributorDto>("National Code", c => [c.NationalCode]),
+				new TableColumn<ContributorDto>("Email", c => [c.Email]),
+				new TableColumn<ContributorDto>("Phone Number", c => [c.PhoneNumber]),
+				new TableColumn<ContributorDto>("Birth Date", c => DisplayFormat.Date(c.BirthDate)),
+				new TableColumn<ContributorDto>("Biography", c => [c.Biography ?? "N/A"]),
+				new TableColumn<ContributorDto>("Books (ISBN)", _ => ["—"])
+			],
+			_ => throw new ArgumentOutOfRangeException(nameof(mode))
 		};
-
-		ConsoleTable.PrintKeyValueTable(title, rows, labelWidth: 18, valueWidth: 55);
-	}
-
-	
-	public static void PrintTable(IReadOnlyList<ContributorDto> list, string? title = null) =>
-		PrintTableCore(list, title, includeDetails: false);
-
-
-	public static void PrintFullTable(IReadOnlyList<ContributorDto> list, string? title = null) =>
-		PrintTableCore(list, title, includeDetails: true);
-
-
-	private static void PrintTableCore(IReadOnlyList<ContributorDto> list, string? title, bool includeDetails)
-	{
-		if (list.Count == 0)
-		{
-			ConsoleHelper.ShowWarning("No contributors found.");
-			return;
-		}
-
-		string[] headers = includeDetails
-			? ["#", "First Name", "Last Name", "National Code", "Email", "Phone Number", "Birth Date", "Biography", "Books (ISBN)"]
-			: ["#", "First Name", "Last Name", "Email", "Biography"];
-
-		var rows = list.Select((c, i) =>
-		{
-			if (includeDetails)
-				return
-				[
-					[(i + 1).ToString()],
-					[c.FirstName],
-					[c.LastName],
-					[c.NationalCode],
-					[c.Email],
-					[c.PhoneNumber],
-					[c.BirthDate.ToString("yyyy-MM-dd")],
-					[c.Biography ?? "N/A"],
-					["—"]
-				];
-
-			return new string[][]
-			{
-				[(i + 1).ToString()],
-				[c.FirstName],
-				[c.LastName],
-				[c.Email.ToString()],
-				[c.Biography ?? "N/A"]
-			};
-		}).ToList();
-
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
 }

@@ -13,6 +13,7 @@ using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Menus;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -173,6 +174,14 @@ public static class Program
 		services.AddScoped<IMenuService>(sp => sp.GetRequiredService<MenuService>());
 
 		services.AddScoped<IUnitOfWork, EfUnitOfWork>();
+
+
+		services.AddSingleton<UserPrinter>();
+		services.AddSingleton<BookPrinter>();
+		services.AddSingleton<ContributorPrinter>();
+		services.AddSingleton<LoanPrinter>();
+		services.AddSingleton<FinePrinter>();
+		services.AddSingleton<AuditLogPrinter>();
 
 		return services.BuildServiceProvider(new ServiceProviderOptions
 		{

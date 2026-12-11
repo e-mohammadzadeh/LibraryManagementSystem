@@ -161,6 +161,9 @@ public static class Messages
 	public const string RemovedPersonRestored = "A previously removed person with this national code was found and restored. The existing personal information has been retained. The newly submitted personal information was not applied.";
 	public const string OnlyAdminCanRestoreRole = "This role was removed earlier and only an administrator can restore it.";
 
+	// Search
+	public const string NotAvailableContributor = "No contributor found. Please add a new contributor first.";
+
 	// Duplicate
 	public const string DuplicateNationalCodeMessage = "A person with this national code already exists.";
 	public const string DuplicateEmailMessage = "A person with this email already exists.";

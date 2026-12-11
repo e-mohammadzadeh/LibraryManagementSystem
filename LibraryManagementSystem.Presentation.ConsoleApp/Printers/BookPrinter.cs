@@ -1,8 +1,7 @@
-﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
-using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
@@ -14,117 +13,49 @@ public enum BookViewMode {
 
 
 
-public static class BookPrinter
+public sealed class BookPrinter : EntityPrinter<BookDto, BookViewMode> 
 {
-	public static void PrintDetails(BookDto details)
-	{
-		ConsoleHelper.ClearConsole();
-		var authorNames = details.Authors.Count == 0
-			? ["—"]
-			: details.Authors.Select(a => $"{a.FirstName} {a.LastName}").ToArray();
-
-		var authorEmails = details.Authors.Count == 0
-			? ["—"]
-			: details.Authors.Select(a => a.Email.ToString()).ToArray();
-
-		var translatorNames = details.Translators.Count == 0
-			? ["—"]
-			: details.Translators.Select(t => $"{t.FirstName} {t.LastName}").ToArray();
-
-		var translatorEmails = details.Translators.Count == 0
-			? ["—"]
-			: details.Translators.Select(t => t.Email.ToString()).ToArray();
-		var rows = new List<(string Label, string[] ValueLines)>
-		{
-			("Title", [details.Title]),
-			("ISBN", [details.ISBN]),
-			("Author(s)", authorNames),
-			("Author Email(s)", authorEmails),
-			("Translator(s)", translatorNames),
-			("Translator Email(s)", translatorEmails),
-			("Publication Date", [details.PublishDate.ToString("yyyy-MM-dd")]),
-			("Total Copies", [details.TotalCopies.ToString()]),
-			("Available Copies", [details.AvailableCopies.ToString()]),
-			("Genre", [details.Genre.ToString()]),
-			("Original Language", [details.OriginalLanguage.ToString()]),
-			("Translated Language", [details.TranslatedLanguage?.ToString() ?? "N/A"]),
-			("Publisher", [details.Publisher]),
-			("Description", string.IsNullOrWhiteSpace(details.Description) ? ["—"] : details.Description.Split('\n')),
-			("Created At", [details.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [details.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
-		};
-
-		ConsoleTable.PrintKeyValueTable("Book Details", rows, labelWidth: 22, valueWidth: 55);
-	}
+	protected override string EmptyMessage => Messages.NotAvailableBook;
+	protected override int DetailLabelWidth => 22;
+	protected override int DetailValueWidth => 55;
 
 
-	public static void PrintTable(IReadOnlyList<BookDto> details, IAuthorizationService? authorization = null,
-		string title = "Book List")
-	{
-		if (details.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.NotAvailableBook);
-			return;
-		}
+	protected override IReadOnlyList<DetailField<BookDto>> GetDetailFields(BookDto details) =>
+	[
+		new("Title", d => [d.Title]),
+		new("ISBN", d => [d.ISBN]),
+		new("Author(s)", d => DisplayFormat.List(d.Authors, a => $"{a.FirstName} {a.LastName}")),
+		new("Author Email(s)", d => DisplayFormat.List(d.Authors, a => a.Email.ToString())),
+		new("Translator(s)", d => DisplayFormat.List(d.Translators, t => $"{t.FirstName} {t.LastName}")),
+		new("Translator Email(s)", d => DisplayFormat.List(d.Translators, t => t.Email.ToString())),
+		new("Publication Date", d => DisplayFormat.Date(d.PublishDate)),
+		new("Total Copies", d => [d.TotalCopies.ToString()]),
+		new("Available Copies", d => [d.AvailableCopies.ToString()]),
+		new("Genre", d => [d.Genre.ToString()]),
+		new("Original Language", d => [d.OriginalLanguage.ToString()]),
+		new("Translated Language", d => [d.TranslatedLanguage?.ToString() ?? "N/A"]),
+		new("Publisher", d => DisplayFormat.Text(d.Publisher)),
+		new("Description", d => DisplayFormat.Lines(d.Description)),
+		new("Created At", d => DisplayFormat.DateTime(d.CreatedAt)),
+		new("Updated At", d => DisplayFormat.NullableDateTime(d.UpdatedAt))
+	];
 
-		ConsoleHelper.ClearConsole();
-		var showExactCopies = authorization is null
-		                      || authorization.HasPermission(Permission.ViewBookDetails)
-		                      || authorization.HasPermission(Permission.AddBook)
-		                      || authorization.HasPermission(Permission.EditBook);
+	protected override IReadOnlyList<TableColumn<BookDto>> GetColumns(BookViewMode mode) =>
+	[
+		new("Book Name", b => DisplayFormat.Text(b.Title, ValidationConstants.BookNameWrapWidthInTable)),
+		new("ISBN", b => [b.ISBN]),
+		new("Author(s)", b => DisplayFormat.List(b.Authors, a => $"{a.FirstName} {a.LastName}")),
+		new("Translator(s)", b => DisplayFormat.List(b.Translators, t => $"{t.FirstName} {t.LastName}")),
+		new("Genre", b => [b.Genre.ToString()]),
+		new("Publish Date", b => DisplayFormat.Date(b.PublishDate)),
+		new("Description", b => DisplayFormat.Text(b.Description, ValidationConstants.DescriptionWrapWidthInTable)),
+		new("Publisher", b => DisplayFormat.Text(b.Publisher, ValidationConstants.DescriptionWrapWidthInTable, "-")),
+		new("Availability", b => mode == BookViewMode.StaffCatalog
+			? [$"{b.AvailableCopies}/{b.TotalCopies}"]
+			: [b.AvailableCopies > 0 ? "Available" : "Not available"])
+	];
 
-		var headers = new[]
-		{
-			"#", "Book Name", "ISBN", "Author(s)", "Translator(s)", "Genre", "Publish Date", "Description",
-			"Publisher",
-			"Availability"
-		};
-
-		var rows = details.Select((item, index) =>
-		{
-			var authors = item.Authors.Count > 0
-				? item.Authors.Select(a => $"{a.FirstName} {a.LastName}").ToArray()
-				: ["—"];
-
-			var translators = item.Translators.Count > 0
-				? item.Translators.Select(t => $"{t.FirstName} {t.LastName}").ToArray()
-				: ["—"];
-
-			var description = string.IsNullOrWhiteSpace(item.Description)
-				? ["—"]
-				: ConsoleTable.WrapText(item.Description, ValidationConstants.DescriptionWrapWidthInTable);
-
-			var publisher = string.IsNullOrWhiteSpace(item.Publisher)
-				? ["-"]
-				: ConsoleTable.WrapText(item.Publisher, ValidationConstants.DescriptionWrapWidthInTable);
-
-			var availability = showExactCopies
-				? [$"{item.AvailableCopies}/{item.TotalCopies}"]
-				: new[] { item.AvailableCopies > 0 ? "Available" : "Not available" };
-
-			var bookName = ConsoleTable.WrapText(item.Title, ValidationConstants.BookNameWrapWidthInTable);
-
-			return new[]
-			{
-				[(index + 1).ToString()],
-				bookName,
-				[item.ISBN],
-				authors,
-				translators,
-				[item.Genre.ToString()],
-				[item.PublishDate.ToString("yyyy-MM-dd")],
-				description,
-				publisher,
-				availability
-			};
-		}).ToList();
-
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
-
-
-
-	public static void PrintLoanHistory(IReadOnlyList<LoanDto> loans)
+	public static void PrintLoanHistory(IReadOnlyList<LoanDto> loans, LoanPrinter loanPrinter)
 	{
 		if (loans.Count == 0)
 		{
@@ -133,6 +64,6 @@ public static class BookPrinter
 		}
 
 		Console.WriteLine($"\nLoan History ({loans.Count} loans):");
-		LoanPrinter.PrintTable(loans);
+		loanPrinter.PrintTable(loans, clearConsole: false);
 	}
 }

@@ -13,7 +13,6 @@ public enum UserViewMode
 }
 
 
-
 public sealed class UserPrinter : EntityPrinter<UserDto, UserViewMode>
 {
 	protected override string EmptyMessage => Messages.NotAvailableUser;
@@ -39,34 +38,34 @@ public sealed class UserPrinter : EntityPrinter<UserDto, UserViewMode>
 	{
 		UserViewMode.Summary =>
 		[
-			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
-			new("Email", u => DisplayFormat.Text(u.Email, 30)),
-			new("Role", u => [u.RoleName.ToString()]),
-			new("Is Active", u => DisplayFormat.Bool(u.IsActive))
+			new TableColumn<UserDto>("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new TableColumn<UserDto>("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new TableColumn<UserDto>("Role", u => [u.RoleName.ToString()]),
+			new TableColumn<UserDto>("Is Active", u => DisplayFormat.Bool(u.IsActive))
 		],
 		UserViewMode.Membership =>
 		[
-			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
-			new("Email", u => DisplayFormat.Text(u.Email, 30)),
-			new("Role", u => [u.RoleName.ToString()]),
-			new("Is Active", u => DisplayFormat.Bool(u.IsActive)),
-			new("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
-			new("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate))
+			new TableColumn<UserDto>("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new TableColumn<UserDto>("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new TableColumn<UserDto>("Role", u => [u.RoleName.ToString()]),
+			new TableColumn<UserDto>("Is Active", u => DisplayFormat.Bool(u.IsActive)),
+			new TableColumn<UserDto>("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
+			new TableColumn<UserDto>("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate))
 		],
 		UserViewMode.Full =>
 		[
-			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
-			new("National Code", u => [u.NationalCode]),
-			new("Email", u => DisplayFormat.Text(u.Email, 30)),
-			new("Phone", u => [u.PhoneNumber]),
-			new("Role", u => [u.RoleName.ToString()]),
-			new("Birth Date", u => DisplayFormat.Date(u.BirthDate)),
-			new("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
-			new("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate)),
-			new("Is Active", u => DisplayFormat.Bool(u.IsActive)),
-			new("Should Remove", u => DisplayFormat.Bool(u.ShouldRemove)),
-			new("Last Login", u => DisplayFormat.NullableDateTime(u.LastLoginDate, "Never")),
-			new("Updated At", u => DisplayFormat.NullableDateTime(u.UpdatedAt))
+			new TableColumn<UserDto>("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new TableColumn<UserDto>("National Code", u => [u.NationalCode]),
+			new TableColumn<UserDto>("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new TableColumn<UserDto>("Phone", u => [u.PhoneNumber]),
+			new TableColumn<UserDto>("Role", u => [u.RoleName.ToString()]),
+			new TableColumn<UserDto>("Birth Date", u => DisplayFormat.Date(u.BirthDate)),
+			new TableColumn<UserDto>("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
+			new TableColumn<UserDto>("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate)),
+			new TableColumn<UserDto>("Is Active", u => DisplayFormat.Bool(u.IsActive)),
+			new TableColumn<UserDto>("Should Remove", u => DisplayFormat.Bool(u.ShouldRemove)),
+			new TableColumn<UserDto>("Last Login", u => DisplayFormat.NullableDateTime(u.LastLoginDate, "Never")),
+			new TableColumn<UserDto>("Updated At", u => DisplayFormat.NullableDateTime(u.UpdatedAt))
 		],
 		_ => throw new ArgumentOutOfRangeException(nameof(mode))
 	};
