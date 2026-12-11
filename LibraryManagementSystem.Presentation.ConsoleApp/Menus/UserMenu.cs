@@ -21,6 +21,7 @@ public sealed class UserMenu
 	private readonly IMenuService _menu;
 
 
+
 	public UserMenu(IUserManagementService users, IRoleManagementService roles, ILibraryStatisticsService statistics,
 		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
 	{

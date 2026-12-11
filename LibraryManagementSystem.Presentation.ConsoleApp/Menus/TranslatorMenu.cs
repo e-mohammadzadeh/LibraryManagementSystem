@@ -16,16 +16,21 @@ public class TranslatorMenu
 	private readonly ICurrentUserSession _session;
 	private readonly IAuthorizationService _authorization;
 	private readonly IMenuService _menu;
+	private readonly ContributorPrinter _contributorPrinter;
+	private readonly BookPrinter _bookPrinter;
 
 
 	public TranslatorMenu(ITranslatorManagementService translators, ILibraryStatisticsService statistics,
-		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu)
+		ICurrentUserSession session, IAuthorizationService authorization, IMenuService menu,
+		ContributorPrinter contributorPrinter, BookPrinter bookPrinter)
 	{
 		_translators = translators;
 		_statistics = statistics;
 		_session = session;
 		_authorization = authorization;
 		_menu = menu;
+		_contributorPrinter = contributorPrinter;
+		_bookPrinter = bookPrinter;
 	}
 
 
@@ -103,8 +108,15 @@ public class TranslatorMenu
 	private void EditTranslator()
 	{
 		Console.WriteLine(new string('=', 36) + " EDITING TRANSLATOR MENU " + new string('=', 36));
+
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		var desiredTranslator = MenuHelper.SelectExisting(_translators.GetAllTranslators(),
-			translator => MenuHelper.SelectTranslator(translator, _authorization), Messages.NotAvailableTranslator);
+			translator =>
+				MenuHelper.SelectTranslator(translator, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableTranslator);
 		if (desiredTranslator is null) return;
 
 		ContributorMenu.EditContributor(desiredTranslator, "Translator", "translators", _menu,
@@ -115,10 +127,16 @@ public class TranslatorMenu
 	private void RemoveTranslator()
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING TRANSLATOR MENU " + new string('=', 36));
-		var desiredTranslator = MenuHelper.SelectExisting(_translators.GetAllTranslators(),
-			translator => MenuHelper.SelectTranslator(translator, _authorization), Messages.NotAvailableTranslator);
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
 
-		ContributorMenu.RemoveContributor(desiredTranslator, x => ContributorPrinter.PrintDetails(x, "Remove"),
+		var desiredTranslator = MenuHelper.SelectExisting(_translators.GetAllTranslators(),
+			translator =>
+				MenuHelper.SelectTranslator(translator, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableTranslator);
+
+		ContributorMenu.RemoveContributor(desiredTranslator, x => _contributorPrinter.PrintDetails(x, "Remove"),
 			() => _translators.RemoveTranslator(desiredTranslator!.Id, _session.CurrentUser.Id));
 	}
 
@@ -131,13 +149,14 @@ public class TranslatorMenu
 
 	private void SortTranslators() =>
 		MenuHelper.SortByMenu<ContributorSortField, ContributorDto>(_menu, "translators.sort", "SORT TRANSLATORS",
-			TryMapTranslatorSortField, _translators.GetAllTranslators, (list, description) =>
+			TryMapTranslatorSortField, _translators.GetAllTranslators, (translators, description) =>
 			{
 				var title = $"Sorted Translators - {description}";
-				if (_authorization.HasPermission(Permission.FullSortContributor))
-					ContributorPrinter.PrintFullTable(list, title);
-				else
-					ContributorPrinter.PrintTable(list, title);
+				var mode = _authorization.HasPermission(Permission.FullSortContributor)
+					? ContributorViewMode.Full
+					: ContributorViewMode.Summary;
+
+				_contributorPrinter.PrintTable(translators, mode, title);
 			}, Messages.NotAvailableTranslator, "Translator", "translators.sort.back");
 
 
@@ -174,19 +193,31 @@ public class TranslatorMenu
 	}
 
 
-	private void ViewTranslators() =>
+	private void ViewTranslators()
+	{
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		ContributorMenu.ViewContributors("Translator", "translators", Messages.BackToTranslatorMenu,
 			Messages.NotAvailableTranslator, Messages.NotAvailableRemovedTranslator, _menu,
 			() => _translators.GetAllTranslators(), _translators.GetRemovedTranslators, () =>
 				MenuHelper.SelectExisting(_translators.GetAllTranslators(),
-					translator => MenuHelper.SelectTranslator(translator, _authorization),
+					t => MenuHelper.SelectTranslator(t, list => _contributorPrinter.PrintTable(list, contributorMode)),
 					Messages.NotAvailableTranslator), ViewBooksByTranslator, _session);
+	}
 
 
 	private void ViewBooksByTranslator()
 	{
+		var contributorMode = _authorization.HasPermission(Permission.ViewContributorDetails)
+			? ContributorViewMode.Full
+			: ContributorViewMode.Summary;
+
 		var desiredTranslator = MenuHelper.SelectExisting(_translators.GetAllTranslators(),
-			translator => MenuHelper.SelectTranslator(translator, _authorization), Messages.NotAvailableTranslator);
+			translator =>
+				MenuHelper.SelectTranslator(translator, list => _contributorPrinter.PrintTable(list, contributorMode)),
+			Messages.NotAvailableTranslator);
 		if (desiredTranslator is null) return;
 
 		var books = _translators.GetBooksByTranslator(desiredTranslator.Id);
@@ -196,6 +227,7 @@ public class TranslatorMenu
 			return;
 		}
 
-		BookPrinter.PrintTable(books, _authorization);
+		var bookMode = _session.IsMember ? BookViewMode.PublicCatalog : BookViewMode.StaffCatalog;
+		_bookPrinter.PrintTable(books, bookMode);
 	}
 }

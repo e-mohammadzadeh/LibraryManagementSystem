@@ -234,10 +234,7 @@ public sealed class AuthorMenu
 			return;
 		}
 
-		var bookMode = _session.IsMember
-			? BookViewMode.PublicCatalog
-			: BookViewMode.StaffCatalog;
-
+		var bookMode = _session.IsMember ? BookViewMode.PublicCatalog : BookViewMode.StaffCatalog;
 		_bookPrinter.PrintTable(books, bookMode);
 	}
 }

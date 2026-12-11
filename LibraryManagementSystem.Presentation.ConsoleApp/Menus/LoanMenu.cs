@@ -2,6 +2,7 @@
 using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -20,11 +21,12 @@ public class LoanMenu
 	private readonly IMenuService _menu;
 	private readonly LoanPrinter _loanPrinter;
 	private readonly UserPrinter _userPrinter;
+	private readonly BookPrinter _bookPrinter;
 
 
 	public LoanMenu(ILoanManagementService loans, IUserManagementService users, IBookManagementService books,
 		IAuthorizationService authorization, ICurrentUserSession session, ILibraryStatisticsService statistics,
-		IMenuService menu, LoanPrinter loanPrinter, UserPrinter userPrinter)
+		IMenuService menu, LoanPrinter loanPrinter, UserPrinter userPrinter, BookPrinter bookPrinter)
 	{
 		_loans = loans;
 		_users = users;
@@ -35,6 +37,7 @@ public class LoanMenu
 		_menu = menu;
 		_loanPrinter = loanPrinter;
 		_userPrinter = userPrinter;
+		_bookPrinter = bookPrinter;
 	}
 
 
@@ -130,7 +133,7 @@ public class LoanMenu
 			return;
 		}
 
-		BookPrinter.PrintTable(availableBooks, _authorization);
+		_bookPrinter.PrintTable(availableBooks, ResolveBookViewMode());
 		BookDto selectedBook;
 		while (true)
 		{
@@ -148,7 +151,7 @@ public class LoanMenu
 
 	private void ReturnBook()
 	{
-		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, "return");
+		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, _userPrinter, _loanPrinter, "return");
 		if (loan is null) return;
 
 		var result = _loans.ReturnBook(loan.Id, _session);
@@ -158,7 +161,7 @@ public class LoanMenu
 
 	private void RenewLoan()
 	{
-		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, "renew");
+		var loan = MenuHelper.SelectActiveLoan(_loans, _users, _session, _userPrinter, _loanPrinter, "renew");
 		if (loan is null) return;
 
 		var result = _loans.RenewLoan(loan, _session);
@@ -359,15 +362,15 @@ public class LoanMenu
 
 	private void BrowseLoansByBook()
 	{
-		var book = MenuHelper.SelectBook(_book.GetAllBooks(), "Books List");
+		var book = MenuHelper.SelectBook(_book.GetAllBooks(),
+			books => _bookPrinter.PrintTable(books, ResolveBookViewMode(), "Books List"));
 		if (book is null) return;
 
 		var filter = PickLoanFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayLoans(_loans.GetLoanByBook(book.Id, _session, filter.Value),
-			Messages.NotAvailableLoan);
+		DisplayLoans(_loans.GetLoanByBook(book.Id, _session, filter.Value), Messages.NotAvailableLoan);
 	}
 
 
@@ -382,4 +385,10 @@ public class LoanMenu
 		Console.Clear();
 		_loanPrinter.PrintTable(loans);
 	}
+
+
+	private BookViewMode ResolveBookViewMode() =>
+		_authorization.HasAnyPermission(Permission.ViewBookDetails, Permission.AddBook, Permission.EditBook)
+			? BookViewMode.StaffCatalog
+			: BookViewMode.PublicCatalog;
 }
