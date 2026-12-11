@@ -8,36 +8,54 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public static class FineMenu
+public sealed class FineMenu
 {
-	public static void FineMenuController(IFineManagementService fineManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session,
-		ILibraryStatisticsService statisticsService, IAuthorizationService authorization, IMenuService menuService)
+	private readonly IFineManagementService _fines;
+	private readonly IUserManagementService _users;
+	private readonly ICurrentUserSession _session;
+	private readonly ILibraryStatisticsService _statistics;
+	private readonly IAuthorizationService _authorization;
+	private readonly IMenuService _menu;
+
+
+	public FineMenu(IFineManagementService fines, IUserManagementService users, ICurrentUserSession session,
+		ILibraryStatisticsService statistics, IAuthorizationService authorization, IMenuService menu)
 	{
-		if (!authorization.CanAccessFineManagement()) return;
+		_fines = fines;
+		_users = users;
+		_session = session;
+		_statistics = statistics;
+		_authorization = authorization;
+		_menu = menu;
+	}
+
+
+	public void Run()
+	{
+		if (!_authorization.CanAccessFineManagement()) return;
 		while (true)
 		{
-			MenuHelper.PrintHeader(authorization, statisticsService, session);
-			switch (FineMenuList(menuService))
+			MenuHelper.PrintHeader(_authorization, _statistics, _session);
+			switch (FineMenuList())
 			{
 				case "fines.pay":
 				{
 					Console.Clear();
-					PayFine(fineManagementService, session);
+					PayFine();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "fines.waive":
 				{
 					Console.Clear();
-					WaiveFine(fineManagementService, session);
+					WaiveFine();
 					ConsoleHelper.Pause();
 					break;
 				}
 				case "fines.view":
 				{
 					Console.Clear();
-					ViewFines(fineManagementService, userManagementService, session, menuService);
+					ViewFines();
 					ConsoleHelper.Pause();
 					break;
 				}
@@ -51,16 +69,15 @@ public static class FineMenu
 	}
 
 
-	private static string? FineMenuList(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("FINE MENU", [.. menuService.GetChildren("fines").Where(c => c.Id != "fines.filter")]);
+	private string? FineMenuList() =>
+		MenuHelper.DisplayMenu("FINE MENU", [.. _menu.GetChildren("fines").Where(c => c.Id != "fines.filter")]);
 
 
-
-	private static void PayFine(IFineManagementService fineManagementService, ICurrentUserSession session)
+	private void PayFine()
 	{
-		var unpaidFines = session.IsMember
-			? fineManagementService.GetFinesByUser(session.CurrentUser.Id, FineFilter.Unpaid)
-			: fineManagementService.GetAll(session, FineFilter.Unpaid);
+		var unpaidFines = _session.IsMember
+			? _fines.GetFinesByUser(_session.CurrentUser.Id, FineFilter.Unpaid)
+			: _fines.GetAll(_session, FineFilter.Unpaid);
 
 		if (unpaidFines.Count == 0)
 		{
@@ -79,14 +96,14 @@ public static class FineMenu
 		var confirm = ConsoleHelper.ReadYesNo(Messages.ConfirmToPay);
 		if (confirm != true) return;
 
-		var payResult = fineManagementService.PayFine(fineToPay.Id, session);
+		var payResult = _fines.PayFine(fineToPay.Id, _session);
 		ConsoleHelper.ShowResult(payResult);
 	}
 
 
-	private static void WaiveFine(IFineManagementService fineManagementService, ICurrentUserSession session)
+	private void WaiveFine()
 	{
-		var unpaidFines = fineManagementService.GetAll(session, FineFilter.Unpaid);
+		var unpaidFines = _fines.GetAll(_session, FineFilter.Unpaid);
 
 		if (unpaidFines.Count == 0)
 		{
@@ -105,35 +122,34 @@ public static class FineMenu
 		var confirm = ConsoleHelper.ReadYesNo(Messages.ConfirmToWaive);
 		if (confirm != true) return;
 
-		var waiveResult = fineManagementService.WaiveFine(fineToWaive.Id, session);
+		var waiveResult = _fines.WaiveFine(fineToWaive.Id, _session);
 		ConsoleHelper.ShowResult(waiveResult);
 	}
 
 
-	private static void ViewFines(IFineManagementService fineManagementService,
-		IUserManagementService userManagementService, ICurrentUserSession session, IMenuService menuService)
+	private void ViewFines()
 	{
 		while (true)
 		{
 			Console.Clear();
-			switch (ShowViewFineMenu(menuService))
+			switch (ShowViewFineMenu())
 			{
 				case "fines.view.own":
 				{
 					Console.Clear();
-					BrowseMyFines(fineManagementService, session, menuService);
+					BrowseMyFines();
 					break;
 				}
 				case "fines.view.by-user":
 				{
 					Console.Clear();
-					BrowseFinesByUser(fineManagementService, userManagementService, menuService);
+					BrowseFinesByUser();
 					break;
 				}
 				case "fines.view.full":
 				{
 					Console.Clear();
-					BrowseFinesFullLibrary(fineManagementService, session, menuService);
+					BrowseFinesFullLibrary();
 					break;
 				}
 				case "fines.view.back":
@@ -148,13 +164,12 @@ public static class FineMenu
 	}
 
 
-	private static string? ShowViewFineMenu(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("VIEW FINES MENU", menuService.GetChildren("fines.view"));
+	private string? ShowViewFineMenu() => MenuHelper.DisplayMenu("VIEW FINES MENU", _menu.GetChildren("fines.view"));
 
 
 
-	private static FineFilter? PickFineFilter(IMenuService menuService) =>
-		MenuHelper.DisplayMenu("FINE FILTER", menuService.GetChildren("fines.filter")) switch
+	private FineFilter? PickFineFilter() =>
+		MenuHelper.DisplayMenu("FINE FILTER", _menu.GetChildren("fines.filter")) switch
 		{
 			"fines.filter.unpaid" => FineFilter.Unpaid,
 			"fines.filter.paid" => FineFilter.Paid,
@@ -164,42 +179,38 @@ public static class FineMenu
 		};
 
 
-
-	private static void BrowseMyFines(IFineManagementService fineManagementService, ICurrentUserSession session,
-		IMenuService menuService)
+	private  void BrowseMyFines()
 	{
-		var filter = PickFineFilter(menuService);
+		var filter = PickFineFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayFines(fineManagementService.GetFinesByUser(session.CurrentUser.Id, filter.Value),
+		DisplayFines(_fines.GetFinesByUser(_session.CurrentUser.Id, filter.Value),
 			filter.Value == FineFilter.Unpaid ? Messages.UnpaidFineNotFound : Messages.FineNotFound);
 	}
 
 
-	private static void BrowseFinesByUser(IFineManagementService fineManagementService,
-		IUserManagementService userManagementService, IMenuService menuService)
+	private void BrowseFinesByUser()
 	{
-		var user = MenuHelper.SelectUser(userManagementService.GetAllUsers(),
+		var user = MenuHelper.SelectUser(_users.GetAllUsers(),
 			users => UserPrinter.PrintTable(users));
 		if (user is null) return;
 
-		var filter = PickFineFilter(menuService);
+		var filter = PickFineFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayFines(fineManagementService.GetFinesByUser(user.Id, filter.Value), Messages.FineNotFound);
+		DisplayFines(_fines.GetFinesByUser(user.Id, filter.Value), Messages.FineNotFound);
 	}
 
 
-	private static void BrowseFinesFullLibrary(IFineManagementService fineManagementService,
-		ICurrentUserSession session, IMenuService menuService)
+	private void BrowseFinesFullLibrary()
 	{
-		var filter = PickFineFilter(menuService);
+		var filter = PickFineFilter();
 		if (filter is null) return;
 
 		Console.Clear();
-		DisplayFines(fineManagementService.GetAll(session, filter.Value), Messages.NotAvailableFineHistory);
+		DisplayFines(_fines.GetAll(_session, filter.Value), Messages.NotAvailableFineHistory);
 	}
 
 

@@ -26,14 +26,14 @@ public sealed class MainMenu
 	private readonly BookMenu _bookMenu;
 	private readonly UserMenu _userMenu;
 	private readonly LoanMenu _loanMenu;
-
+	private readonly FineMenu _fineMenu;
 
 	public MainMenu(IAuthorManagementService authors, ITranslatorManagementService translators,
 		IUserManagementService users, IBookManagementService books, ILoanManagementService loans,
 		IFineManagementService fines, IAuthenticationService auth, ICurrentUserSession session,
 		IAuthorizationService authorization, ILibraryStatisticsService statistics, IAuditLogManagementService auditLog,
 		IRoleManagementService roles, IMenuService menu, AuthorMenu authorMenu, TranslatorMenu translatorMenu,
-		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu)
+		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu, FineMenu fineMenu)
 	{
 		_authors = authors;
 		_translators = translators;
@@ -53,6 +53,7 @@ public sealed class MainMenu
 		_bookMenu = bookMenu;
 		_userMenu = userMenu;
 		_loanMenu = loanMenu;
+		_fineMenu = fineMenu;
 	}
 
 
@@ -101,7 +102,7 @@ public sealed class MainMenu
 				case "fines":
 				{
 					Console.Clear();
-					FineMenu.FineMenuController(_fines, _users, _session, _statistics, _authorization, _menu);
+					_fineMenu.Run();
 					ConsoleHelper.Pause();
 					break;
 				}
