@@ -178,10 +178,7 @@ public class LoanManagementService : ILoanManagementService
 
 	public IReadOnlyList<LoanDto> GetLoansByUser(Guid userId, ICurrentUserSession session, LoanFilter filter)
 	{
-		if (!_authorization.HasAnyPermission(Permission.ViewLoansByUser) ||
-		    session.IsMember && session.CurrentUser.Id != userId)
-			return [];
-
+		if (session.IsMember && session.CurrentUser.Id != userId) return [];
 		return [.. _loanRepository.GetByUserId(userId, filter).Select(loan => loan.ToDto())];
 	}
 

@@ -79,6 +79,7 @@ public sealed class AuthorMenu
 				case "authors.view":
 				{
 					ViewAuthors();
+					
 					ConsoleHelper.Pause();
 					break;
 				}

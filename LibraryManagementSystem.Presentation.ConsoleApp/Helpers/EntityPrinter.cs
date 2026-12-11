@@ -1,8 +1,9 @@
-﻿using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
+﻿using LibraryManagementSystem.Infrastructure.Interfaces;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
-public abstract class EntityPrinter<TDto, TViewMode> where TViewMode : struct, Enum
+public abstract class EntityPrinter<TDto, TViewMode> : IEntityPrinter<TDto, TViewMode> where TViewMode : struct, Enum
 {
 	protected abstract string EmptyMessage { get; }
 	protected virtual bool UseWarningForEmpty => false;
@@ -16,8 +17,7 @@ public abstract class EntityPrinter<TDto, TViewMode> where TViewMode : struct, E
 
 	public void PrintDetails(TDto item, string? title = null, bool clearConsole = true)
 	{
-		if(clearConsole)
-			ConsoleHelper.ClearConsole();
+		if (clearConsole) ConsoleHelper.ClearConsole();
 
 		var rows = GetDetailFields(item)
 			.Select(f => (f.Label, f.ValueSelector(item)))
@@ -31,27 +31,28 @@ public abstract class EntityPrinter<TDto, TViewMode> where TViewMode : struct, E
 	{
 		if (items.Count == 0)
 		{
-			if(UseWarningForEmpty)
-				ConsoleHelper.ShowError(EmptyMessage);
+			if (UseWarningForEmpty)
+				ConsoleHelper.ShowWarning(EmptyMessage);
 			else
 				ConsoleHelper.ShowError(EmptyMessage);
 			return;
 		}
 
-		if (clearConsole)
-			ConsoleHelper.ClearConsole();
+		if (clearConsole) ConsoleHelper.ClearConsole();
 
 		var columns = GetColumns(mode);
 		var headers = includeRowNumber
 			? ["#", .. columns.Select(c => c.Header)]
 			: columns.Select(c => c.Header).ToArray();
 
-		var rows = items.Select((item, Index) =>
+		var rows = items.Select((item, index) =>
 		{
 			var cells = columns.Select(c => c.ValueSelector(item));
 			return includeRowNumber
-				? [[(Index + 1).ToString()], .. cells]
+				? [[(index + 1).ToString()], .. cells]
 				: cells.ToArray();
 		}).ToList();
+
+		ConsoleTable.PrintTable(title ?? GetDefaultTableTitle(mode), headers, rows);
 	}
 }

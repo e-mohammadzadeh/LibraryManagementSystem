@@ -851,6 +851,10 @@
 									"label": "Overdue"
 								},
 								{
+									"id": "loans.filter.returned",
+									"label": "Returned"
+								},
+								{
 									"id": "loans.filter.all",
 									"label": "All",
 									"permissions": [ "ViewAllLoans" ]
