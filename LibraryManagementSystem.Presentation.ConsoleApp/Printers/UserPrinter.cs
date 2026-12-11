@@ -1,121 +1,73 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
+using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
-public class UserPrinter
+public enum UserViewMode 
 {
-	public static void PrintDetails(UserDto user, string title = "User Details")
+	Summary,
+	Membership,
+	Full
+}
+
+
+
+public sealed class UserPrinter : EntityPrinter<UserDto, UserViewMode>
+{
+	protected override string EmptyMessage => Messages.NotAvailableUser;
+
+	protected override IReadOnlyList<DetailField<UserDto>> GetDetailFields(UserDto user) =>
+	[
+		new("Name", u => [u.FullName]),
+		new("National Code", u => [u.NationalCode]),
+		new("Email", u => [u.Email]),
+		new("Phone Number", u => [u.PhoneNumber]),
+		new("Birth Date", u => DisplayFormat.Date(u.BirthDate)),
+		new("Role", u => [u.RoleName.ToString()]),
+		new("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
+		new("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate)),
+		new("Is Active", u => DisplayFormat.Bool(u.IsActive)),
+		new("Created At", u => DisplayFormat.DateTime(u.CreatedAt)),
+		new("Updated At", u => DisplayFormat.NullableDateTime(u.UpdatedAt)),
+		new("Last Login", u => DisplayFormat.NullableDateTime(u.LastLoginDate, "Never"))
+	];
+
+
+	protected override IReadOnlyList<TableColumn<UserDto>> GetColumns(UserViewMode mode) => mode switch
 	{
-		Console.Clear();
-		var rows = new List<(string Label, string[] ValueLines)>
-		{
-			("Name", [user.FullName]),
-			("National Code", [user.NationalCode]),
-			("Email", [user.Email]),
-			("Phone Number", [user.PhoneNumber]),
-			("Birth Date", [user.BirthDate.ToString("yyyy-MM-dd")]),
-			("Role", [user.RoleName.ToString()]),
-			("Active From", [user.MembershipStartDate.ToString("yyyy-MM-dd")]),
-			("Active Until", [user.MembershipExpiryDate.ToString("yyyy-MM-dd")]),
-			("Is Active", [user.IsActive ? "Yes" : "No"]),
-			("Created At", [user.CreatedAt.ToString("yyyy-MM-dd HH:mm")]),
-			("Updated At", [user.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "N/A"]),
-			("Last Login", [user.LastLoginDate?.ToString("yyyy-MM-dd HH:mm") ?? "Never"]),
-		};
-
-		ConsoleTable.PrintKeyValueTable(title, rows, labelWidth: 18, valueWidth: 55);
-	}
-
-
-	public static void PrintTable(IReadOnlyList<UserDto> users, string title = "Users List")
-	{
-		if (users.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.NotAvailableUser);
-			return;
-		}
-
-		Console.Clear();
-		var headers = new[]
-		{
-			"#", "User Name", "Email", "Role", "Is Active",
-		};
-
-		var rows = users.Select((user, index) => new[]
-		{
-			[(index + 1).ToString()],
-			ConsoleTable.WrapText(user.FullName, 20),
-			ConsoleTable.WrapText(user.Email, 30),
-			[user.RoleName.ToString()],
-			[user.IsActive ? "Yes" : "No"],
-		}).ToList();
-
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
-
-
-	public static void PrintTableForRenewingMembership(IReadOnlyList<UserDto> users, string title = "Users List") {
-		if (users.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.NotAvailableUser);
-			return;
-		}
-
-		Console.Clear();
-		var headers = new[]
-		{
-			"#", "User Name", "Email", "Role", "Is Active", "Active From", "Active Until",
-		};
-
-		var rows = users.Select((user, index) => new[]
-		{
-			[(index + 1).ToString()],
-			ConsoleTable.WrapText(user.FullName, 20),
-			ConsoleTable.WrapText(user.Email, 30),
-			[user.RoleName.ToString()],
-			[user.IsActive ? "Yes" : "No"],
-			[user.MembershipStartDate.ToString("yyyy-MM-dd")],
-			[user.MembershipExpiryDate.ToString("yyyy-MM-dd")]
-		}).ToList();
-
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
-
-
-	public static void PrintFullTable(IReadOnlyList<UserDto> users, string title = "User Full Information")
-	{
-		if (users.Count == 0)
-		{
-			ConsoleHelper.ShowError(Messages.NotAvailableUser);
-			return;
-		}
-
-		Console.Clear();
-		var headers = new[]
-		{
-			"#", "User Name", "National Code", "Email", "Phone", "Role", "Brith Date", "Active From", "Active Until", "Is Active",
-			"Should Remove", "Last Login", "Updated At"
-		};
-
-		var rows = users.Select((user, index) => new[]
-		{
-			[(index + 1).ToString()],
-			ConsoleTable.WrapText(user.FullName, 20),
-			[user.NationalCode],
-			ConsoleTable.WrapText(user.Email, 30),
-			[user.PhoneNumber],
-			[user.RoleName.ToString()],
-			[user.BirthDate.ToString()],
-			[user.MembershipStartDate.ToString("yyyy-MM-dd")],
-			[user.MembershipExpiryDate.ToString("yyyy-MM-dd")],
-			[user.IsActive ? "Yes" : "No"],
-			[user.ShouldRemove ? "Yes" : "No"],
-			[user.LastLoginDate?.ToString("yyyy-MM-dd HH:mm") ?? "Never"],
-			[user.UpdatedAt?.ToString("yyyy-MM-dd HH:mm") ?? "—"]
-		}).ToList();
-
-		ConsoleTable.PrintTable(title, headers, rows);
-	}
+		UserViewMode.Summary =>
+		[
+			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new("Role", u => [u.RoleName.ToString()]),
+			new("Is Active", u => DisplayFormat.Bool(u.IsActive))
+		],
+		UserViewMode.Membership =>
+		[
+			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new("Role", u => [u.RoleName.ToString()]),
+			new("Is Active", u => DisplayFormat.Bool(u.IsActive)),
+			new("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
+			new("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate))
+		],
+		UserViewMode.Full =>
+		[
+			new("User Name", u => DisplayFormat.Text(u.FullName, 20)),
+			new("National Code", u => [u.NationalCode]),
+			new("Email", u => DisplayFormat.Text(u.Email, 30)),
+			new("Phone", u => [u.PhoneNumber]),
+			new("Role", u => [u.RoleName.ToString()]),
+			new("Birth Date", u => DisplayFormat.Date(u.BirthDate)),
+			new("Active From", u => DisplayFormat.Date(u.MembershipStartDate)),
+			new("Active Until", u => DisplayFormat.Date(u.MembershipExpiryDate)),
+			new("Is Active", u => DisplayFormat.Bool(u.IsActive)),
+			new("Should Remove", u => DisplayFormat.Bool(u.ShouldRemove)),
+			new("Last Login", u => DisplayFormat.NullableDateTime(u.LastLoginDate, "Never")),
+			new("Updated At", u => DisplayFormat.NullableDateTime(u.UpdatedAt))
+		],
+		_ => throw new ArgumentOutOfRangeException(nameof(mode))
+	};
 }

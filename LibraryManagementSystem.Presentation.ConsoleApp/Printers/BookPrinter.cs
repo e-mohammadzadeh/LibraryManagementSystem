@@ -6,6 +6,14 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
+
+public enum BookViewMode {
+	PublicCatalog, // Shows "Available" / "Not available"
+	StaffCatalog   // Shows "3/5" exact copy counts
+}
+
+
+
 public static class BookPrinter
 {
 	public static void PrintDetails(BookDto details)

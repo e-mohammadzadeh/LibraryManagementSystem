@@ -30,5 +30,6 @@ public static class ValidationConstants
 	public const int LoanPeriodDays = 2;  // RV = 14
 	public const int MaxRenewals = 1;
 	public const string DateFormat = "yyyy-MM-dd";
+	public const string DateTimeFormat = "yyyy-MM-dd HH:mm";
 
 }
