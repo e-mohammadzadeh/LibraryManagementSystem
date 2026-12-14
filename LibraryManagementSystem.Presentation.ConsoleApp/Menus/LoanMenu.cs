@@ -121,7 +121,7 @@ public class LoanMenu
 			userId = user.Id;
 		}
 
-		var eligibilityResult = _authorization.CheckBorrowEligibility(user!);
+		var eligibilityResult = _authorization.CheckUserEligibility(user!, "borrow");
 		if (!eligibilityResult.IsSuccess)
 		{
 			ConsoleHelper.ShowError(eligibilityResult.Message!);

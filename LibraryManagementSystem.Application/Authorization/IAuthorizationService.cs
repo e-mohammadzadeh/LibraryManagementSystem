@@ -8,7 +8,7 @@ public interface IAuthorizationService
 {
 	bool HasPermission(Permission permission);
 	bool HasAnyPermission(params Permission[] permissions);
-	ServiceResult<string> CheckBorrowEligibility(UserDto user);
+	ServiceResult<string> CheckUserEligibility(UserDto user, string operation);
 	bool CanAccessContributorManagement();
 	bool CanAccessBookManagement();
 	bool CanAccessFineManagement();

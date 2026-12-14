@@ -29,19 +29,23 @@ public class AuthorizationService : IAuthorizationService
 	public bool HasAnyPermission(params Permission[] permissions) => permissions.Any(HasPermission);
 
 
-	public ServiceResult<string> CheckBorrowEligibility(UserDto user)
+	public ServiceResult<string> CheckUserEligibility(UserDto user, string operation)
 	{
+		ArgumentNullException.ThrowIfNull(user);
+		ArgumentException.ThrowIfNullOrWhiteSpace(operation);
+
 		if (!_session.IsAuthenticated) return ServiceResult<string>.Fail(Messages.AuthenticationRequired);
 
-		if (!user.IsActive) return ServiceResult<string>.Fail(Messages.InactiveAccount);
+		if (!user.IsActive) return ServiceResult<string>.Fail(string.Format(Messages.InactiveAccountFor, operation));
 
-		if (user.ShouldRemove) return ServiceResult<string>.Fail(Messages.UserAutoRemovedSuccessfully);
+		if (user.ShouldRemove) return ServiceResult<string>.Fail(string.Format(Messages.FlaggedForRemoval, operation));
 
 		if (user.MembershipExpiryDate < AppClock.Today) return ServiceResult<string>.Fail(Messages.MembershipExpired);
 
-		return _loanRepository.GetByUserId(user.Id, LoanFilter.Overdue).Count > 0
-			? ServiceResult<string>.Fail(Messages.BorrowBlockedDueToOverdue)
-			: ServiceResult<string>.Ok("Eligible to borrow.", "Borrowing allowed.");
+		if (_loanRepository.GetByUserId(user.Id, LoanFilter.Overdue).Count > 0)
+			return ServiceResult<string>.Fail(string.Format(Messages.OverdueBlockedFor, operation));
+
+		return ServiceResult<string>.Ok("Eligible", $"Eligible to {operation}.");
 	}
 
 

@@ -138,16 +138,20 @@ public class LoanManagementService : ILoanManagementService
 
 	public ServiceResult<LoanDto> RenewLoan(LoanDto dto, ICurrentUserSession session)
 	{
+		if (!session.IsAuthenticated)
+			return ServiceResult<LoanDto>.Fail(Messages.AuthenticationRequired);
+
 		var loan = _loanRepository.GetById(dto.Id, LoanFilter.Active);
 		if (loan is null) return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
 
 		if (session.IsMember && session.CurrentUser.Id != loan.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.RenewOwnLoans);
 
-		if (loan.User.ShouldRemove)
-			return ServiceResult<LoanDto>.Fail(string.Format(Messages.FlaggedForRemoval, "Renewing"));
-
 		if (!LoanRenewalRules.CanRenew(loan, out var errorMessage)) return ServiceResult<LoanDto>.Fail(errorMessage);
+
+		var eligibility = _authorization.CheckUserEligibility(loan.User.ToDto(), "renew");
+		if (!eligibility.IsSuccess)
+			return ServiceResult<LoanDto>.Fail(eligibility.Message!);
 
 		if (_fineRepository.HasFines(loan.UserId, FineFilter.Unpaid))
 			return ServiceResult<LoanDto>.Fail(Messages.UserHasUnpaidFines);
@@ -235,5 +239,5 @@ public class LoanManagementService : ILoanManagementService
 	];
 
 
-	private int CountLoans(Guid userId, LoanFilter filter) => _loanRepository.GetByUserId(userId, filter).Count; 
+	private int CountLoans(Guid userId, LoanFilter filter) => _loanRepository.GetByUserId(userId, filter).Count;
 }

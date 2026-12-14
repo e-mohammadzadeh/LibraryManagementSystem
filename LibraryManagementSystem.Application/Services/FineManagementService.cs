@@ -54,6 +54,7 @@ public class FineManagementService : IFineManagementService
 		var fine = new Fine
 		{
 			LoanId = loanId,
+			Loan = loan,
 			UserId = loan.UserId,
 			OverdueDays = overdueDays,
 			Money = Money.Create(CalculateAmount(overdueDays)),
