@@ -24,7 +24,7 @@ public class FineRepository : IFineRepository
 		fine.Id = Guid.CreateVersion7();
 		fine.CreatedAt = AppClock.Now;
 
-		Context.Fines.Add(fine);
+		Context.Entry(fine).State = EntityState.Added;
 		Context.SaveChanges();
 	}
 

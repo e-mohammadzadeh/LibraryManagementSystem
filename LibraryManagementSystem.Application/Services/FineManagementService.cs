@@ -94,6 +94,7 @@ public class FineManagementService : IFineManagementService
 		{
 			Pay(fine);
 			_fineRepository.Update(fine);
+			fine.UpdatedByUserId = session.CurrentUser.Id;
 			_auditLog.Record(AuditAction.FinePaid, "Fine", fineId, "Fine paid.");
 
 			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
@@ -122,8 +123,6 @@ public class FineManagementService : IFineManagementService
 			fine.UpdatedByUserId = session.CurrentUser.Id;
 			_fineRepository.Update(fine);
 
-			Pay(fine);
-			_fineRepository.Update(fine);
 			_auditLog.Record(AuditAction.FineWaived, "Fine", fineId, "Fine waived.");
 
 			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
