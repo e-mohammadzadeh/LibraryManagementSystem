@@ -129,10 +129,17 @@ public class LoanManagementService : ILoanManagementService
 		if (fineResult.IsFailure && fineResult.Message != Messages.NoFine)
 			return ServiceResult<LoanDto>.Fail(fineResult.Message!);
 
+		var baseMessage = Messages.ReturnedSuccessfully;
+		if (fineResult is { IsWarning: true, Message: not null })
+			baseMessage = $"{baseMessage} | {fineResult.Message}";
+
 		_userAutoRemovalService.TryAutoRemove(loan.UserId);
 		tx.Commit();
+
 		var returned = _loanRepository.GetById(loan.Id, LoanFilter.All) ?? loan;
-		return ServiceResult<LoanDto>.Ok(returned.ToDto(), Messages.ReturnedSuccessfully);
+		return fineResult.IsWarning
+			? ServiceResult<LoanDto>.Warning(returned.ToDto(), baseMessage)
+			: ServiceResult<LoanDto>.Ok(returned.ToDto(), baseMessage);
 	}
 
 

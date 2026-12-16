@@ -30,8 +30,8 @@ public sealed class FinePrinter : EntityPrinter<FineDto, DefaultViewMode>
 	protected override IReadOnlyList<TableColumn<FineDto>> GetColumns(DefaultViewMode mode) =>
 	[
 		new("Loan ID", f => [f.LoanId.ToString()[..8]]),
-		new("User", f => DisplayFormat.Text(f.UserFullName, 28)),
-		new("Book", f => DisplayFormat.Text(f.BookName, 35)),
+		new("User", f => DisplayFormat.Text(f.UserFullName, 35)),
+		new("Book", f => DisplayFormat.Text(f.BookName, 40)),
 		new("Amount", f => [f.Money.ToString()]),
 		new("Days", f => [f.OverdueDays.ToString()]),
 		new("Status", f => [f.Status.ToString()])

@@ -1,12 +1,12 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Mapping;
-using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
+using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 
@@ -58,7 +58,6 @@ public class FineManagementService : IFineManagementService
 		var fine = new Fine
 		{
 			LoanId = loanId,
-			//Loan = loan,
 			UserId = loan.UserId,
 			OverdueDays = overdueDays,
 			Money = Money.Create(CalculateAmount(overdueDays)),
@@ -67,12 +66,13 @@ public class FineManagementService : IFineManagementService
 			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
 		};
 
-		using var tx = _unitOfWork.Begin();
-
 		_fineRepository.Add(fine);
 		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
 
+		var saved = _fineRepository.GetById(fine.Id, FineFilter.Unpaid) ?? throw new NotFoundException("fine", fine.Id);
+
 		var message = Messages.FineCreatedSuccessfully;
+		var isWarning = false;
 		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
 		if (totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
 		{
@@ -81,13 +81,13 @@ public class FineManagementService : IFineManagementService
 			{
 				var userName = $"{loan.User.Person.FirstName} {loan.User.Person.LastName}";
 				message = string.Format(Messages.UserEligibleForRemoval, userName);
+				isWarning = true;
 			}
 		}
 
-		tx.Commit();
-		return message == Messages.FineCreatedSuccessfully
-			? ServiceResult<FineDto>.Ok(fine.ToDto(), message)
-			: ServiceResult<FineDto>.Warning(fine.ToDto(), message);
+		return isWarning
+			? ServiceResult<FineDto>.Warning(saved.ToDto(), message)
+			: ServiceResult<FineDto>.Ok(saved.ToDto(), message);
 	}
 
 
