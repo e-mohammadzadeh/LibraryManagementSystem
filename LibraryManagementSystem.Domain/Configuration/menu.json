@@ -942,21 +942,40 @@
 					]
 				},
 				{
-					"id": "auditLog",
-					"label": "Audit Log",
-					"permissions": [ "ViewAuditLog" ],
+					"id": "setting",
+					"label": "Setting",
+					"permissions": [ "Setting" ],
 					"children": [
 						{
-							"id": "auditLog.view",
-							"label": "View Audit Log",
-							"permissions": [ "ViewAuditLog" ]
+							"id": "setting.auditLog",
+							"label": "Audit Log",
+							"permissions": [ "ViewAuditLog" ],
+							"children": [
+								{
+									"id": "setting.auditLog.view",
+									"label": "View Audit Log",
+									"permissions": [ "ViewAuditLog" ]
+								},
+								{
+									"id": "setting.auditLog.back",
+									"label": "Back"
+								}
+							]
 						},
 						{
-							"id": "auditLog.back",
-							"label": "Back"
+							"id": "setting.initial-data",
+							"label": "Initialize Data",
+							"permissions": [ "InitializeData" ]
 						}
 					]
 				},
+
+
+
+
+
+
+
 				{
 					"id": "logout",
 					"label": "Logout"

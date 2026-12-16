@@ -6,7 +6,7 @@ using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
-public sealed class AuditLogMenu
+public sealed class SettingMenu
 {
 	private readonly IAuditLogManagementService _auditLogs;
 	private readonly IMenuService _menu;
@@ -16,7 +16,7 @@ public sealed class AuditLogMenu
 	private readonly AuditLogPrinter _auditLogPrinter;
 
 
-	public AuditLogMenu(IAuditLogManagementService auditLogs, IMenuService menu, IAuthorizationService authorization,
+	public SettingMenu(IAuditLogManagementService auditLogs, IMenuService menu, IAuthorizationService authorization,
 		ICurrentUserSession session, ILibraryStatisticsService statistics, AuditLogPrinter auditLogPrinter)
 	{
 		_auditLogs = auditLogs;

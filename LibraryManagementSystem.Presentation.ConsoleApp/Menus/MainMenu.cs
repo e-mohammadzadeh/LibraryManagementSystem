@@ -19,12 +19,12 @@ public sealed class MainMenu
 	private readonly UserMenu _userMenu;
 	private readonly LoanMenu _loanMenu;
 	private readonly FineMenu _fineMenu;
-	private readonly AuditLogMenu _auditLogMenu;
+	private readonly SettingMenu _settingMenu;
 
 
 	public MainMenu(IAuthenticationService auth, ICurrentUserSession session, IAuthorizationService authorization,
 		ILibraryStatisticsService statistics, IMenuService menu, AuthorMenu authorMenu, TranslatorMenu translatorMenu,
-		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu, FineMenu fineMenu, AuditLogMenu auditLogMenu)
+		BookMenu bookMenu, UserMenu userMenu, LoanMenu loanMenu, FineMenu fineMenu, SettingMenu settingMenu)
 	{
 		_auth = auth;
 		_session = session;
@@ -37,7 +37,7 @@ public sealed class MainMenu
 		_userMenu = userMenu;
 		_loanMenu = loanMenu;
 		_fineMenu = fineMenu;
-		_auditLogMenu = auditLogMenu;
+		_settingMenu = settingMenu;
 	}
 
 
@@ -93,7 +93,7 @@ public sealed class MainMenu
 				case "auditLog":
 				{
 					Console.Clear();
-					_auditLogMenu.Run();
+					_settingMenu.Run();
 					ConsoleHelper.Pause();
 					break;
 				}

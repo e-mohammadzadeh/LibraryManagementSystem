@@ -69,6 +69,8 @@ public enum Permission
 
 	
 	// System
+	Setting,
 	ViewStatistics,
-	ViewAuditLog
+	ViewAuditLog,
+	InitializeData
 }
