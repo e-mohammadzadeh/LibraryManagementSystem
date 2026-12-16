@@ -90,7 +90,7 @@ public sealed class MainMenu
 					ConsoleHelper.Pause();
 					break;
 				}
-				case "auditLog":
+				case "setting":
 				{
 					Console.Clear();
 					_settingMenu.Run();

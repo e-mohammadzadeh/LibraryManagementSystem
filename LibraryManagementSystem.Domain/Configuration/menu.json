@@ -963,9 +963,13 @@
 							]
 						},
 						{
-							"id": "setting.initial-data",
+							"id": "setting.initialize-data",
 							"label": "Initialize Data",
 							"permissions": [ "InitializeData" ]
+						},
+						{
+							"id": "setting.initialize-data.back",
+							"label": "Back"
 						}
 					]
 				},

@@ -340,6 +340,8 @@ public static class Messages
 	public const string BackToUserMenu = "\nBacking to User Menu...";
 	public const string BackToLoanMenu = "\nBacking to Loan Menu...";
 	public const string BackToFineMenu = "\nBacking to Fine Menu...";
+	public const string BackToSettingMenu = "\nBacking to Setting Menu...";
+
 
 	// Exit
 	public const string ExitingProgram = "\nExiting Program...";

@@ -30,20 +30,25 @@ public sealed class SettingMenu
 
 	public void Run()
 	{
-		if (!_authorization.CanAccessAuditLogManagement()) return;
+		if (!_authorization.CanAccessSettingManagement()) return;
 		while (true)
 		{
 			MenuHelper.PrintHeader(_authorization, _statistics, _session);
-			switch (AuditLogMenuList())
+			switch (SettingMenuList())
 			{
-				case "auditLog.view":
+				case "setting.auditLog":
 				{
 					Console.Clear();
-					_auditLogPrinter.PrintTable(_auditLogs.GetAll());
+					AuditLogMenu();
 					ConsoleHelper.Pause();
 					break;
 				}
-				case "auditLog.back":
+				case "setting.initialize-data":
+				{
+					// initialize data
+					break;
+				}
+				case "setting.initialize-data.back":
 				{
 					ConsoleHelper.ShowInfo(Messages.BackToMainMenu);
 					return;
@@ -52,6 +57,33 @@ public sealed class SettingMenu
 		}
 	}
 
+	private string? SettingMenuList() => MenuHelper.DisplayMenu("SETTING MENU", _menu.GetChildren("setting"));
 
-	private string? AuditLogMenuList() => MenuHelper.DisplayMenu("AUDIT LOG MENU", _menu.GetChildren("auditLog"));
+
+	private void AuditLogMenu()
+	{
+		while (true)
+		{
+			ConsoleHelper.ClearConsole();
+			switch (AuditLogMenuList())
+			{
+				case "setting.auditLog.view":
+				{
+					Console.Clear();
+					_auditLogPrinter.PrintTable(_auditLogs.GetAll());
+					ConsoleHelper.Pause();
+					break;
+				}
+				case "setting.auditLog.back":
+				{
+					ConsoleHelper.ShowInfo(Messages.BackToSettingMenu);
+					return;
+				}
+			}
+		}
+	}
+
+
+	private string? AuditLogMenuList() => MenuHelper.DisplayMenu("AUDIT LOG MENU", _menu.GetChildren("setting.auditLog"));
+
 }

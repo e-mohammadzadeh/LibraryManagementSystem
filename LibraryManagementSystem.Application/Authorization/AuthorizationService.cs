@@ -20,10 +20,9 @@ public class AuthorizationService : IAuthorizationService
 	}
 
 
-	public bool HasPermission(Permission permission)
-	{
-		return _session.IsAuthenticated && _session.Permissions.Contains(permission);
-	}
+	public bool HasPermission(Permission permission) =>
+		_session.IsAuthenticated && _session.Permissions.Contains(permission);
+
 
 
 	public bool HasAnyPermission(params Permission[] permissions) => permissions.Any(HasPermission);
@@ -81,8 +80,9 @@ public class AuthorizationService : IAuthorizationService
 
 
 
-	public bool CanAccessAuditLogManagement() { return HasAnyPermission(Permission.ViewAuditLog); }
+	public bool CanAccessSettingManagement() =>
+		HasAnyPermission(Permission.Setting, Permission.ViewAuditLog, Permission.InitializeData);
 
 
-	public bool CanAccessStatistics() { return HasPermission(Permission.ViewStatistics); }
+	public bool CanAccessStatistics() => HasPermission(Permission.ViewStatistics);
 }
