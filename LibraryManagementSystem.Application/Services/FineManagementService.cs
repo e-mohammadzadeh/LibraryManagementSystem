@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Mapping;
+using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -20,12 +21,14 @@ public class FineManagementService : IFineManagementService
 	private readonly IUserAutoRemovalService _userAutoRemovalService;
 	private readonly IAuthorizationService _authorization;
 	private readonly IAuditLogManagementService _auditLog;
+	private readonly IUnitOfWork _unitOfWork;
+
 
 
 	public FineManagementService(IFineRepository fineRepository, ILoanRepository loanRepository,
 		IUserRepository userRepository, IUserManagementService userService,
 		IUserAutoRemovalService userAutoRemovalService, IAuthorizationService authorization,
-		IAuditLogManagementService auditLog)
+		IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
 	{
 		_fineRepository = fineRepository;
 		_loanRepository = loanRepository;
@@ -34,6 +37,7 @@ public class FineManagementService : IFineManagementService
 		_userAutoRemovalService = userAutoRemovalService;
 		_authorization = authorization;
 		_auditLog = auditLog;
+		_unitOfWork = unitOfWork;
 	}
 
 
@@ -54,7 +58,7 @@ public class FineManagementService : IFineManagementService
 		var fine = new Fine
 		{
 			LoanId = loanId,
-			Loan = loan,
+			//Loan = loan,
 			UserId = loan.UserId,
 			OverdueDays = overdueDays,
 			Money = Money.Create(CalculateAmount(overdueDays)),
@@ -63,22 +67,27 @@ public class FineManagementService : IFineManagementService
 			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
 		};
 
+		using var tx = _unitOfWork.Begin();
+
 		_fineRepository.Add(fine);
 		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
-		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
 
+		var message = Messages.FineCreatedSuccessfully;
+		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
 		if (totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
 		{
-			var user = _userRepository.GetById(loan.UserId, EntityFilter.Active);
-			if (user is not null && !user.ShouldRemove)
+			var flagged = _userService.FlagForRemoval(loan.UserId);
+			if (flagged)
 			{
-				_userService.FlagForRemoval(user.Id);
-				return ServiceResult<FineDto>.Warning(fine.ToDto(),
-					string.Format(Messages.UserEligibleForRemoval, user.Person.FirstName, user.Person.LastName));
+				var userName = $"{loan.User.Person.FirstName} {loan.User.Person.LastName}";
+				message = string.Format(Messages.UserEligibleForRemoval, userName);
 			}
 		}
 
-		return ServiceResult<FineDto>.Ok(fine.ToDto(), Messages.FineCreatedSuccessfully);
+		tx.Commit();
+		return message == Messages.FineCreatedSuccessfully
+			? ServiceResult<FineDto>.Ok(fine.ToDto(), message)
+			: ServiceResult<FineDto>.Warning(fine.ToDto(), message);
 	}
 
 
@@ -92,12 +101,18 @@ public class FineManagementService : IFineManagementService
 			return ServiceResult<FineDto>.Fail(Messages.CanPayOwnFine);
 		try
 		{
+			using var tx = _unitOfWork.Begin();
+
 			Pay(fine);
-			_fineRepository.Update(fine);
 			fine.UpdatedByUserId = session.CurrentUser.Id;
+			_fineRepository.Update(fine);
+
 			_auditLog.Record(AuditAction.FinePaid, "Fine", fineId, "Fine paid.");
 
 			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
+
+			tx.Commit();
+
 			var message = Messages.FinePaidSuccessfully;
 			if (removalResult.IsSuccess) message = $"{message} | {removalResult.Message}";
 			return ServiceResult<FineDto>.Ok(fine.ToDto(), message);
@@ -119,6 +134,8 @@ public class FineManagementService : IFineManagementService
 
 		try
 		{
+			using var tx = _unitOfWork.Begin();
+
 			Waive(fine);
 			fine.UpdatedByUserId = session.CurrentUser.Id;
 			_fineRepository.Update(fine);
@@ -126,6 +143,9 @@ public class FineManagementService : IFineManagementService
 			_auditLog.Record(AuditAction.FineWaived, "Fine", fineId, "Fine waived.");
 
 			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
+
+			tx.Commit();
+
 			var message = Messages.FineWaivedSuccessfully;
 			if (removalResult.IsSuccess) message = $"{message} | {removalResult.Message}";
 
@@ -138,10 +158,14 @@ public class FineManagementService : IFineManagementService
 	}
 
 
-	public IReadOnlyList<FineDto> GetAll(ICurrentUserSession session, FineFilter filter) =>
-		session.IsMember
-			? GetFinesByUser(session.CurrentUser.Id, filter)
-			: [.. _fineRepository.GetAll(filter).Select(f => f.ToDto())];
+	public IReadOnlyList<FineDto> GetAll(ICurrentUserSession session, FineFilter filter)
+	{
+		if (session.IsMember) return GetFinesByUser(session.CurrentUser.Id, filter);
+
+		if (!_authorization.HasPermission(Permission.ViewAllFines)) return [];
+
+		return [.._fineRepository.GetAll(filter).Select(f => f.ToDto())];
+	}
 
 
 

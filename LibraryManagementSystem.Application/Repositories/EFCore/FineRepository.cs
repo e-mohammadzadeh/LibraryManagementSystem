@@ -73,7 +73,8 @@ public class FineRepository : IFineRepository
 		tracked.Status = fine.Status;
 		tracked.PaidAt = fine.PaidAt;
 		tracked.Reason = fine.Reason;
-		tracked.UpdatedAt = AppClock.Now;
+		fine.UpdatedAt = AppClock.Now;
+		tracked.UpdatedAt = fine.UpdatedAt;
 		tracked.UpdatedByUserId = fine.UpdatedByUserId;
 
 		Context.SaveChanges();

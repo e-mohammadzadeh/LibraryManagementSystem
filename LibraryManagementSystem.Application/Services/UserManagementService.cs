@@ -272,7 +272,7 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public UserDto? GetUserById(Guid id) => _userRepository.GetById(id, EntityFilter.Active)?.ToDto(); 
+	public UserDto? GetUserById(Guid id) => _userRepository.GetById(id, EntityFilter.Active)?.ToDto();
 
 
 	public IReadOnlyList<UserDto> GetRemovedUsers()
@@ -369,13 +369,13 @@ public class UserManagementService : IUserManagementService
 	}
 
 
-	public void FlagForRemoval(Guid userId)
+	public bool FlagForRemoval(Guid userId)
 	{
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
-		if (user == null) return;
+		if (user == null || user.ShouldRemove) return false;
 		user.ShouldRemove = true;
-		user.UpdatedAt = AppClock.Now;
 		_userRepository.Update(user);
+		return true;
 	}
 
 

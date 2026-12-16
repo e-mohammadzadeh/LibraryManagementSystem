@@ -22,7 +22,7 @@ public interface IUserManagementService
 
 
 	ServiceResult<UserDto> RenewMembership(Guid userId, int years);
-	void FlagForRemoval(Guid userId);
+	bool FlagForRemoval(Guid userId);
 	void UpdateLastLogin(Guid userId);
 	void UpdateLastLoginInLogout(Guid userId);
 	bool CanAssignRole(LibraryUserRole role);
