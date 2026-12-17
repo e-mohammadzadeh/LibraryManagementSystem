@@ -1,6 +1,7 @@
 {
 	"authors": [
 		{
+			"key": "author-1",
 			"firstName": "George",
 			"lastName": "Orwell",
 			"nationalCode": "1283746590",
@@ -11,6 +12,7 @@
 			"biography": "English novelist, essayist, and critic. Best known for Animal Farm and Nineteen Eighty-Four."
 		},
 		{
+			"key": "author-2",
 			"firstName": "J.K.",
 			"lastName": "Rowling",
 			"nationalCode": "2093847561",
@@ -21,6 +23,7 @@
 			"biography": "British author best known for the Harry Potter series."
 		},
 		{
+			"key": "author-3",
 			"firstName": "Haruki",
 			"lastName": "Murakami",
 			"nationalCode": "3109283746",
@@ -31,6 +34,7 @@
 			"biography": "Japanese writer. His works are surreal and melancholic."
 		},
 		{
+			"key": "author-4",
 			"firstName": "Agatha",
 			"lastName": "Christie",
 			"nationalCode": "487 monochrom5629103",
@@ -41,6 +45,7 @@
 			"biography": "English writer known for her detective novels."
 		},
 		{
+			"key": "author-5",
 			"firstName": "Gabriel",
 			"lastName": "García Márquez",
 			"nationalCode": "5628193740",
@@ -51,6 +56,7 @@
 			"biography": "Colombian novelist and Nobel Prize winner. Master of magical realism."
 		},
 		{
+			"key": "author-6",
 			"firstName": "Stephen",
 			"lastName": "King",
 			"nationalCode": "6739201845",
@@ -61,6 +67,7 @@
 			"biography": "American author of horror, supernatural fiction, and fantasy."
 		},
 		{
+			"key": "author-7",
 			"firstName": "Jane",
 			"lastName": "Austen",
 			"nationalCode": "7840312956",
@@ -71,6 +78,7 @@
 			"biography": "English novelist known for her realism and social commentary."
 		},
 		{
+			"key": "author-8",
 			"firstName": "Ernest",
 			"lastName": "Hemingway",
 			"nationalCode": "8951423067",
@@ -81,6 +89,7 @@
 			"biography": "American novelist and journalist. Nobel Prize in Literature."
 		},
 		{
+			"key": "author-9",
 			"firstName": "Toni",
 			"lastName": "Morrison",
 			"nationalCode": "9062534178",
@@ -91,6 +100,7 @@
 			"biography": "American novelist and Nobel Prize winner."
 		},
 		{
+			"key": "author-10",
 			"firstName": "Khaled",
 			"lastName": "Hosseini",
 			"nationalCode": "0173645289",
@@ -103,6 +113,7 @@
 	],
 	"translators": [
 		{
+			"key": "translator-1",
 			"firstName": "Mehdi",
 			"lastName": "Ghabraei",
 			"nationalCode": "1234567890",
@@ -113,6 +124,7 @@
 			"biography": "Well-known Iranian translator of literary works."
 		},
 		{
+			"key": "translator-2",
 			"firstName": "Najaf",
 			"lastName": "Daryabandari",
 			"nationalCode": "2345678901",
@@ -123,6 +135,7 @@
 			"biography": "Famous Iranian translator and writer."
 		},
 		{
+			"key": "translator-3",
 			"firstName": "Lili",
 			"lastName": "Golestan",
 			"nationalCode": "3456789012",
@@ -133,6 +146,7 @@
 			"biography": "Iranian translator and gallery owner."
 		},
 		{
+			"key": "translator-4",
 			"firstName": "Abdullah",
 			"lastName": "Kowsari",
 			"nationalCode": "4567890123",
@@ -143,6 +157,7 @@
 			"biography": "Prominent Iranian translator of Latin American literature."
 		},
 		{
+			"key": "translator-5",
 			"firstName": "Sortire",
 			"lastName": "Pirouz",
 			"nationalCode": "5678901234",
@@ -423,8 +438,8 @@
 			"email": "ali.mohammadi@gmail.com",
 			"phoneNumber": "09121110001",
 			"birthDate": "1990-05-12",
-			"role": "Librarian",
-			"password": "Librarian@1234"
+			"role": "Admin",
+			"password": "Admin@1234"
 		},
 		{
 			"firstName": "Sara",

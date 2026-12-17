@@ -2,6 +2,7 @@
 
 public sealed class TranslatorSeedModel
 {
+	public string Key { get; init; } = null!;
 	public string FirstName { get; init; } = null!;
 	public string LastName { get; init; } = null!;
 	public string NationalCode { get; init; } = null!;

@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
@@ -45,7 +46,7 @@ public sealed class SettingMenu
 				}
 				case "setting.initialize-data":
 				{
-					// initialize data
+
 					break;
 				}
 				case "setting.initialize-data.back":

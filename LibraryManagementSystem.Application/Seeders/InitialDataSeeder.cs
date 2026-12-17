@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Application.Seeders.Models;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 
 namespace LibraryManagementSystem.Application.Seeders;
@@ -21,13 +22,13 @@ public class InitialDataSeeder : IInitialDataSeeder
 	}
 
 
-	public ServiceResult<string> Initialize(ICurrentUserSession session) {
+	public ServiceResult<string> Initialize(InitialDataModel data, ICurrentUserSession session)
+	{
 		ArgumentNullException.ThrowIfNull(session);
 
-		if (!session.IsAdmin)
-			return ServiceResult<string>.Fail(Messages.AccessDenied);
+		if (!session.IsAdmin) return ServiceResult<string>.Fail(Messages.AccessDenied);
 
 
-		return ServiceResult<string>.Ok("test","Initial data initialized successfully.");
+		return ServiceResult<string>.Ok("test", "Initial data initialized successfully.");
 	}
 }
