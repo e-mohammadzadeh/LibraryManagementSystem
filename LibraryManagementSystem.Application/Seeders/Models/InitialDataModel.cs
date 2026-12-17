@@ -2,5 +2,8 @@
 
 public sealed class InitialDataModel
 {
-	public List<Author>
+	public List<AuthorSeedModel> Authors { get; init; } = [];
+	public List<TranslatorSeedModel> Translators { get; init; } = [];
+	public List<BookSeedModel> Books { get; init; } = [];
+	public List<UserSeedModel> Users { get; init; } = [];
 }
