@@ -16,7 +16,6 @@ public class FineManagementService : IFineManagementService
 {
 	private readonly IFineRepository _fineRepository;
 	private readonly ILoanRepository _loanRepository;
-	private readonly IUserRepository _userRepository;
 	private readonly IUserManagementService _userService;
 	private readonly IUserAutoRemovalService _userAutoRemovalService;
 	private readonly IAuthorizationService _authorization;
@@ -26,13 +25,11 @@ public class FineManagementService : IFineManagementService
 
 
 	public FineManagementService(IFineRepository fineRepository, ILoanRepository loanRepository,
-		IUserRepository userRepository, IUserManagementService userService,
-		IUserAutoRemovalService userAutoRemovalService, IAuthorizationService authorization,
-		IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
+		IUserManagementService userService, IUserAutoRemovalService userAutoRemovalService,
+		IAuthorizationService authorization, IAuditLogManagementService auditLog, IUnitOfWork unitOfWork)
 	{
 		_fineRepository = fineRepository;
 		_loanRepository = loanRepository;
-		_userRepository = userRepository;
 		_userService = userService;
 		_userAutoRemovalService = userAutoRemovalService;
 		_authorization = authorization;
@@ -47,11 +44,10 @@ public class FineManagementService : IFineManagementService
 		if (loan is null) return ServiceResult<FineDto>.Fail(Messages.NotLoanMatched);
 
 		if (loan.ReturnDate is null) return ServiceResult<FineDto>.Fail(Messages.LoanNotYetReturned);
-
 		if (loan.ReturnDate <= loan.DueDate) return ServiceResult<FineDto>.Fail(Messages.NoFine);
 
-		var existing = _fineRepository.GetByLoanId(loanId, FineFilter.All);
-		if (existing.Count > 0) return ServiceResult<FineDto>.Fail(Messages.FineAlreadyExists);
+		if (_fineRepository.GetByLoanId(loanId, FineFilter.All).Count > 0)
+			return ServiceResult<FineDto>.Fail(Messages.FineAlreadyExists);
 
 		var overdueDays = loan.ReturnDate.Value.DayNumber - loan.DueDate.DayNumber;
 
@@ -66,30 +62,28 @@ public class FineManagementService : IFineManagementService
 			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
 		};
 
+		using var tx = _unitOfWork.Begin();
+
 		_fineRepository.Add(fine);
 		_auditLog.Record(AuditAction.FineCreated, "Fine", fine.Id, "Fine created.");
 
-		var saved = _fineRepository.GetById(fine.Id, FineFilter.Unpaid) ?? throw new NotFoundException("fine", fine.Id);
-
 		var message = Messages.FineCreatedSuccessfully;
 		var isWarning = false;
-		var totalUnpaid = _fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid);
-		if (totalUnpaid >= ValidationConstants.MaxUnpaidFineThreshold)
+		if (_fineRepository.GetTotalAmount(loan.UserId, FineFilter.Unpaid) >=
+		    ValidationConstants.MaxUnpaidFineThreshold && _userService.FlagForRemoval(loan.UserId))
 		{
-			var flagged = _userService.FlagForRemoval(loan.UserId);
-			if (flagged)
-			{
-				var userName = $"{loan.User.Person.FirstName} {loan.User.Person.LastName}";
-				message = string.Format(Messages.UserEligibleForRemoval, userName);
-				isWarning = true;
-			}
+			message = string.Format(Messages.UserEligibleForRemoval, loan.User.Person.FirstName,
+				loan.User.Person.LastName);
+			isWarning = true;
 		}
 
+		tx.Commit();
+
+		var saved = _fineRepository.GetById(fine.Id, FineFilter.All) ?? throw new NotFoundException("Fine", fine.Id);
 		return isWarning
 			? ServiceResult<FineDto>.Warning(saved.ToDto(), message)
 			: ServiceResult<FineDto>.Ok(saved.ToDto(), message);
 	}
-
 
 
 	public ServiceResult<FineDto> PayFine(Guid fineId, ICurrentUserSession session)
@@ -99,28 +93,9 @@ public class FineManagementService : IFineManagementService
 
 		if (session.IsMember && session.CurrentUser.Id != fine.UserId)
 			return ServiceResult<FineDto>.Fail(Messages.CanPayOwnFine);
-		try
-		{
-			using var tx = _unitOfWork.Begin();
 
-			Pay(fine);
-			fine.UpdatedByUserId = session.CurrentUser.Id;
-			_fineRepository.Update(fine);
-
-			_auditLog.Record(AuditAction.FinePaid, "Fine", fineId, "Fine paid.");
-
-			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
-
-			tx.Commit();
-
-			var message = Messages.FinePaidSuccessfully;
-			if (removalResult.IsSuccess) message = $"{message} | {removalResult.Message}";
-			return ServiceResult<FineDto>.Ok(fine.ToDto(), message);
-		}
-		catch (InvalidOperationException ex)
-		{
-			return ServiceResult<FineDto>.Fail(ex.Message);
-		}
+		return Settle(fine, FineStatus.Paid, AuditAction.FinePaid, "Fine paid.", Messages.FinePaidSuccessfully,
+			session);
 	}
 
 
@@ -130,31 +105,10 @@ public class FineManagementService : IFineManagementService
 			return ServiceResult<FineDto>.Fail(Messages.AdminOnlyWaive);
 
 		var fine = _fineRepository.GetById(fineId, FineFilter.Unpaid);
-		if (fine is null) return ServiceResult<FineDto>.Fail(Messages.FineNotFound);
-
-		try
-		{
-			using var tx = _unitOfWork.Begin();
-
-			Waive(fine);
-			fine.UpdatedByUserId = session.CurrentUser.Id;
-			_fineRepository.Update(fine);
-
-			_auditLog.Record(AuditAction.FineWaived, "Fine", fineId, "Fine waived.");
-
-			var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
-
-			tx.Commit();
-
-			var message = Messages.FineWaivedSuccessfully;
-			if (removalResult.IsSuccess) message = $"{message} | {removalResult.Message}";
-
-			return ServiceResult<FineDto>.Ok(fine.ToDto(), message);
-		}
-		catch (InvalidOperationException ex)
-		{
-			return ServiceResult<FineDto>.Fail(ex.Message);
-		}
+		return fine is null
+			? ServiceResult<FineDto>.Fail(Messages.FineNotFound)
+			: Settle(fine, FineStatus.Waived, AuditAction.FineWaived, "Fine waived.", Messages.FineWaivedSuccessfully,
+				session);
 	}
 
 
@@ -168,44 +122,29 @@ public class FineManagementService : IFineManagementService
 	}
 
 
+	private ServiceResult<FineDto> Settle(Fine fine, FineStatus newStatus, AuditAction action, string auditText,
+		string successMessage, ICurrentUserSession session)
+	{
+		using var tx = _unitOfWork.Begin();
+
+		fine.Status = newStatus;
+		fine.PaidAt = newStatus == FineStatus.Paid ? AppClock.Today : null;
+		fine.UpdatedByUserId = session.CurrentUser.Id;
+		_fineRepository.Update(fine);
+
+		_auditLog.Record(action, "Fine", fine.Id, auditText);
+		var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
+
+		tx.Commit();
+
+		var message = removalResult.IsSuccess ? $"{successMessage} | {removalResult.Message}" : successMessage;
+		var saved = _fineRepository.GetById(fine.Id, FineFilter.All) ?? fine;
+		return ServiceResult<FineDto>.Ok(saved.ToDto(), message);
+	}
+
 
 	public IReadOnlyList<FineDto> GetFinesByUser(Guid userId, FineFilter filter = FineFilter.All) =>
 		[.. _fineRepository.GetByUserId(userId, filter).Select(fine => fine.ToDto())];
-
-
-	public decimal GetTotalUnpaidAmount(Guid userId) => _fineRepository.GetTotalAmount(userId, FineFilter.Unpaid);
-
-
-	private static void Pay(Fine fine)
-	{
-		switch (fine.Status)
-		{
-			case FineStatus.Paid:
-				throw new InvalidOperationException("Fine is already paid.");
-			case FineStatus.Waived:
-				throw new InvalidOperationException("Fine has been waived.");
-		}
-
-		fine.Status = FineStatus.Paid;
-		fine.PaidAt = AppClock.Today;
-	}
-
-
-	private static void Waive(Fine fine)
-	{
-		switch (fine.Status)
-		{
-			case FineStatus.Paid:
-				throw new InvalidOperationException("Cannot waive an already paid fine.");
-			case FineStatus.Waived:
-				throw new InvalidOperationException("Fine has already been waived.");
-			default:
-				fine.Status = FineStatus.Waived;
-				fine.PaidAt = null;
-				break;
-		}
-	}
-
 
 
 	private static decimal CalculateAmount(int overdueDays)

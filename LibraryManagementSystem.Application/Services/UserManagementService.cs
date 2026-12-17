@@ -373,6 +373,8 @@ public class UserManagementService : IUserManagementService
 	{
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user == null || user.ShouldRemove) return false;
+		if (user.Role.Name == LibraryUserRole.Admin) return false;
+
 		user.ShouldRemove = true;
 		_userRepository.Update(user);
 		return true;
