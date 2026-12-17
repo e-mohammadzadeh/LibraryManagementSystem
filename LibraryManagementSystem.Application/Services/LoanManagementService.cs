@@ -109,9 +109,6 @@ public class LoanManagementService : ILoanManagementService
 		if (session.IsMember && session.CurrentUser.Id != loan.UserId)
 			return ServiceResult<LoanDto>.Fail(Messages.ReturnOwnLoans);
 
-		if (loan.ReturnDate is not null || loan.Status != LoanStatus.Borrowed)
-			return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
-
 		using var tx = _unitOfWork.Begin();
 
 		loan.ReturnDate = AppClock.Today;
@@ -125,28 +122,33 @@ public class LoanManagementService : ILoanManagementService
 
 		_auditLog.Record(AuditAction.LoanReturned, "Loan", loanId, "Loan returned.");
 
-		var fineResult = _fineManagementService.CreateFineForLoan(loanId);
-		if (fineResult.IsFailure && fineResult.Message != Messages.NoFine)
-			return ServiceResult<LoanDto>.Fail(fineResult.Message!);
+		string? fineNote = null;
+		if (loan.ReturnDate > loan.DueDate)
+		{
+			var fineResult = _fineManagementService.CreateFineForLoan(loanId);
+			if (fineResult.IsFailure) return ServiceResult<LoanDto>.Fail(fineResult.Message!);
+			fineNote = fineResult.Message;
+		}
 
-		var baseMessage = Messages.ReturnedSuccessfully;
-		if (fineResult is { IsWarning: true, Message: not null })
-			baseMessage = $"{baseMessage} | {fineResult.Message}";
+		var removalResult = _userAutoRemovalService.TryAutoRemove(loan.UserId);
 
-		_userAutoRemovalService.TryAutoRemove(loan.UserId);
 		tx.Commit();
 
+		var message = Messages.ReturnedSuccessfully;
+		if (fineNote is not null) message += $" | {fineNote}";
+		if (removalResult.IsSuccess) message += $" | {removalResult.Message}";
+
 		var returned = _loanRepository.GetById(loan.Id, LoanFilter.All) ?? loan;
-		return fineResult.IsWarning
-			? ServiceResult<LoanDto>.Warning(returned.ToDto(), baseMessage)
-			: ServiceResult<LoanDto>.Ok(returned.ToDto(), baseMessage);
+
+		return fineNote is null && !removalResult.IsSuccess
+			? ServiceResult<LoanDto>.Ok(returned.ToDto(), message)
+			: ServiceResult<LoanDto>.Warning(returned.ToDto(), message);
 	}
 
 
 	public ServiceResult<LoanDto> RenewLoan(LoanDto dto, ICurrentUserSession session)
 	{
-		if (!session.IsAuthenticated)
-			return ServiceResult<LoanDto>.Fail(Messages.AuthenticationRequired);
+		if (!session.IsAuthenticated) return ServiceResult<LoanDto>.Fail(Messages.AuthenticationRequired);
 
 		var loan = _loanRepository.GetById(dto.Id, LoanFilter.Active);
 		if (loan is null) return ServiceResult<LoanDto>.Fail(Messages.ActiveLoanNotFound);
@@ -157,8 +159,7 @@ public class LoanManagementService : ILoanManagementService
 		if (!LoanRenewalRules.CanRenew(loan, out var errorMessage)) return ServiceResult<LoanDto>.Fail(errorMessage);
 
 		var eligibility = _authorization.CheckUserEligibility(loan.User.ToDto(), "renew");
-		if (!eligibility.IsSuccess)
-			return ServiceResult<LoanDto>.Fail(eligibility.Message!);
+		if (!eligibility.IsSuccess) return ServiceResult<LoanDto>.Fail(eligibility.Message!);
 
 		if (_fineRepository.HasFines(loan.UserId, FineFilter.Unpaid))
 			return ServiceResult<LoanDto>.Fail(Messages.UserHasUnpaidFines);

@@ -239,11 +239,7 @@ public class BookRepository : IBookRepository
 	private IQueryable<Book> Query(EntityFilter filter) =>
 		ApplyFilter(Context.Books
 			.AsNoTracking()
-			.Include(b => b.BookAuthors)
-			.ThenInclude(ba => ba.Author)
-			.ThenInclude(a => a.Person)
-			.Include(b => b.BookTranslators)
-			.ThenInclude(bt => bt.Translator)
-			.ThenInclude(t => t.Person)
+			.Include(b => b.BookAuthors).ThenInclude(ba => ba.Author).ThenInclude(a => a.Person)
+			.Include(b => b.BookTranslators).ThenInclude(bt => bt.Translator).ThenInclude(t => t.Person)
 			.AsSplitQuery(), filter);
 }

@@ -89,11 +89,8 @@ public class FineRepository : IFineRepository
 	private IQueryable<Fine> Query(FineFilter filter) =>
 		ApplyFilter(Context.Fines
 			.AsNoTracking()
-			.Include(f => f.Loan)
-			.ThenInclude(l => l.User)
-			.ThenInclude(u => u.Person)
-			.Include(f => f.Loan)
-			.ThenInclude(l => l.Book), filter);
+			.Include(f => f.Loan).ThenInclude(l => l.User).ThenInclude(u => u.Person)
+			.Include(f => f.Loan).ThenInclude(l => l.Book), filter);
 
 
 	private static IQueryable<Fine> ApplyFilter(IQueryable<Fine> query, FineFilter filter)

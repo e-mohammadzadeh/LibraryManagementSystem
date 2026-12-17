@@ -41,13 +41,9 @@ public class BookTranslatorRepository : IBookTranslatorRepository
 	{
 		var query = _context.Set<BookTranslator>()
 			.AsNoTrackingWithIdentityResolution()
-			.Include(bt => bt.Book)
-			.ThenInclude(b => b.BookTranslators)
-			.ThenInclude(x => x.Translator)
+			.Include(bt => bt.Book).ThenInclude(b => b.BookTranslators).ThenInclude(x => x.Translator)
 			.ThenInclude(a => a.Person)
-			.Include(bt => bt.Book)
-			.ThenInclude(b => b.BookAuthors)
-			.ThenInclude(x => x.Author)
+			.Include(bt => bt.Book).ThenInclude(b => b.BookAuthors).ThenInclude(x => x.Author)
 			.ThenInclude(t => t.Person)
 			.AsSplitQuery()
 			.Where(bt => bt.TranslatorId == id);
