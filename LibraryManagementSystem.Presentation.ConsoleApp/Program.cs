@@ -28,7 +28,7 @@ public static class Program
 {
 	private static volatile bool _cancelled;
 
-
+	
 	private static void Main()
 	{
 		Console.OutputEncoding = Encoding.UTF8;

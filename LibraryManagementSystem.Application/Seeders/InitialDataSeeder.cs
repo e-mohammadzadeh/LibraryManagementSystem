@@ -22,7 +22,7 @@ public class InitialDataSeeder : IInitialDataSeeder
 	}
 
 
-	public ServiceResult<string> Initialize(InitialDataModel data, ICurrentUserSession session)
+	public ServiceResult<string> Initialize(ICurrentUserSession session)
 	{
 		ArgumentNullException.ThrowIfNull(session);
 
