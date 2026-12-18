@@ -1,5 +1,4 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -193,19 +192,29 @@ public class LoanMenu
 				case "loans.search.title":
 				{
 					Console.Clear();
-					SearchLoanAndDisplay(criteria => criteria.BookTitle = ConsoleHelper.GetValidName(
-						"Enter a book title to search", ValidationConstants.MinBookNameLength,
-						ValidationConstants.MaxBookNameLength), activeOnly);
-					ConsoleHelper.Pause();
+					SearchLoanAndDisplay(criteria =>
+					{
+						var title = ConsoleHelper.GetValidName("Enter a book title to search",
+							ValidationConstants.MinBookNameLength, ValidationConstants.MaxBookNameLength);
+						if (string.IsNullOrWhiteSpace(title)) return false;
+
+						criteria.BookTitle = title;
+						return true;
+					}, activeOnly);
 					break;
 				}
 				case "loans.search.isbn":
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						criteria => criteria.ISBN = ConsoleHelper.ReadString("Enter a book ISBN to search"),
-						activeOnly);
-					ConsoleHelper.Pause();
+						criteria =>
+						{
+							var isbn = ConsoleHelper.ReadString("Enter a book ISBN to search");
+							if (string.IsNullOrWhiteSpace(isbn)) return false;
+
+							criteria.ISBN = isbn;
+							return true;
+						}, activeOnly);
 					break;
 				}
 				case "loans.search.name":
@@ -215,31 +224,42 @@ public class LoanMenu
 					{
 						var name = ConsoleHelper.GetValidName("Enter a member name to search",
 							ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
-
-						if (string.IsNullOrWhiteSpace(name)) return;
+						if (string.IsNullOrWhiteSpace(name)) return false;
 
 						var parts = name.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries);
 						criteria.UserFirstName = parts[0];
 						if (parts.Length > 1) criteria.UserLastName = parts[1];
+						return true;
 					}, activeOnly);
-					ConsoleHelper.Pause();
 					break;
 				}
 				case "loans.search.national-code":
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						criteria => criteria.NationalCode =
-							ConsoleHelper.GetValidNationalCode("Enter a member national code to search"), activeOnly);
-					ConsoleHelper.Pause();
+						criteria =>
+						{
+							var nationalCode =
+								ConsoleHelper.GetValidNationalCode("Enter a member national code to search");
+							if (string.IsNullOrWhiteSpace(nationalCode)) return false;
+
+							criteria.NationalCode = nationalCode;
+							return true;
+						}, activeOnly);
 					break;
 				}
 				case "loans.search.status":
 				{
 					Console.Clear();
 					SearchLoanAndDisplay(
-						criteria => criteria.Status = ConsoleHelper.ReadLoanStatus("Enter loan status"), activeOnly);
-					ConsoleHelper.Pause();
+						criteria =>
+						{
+							var status = ConsoleHelper.ReadLoanStatus("Enter loan status");
+							if (status is null) return false;
+
+							criteria.Status = status;
+							return true;
+						}, activeOnly);
 					break;
 				}
 				case "loans.search.back":
@@ -252,15 +272,20 @@ public class LoanMenu
 	}
 
 
-	private void SearchLoanAndDisplay(Action<LoanSearchCriteria> configureCriteria, bool activeOnly)
+	private void SearchLoanAndDisplay(Func<LoanSearchCriteria, bool> configureCriteria, bool activeOnly)
 	{
 		var criteria = new LoanSearchCriteria();
-		configureCriteria(criteria);
+		if (!configureCriteria(criteria))
+		{
+			ConsoleHelper.ShowInfo(string.Format(Messages.SearchCancelled, "Loan"));
+			return;
+		}
 
 		var filter = activeOnly ? LoanFilter.Active : LoanFilter.All;
 
 		var results = _loans.SearchLoan(criteria, _session, filter);
 		DisplayLoanResults(results);
+		ConsoleHelper.Pause();
 	}
 
 
