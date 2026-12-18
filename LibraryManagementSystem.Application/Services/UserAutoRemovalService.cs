@@ -29,6 +29,8 @@ public class UserAutoRemovalService : IUserAutoRemovalService
 	{
 		if (user is null) return false;
 		if (!user.ShouldRemove) return false;
+		if (user.Role.Name == LibraryUserRole.Admin) return false;
+
 		if (_loanRepository.GetByUserId(user.Id, LoanFilter.Active).Count > 0) return false;
 		return !_fineRepository.HasFines(user.Id, FineFilter.Unpaid);
 	}
