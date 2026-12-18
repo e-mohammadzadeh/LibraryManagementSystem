@@ -5,6 +5,7 @@ using LibraryManagementSystem.Application.Menu;
 using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Application.Security;
 using LibraryManagementSystem.Application.Seeders;
+using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Application.Services;
 using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -196,7 +197,7 @@ public static class Program
 		services.AddSingleton<AuditLogPrinter>();
 		services.AddSingleton<IEntityPrinter<AuditLogDto, DefaultViewMode>>(sp => sp.GetRequiredService<AuditLogPrinter>());
 
-		services.AddTransient<InitialDataSeeder>();
+		services.AddScoped<IInitialDataSeeder, InitialDataSeeder>();
 
 		return services.BuildServiceProvider(new ServiceProviderOptions
 		{

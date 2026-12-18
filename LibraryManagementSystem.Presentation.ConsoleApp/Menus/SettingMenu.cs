@@ -1,6 +1,4 @@
-﻿using LibraryManagementSystem.Application.Authentication;
-using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Seeders;
+﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
@@ -17,10 +15,12 @@ public sealed class SettingMenu
 	private readonly ICurrentUserSession _session;
 	private readonly ILibraryStatisticsService _statistics;
 	private readonly AuditLogPrinter _auditLogPrinter;
+	private readonly IInitialDataSeeder _initialDataSeeder;
 
 
 	public SettingMenu(IAuditLogManagementService auditLogs, IMenuService menu, IAuthorizationService authorization,
-		ICurrentUserSession session, ILibraryStatisticsService statistics, AuditLogPrinter auditLogPrinter)
+		ICurrentUserSession session, ILibraryStatisticsService statistics, AuditLogPrinter auditLogPrinter,
+		IInitialDataSeeder initialDataSeeder)
 	{
 		_auditLogs = auditLogs;
 		_menu = menu;
@@ -28,6 +28,7 @@ public sealed class SettingMenu
 		_session = session;
 		_statistics = statistics;
 		_auditLogPrinter = auditLogPrinter;
+		_initialDataSeeder = initialDataSeeder;
 	}
 
 
@@ -49,12 +50,13 @@ public sealed class SettingMenu
 				case "setting.initialize-data":
 				{
 					var data = InitialDataLoader.Load();
-					var result = _initialDataSeeder.Initialize(data, _currentUserSession);
+					var result = _initialDataSeeder.Initialize(data, _session);
 
 					Console.WriteLine("Initial data initialization completed.");
 
 					Console.WriteLine($"Authors:     {result.AuthorsCreated} created, {result.AuthorsSkipped} skipped");
-					Console.WriteLine($"Translators: {result.TranslatorsCreated} created, {result.TranslatorsSkipped} skipped");
+					Console.WriteLine(
+						$"Translators: {result.TranslatorsCreated} created, {result.TranslatorsSkipped} skipped");
 					Console.WriteLine($"Books:       {result.BooksCreated} created, {result.BooksSkipped} skipped");
 					Console.WriteLine($"Users:       {result.UsersCreated} created, {result.UsersSkipped} skipped");
 
@@ -62,8 +64,7 @@ public sealed class SettingMenu
 					{
 						Console.WriteLine("\nErrors:");
 
-						foreach (var error in result.Errors)
-							Console.WriteLine($"- {error}");
+						foreach (var error in result.Errors) Console.WriteLine($"- {error}");
 					}
 
 					break;
@@ -76,6 +77,7 @@ public sealed class SettingMenu
 			}
 		}
 	}
+
 
 	private string? SettingMenuList() => MenuHelper.DisplayMenu("SETTING MENU", _menu.GetChildren("setting"));
 
@@ -104,6 +106,6 @@ public sealed class SettingMenu
 	}
 
 
-	private string? AuditLogMenuList() => MenuHelper.DisplayMenu("AUDIT LOG MENU", _menu.GetChildren("setting.auditLog"));
-
+	private string? AuditLogMenuList() =>
+		MenuHelper.DisplayMenu("AUDIT LOG MENU", _menu.GetChildren("setting.auditLog"));
 }
