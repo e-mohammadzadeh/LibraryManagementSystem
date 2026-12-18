@@ -196,6 +196,8 @@ public static class Program
 		services.AddSingleton<AuditLogPrinter>();
 		services.AddSingleton<IEntityPrinter<AuditLogDto, DefaultViewMode>>(sp => sp.GetRequiredService<AuditLogPrinter>());
 
+		services.AddTransient<InitialDataSeeder>();
+
 		return services.BuildServiceProvider(new ServiceProviderOptions
 		{
 			ValidateScopes = true,

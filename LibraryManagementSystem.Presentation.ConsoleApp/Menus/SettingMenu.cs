@@ -1,4 +1,6 @@
-﻿using LibraryManagementSystem.Application.Authorization;
+﻿using LibraryManagementSystem.Application.Authentication;
+using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Seeders;
 using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
@@ -46,6 +48,23 @@ public sealed class SettingMenu
 				}
 				case "setting.initialize-data":
 				{
+					var data = InitialDataLoader.Load();
+					var result = _initialDataSeeder.Initialize(data, _currentUserSession);
+
+					Console.WriteLine("Initial data initialization completed.");
+
+					Console.WriteLine($"Authors:     {result.AuthorsCreated} created, {result.AuthorsSkipped} skipped");
+					Console.WriteLine($"Translators: {result.TranslatorsCreated} created, {result.TranslatorsSkipped} skipped");
+					Console.WriteLine($"Books:       {result.BooksCreated} created, {result.BooksSkipped} skipped");
+					Console.WriteLine($"Users:       {result.UsersCreated} created, {result.UsersSkipped} skipped");
+
+					if (result.Errors.Count > 0)
+					{
+						Console.WriteLine("\nErrors:");
+
+						foreach (var error in result.Errors)
+							Console.WriteLine($"- {error}");
+					}
 
 					break;
 				}
