@@ -24,8 +24,6 @@ public class FineRepository : IFineRepository
 		fine.Id = Guid.CreateVersion7();
 		fine.CreatedAt = AppClock.Now;
 
-		//Context.Entry(fine).State = EntityState.Added;
-		//Context.SaveChanges();
 		Context.Fines.Add(fine);
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();
@@ -81,7 +79,6 @@ public class FineRepository : IFineRepository
 		tracked.UpdatedByUserId = fine.UpdatedByUserId;
 
 		Context.SaveChanges();
-
 		Context.ChangeTracker.Clear();
 	}
 

@@ -28,7 +28,7 @@ public class AuditLogRepository : IAuditLogRepository
 
 
 	public IReadOnlyList<AuditLog> GetAll() =>
-		[.. Context.AuditLogs.AsNoTracking().OrderBy(a => a.OccurredAt)];
+		[.. Context.AuditLogs.AsNoTracking().OrderByDescending(a => a.OccurredAt)];
 
 
 	public IReadOnlyList<AuditLog> GetByPerformedByUserId(Guid userId) =>
