@@ -43,13 +43,13 @@ public class FineRepository : IFineRepository
 
 
 	public IReadOnlyList<Fine> GetByUserId(Guid id, FineFilter filter = FineFilter.Unpaid) =>
-		[.. Query(filter).Where(f => f.UserId == id).OrderByDescending(f => f.CreatedAt)];
+		[.. Query(filter).Where(f => f.Loan.UserId == id).OrderByDescending(f => f.CreatedAt)];
 
 
 	public decimal GetTotalAmount(Guid userId, FineFilter filter = FineFilter.Unpaid)
 	{
 		var amounts = ApplyFilter(Context.Fines.AsNoTracking(), filter)
-			.Where(f => f.UserId == userId)
+			.Where(f => f.Loan.UserId == userId)
 			.Select(f => f.Money)
 			.AsEnumerable();
 
@@ -59,7 +59,7 @@ public class FineRepository : IFineRepository
 
 	public bool HasFines(Guid userId, FineFilter filter = FineFilter.Unpaid) =>
 		ApplyFilter(Context.Fines.AsNoTracking(), filter)
-			.Any(f => f.UserId == userId);
+			.Any(f => f.Loan.UserId == userId);
 
 
 	public void Update(Fine fine)

@@ -54,7 +54,6 @@ public class FineManagementService : IFineManagementService
 		var fine = new Fine
 		{
 			LoanId = loanId,
-			UserId = loan.UserId,
 			OverdueDays = overdueDays,
 			Money = Money.Create(CalculateAmount(overdueDays)),
 			Status = FineStatus.Unpaid,
@@ -91,7 +90,7 @@ public class FineManagementService : IFineManagementService
 		var fine = _fineRepository.GetById(fineId, FineFilter.Unpaid);
 		if (fine is null) return ServiceResult<FineDto>.Fail(Messages.FineNotFound);
 
-		if (session.IsMember && session.CurrentUser.Id != fine.UserId)
+		if (session.IsMember && session.CurrentUser.Id != fine.Loan.UserId)
 			return ServiceResult<FineDto>.Fail(Messages.CanPayOwnFine);
 
 		return Settle(fine, FineStatus.Paid, AuditAction.FinePaid, "Fine paid.", Messages.FinePaidSuccessfully,
@@ -133,7 +132,7 @@ public class FineManagementService : IFineManagementService
 		_fineRepository.Update(fine);
 
 		_auditLog.Record(action, "Fine", fine.Id, auditText);
-		var removalResult = _userAutoRemovalService.TryAutoRemove(fine.UserId);
+		var removalResult = _userAutoRemovalService.TryAutoRemove(fine.Loan.UserId);
 
 		tx.Commit();
 

@@ -44,20 +44,17 @@ public class BookRepository : IBookRepository
 	public IReadOnlyList<Book> GetAll(EntityFilter filter = EntityFilter.Active) =>
 		[.. Query(filter).OrderByDescending(b => b.CreatedAt)];
 
-
-
+	
 	public IReadOnlyList<Book> GetByAuthorId(Guid id, EntityFilter filter = EntityFilter.Active) =>
 		[.. Query(filter).Where(b => b.BookAuthors.Any(a => a.AuthorId == id))];
 
-
-
+	
 	public IReadOnlyList<Book> GetByTranslatorId(Guid id, EntityFilter filter = EntityFilter.Active) =>
 	[
 		.. Query(filter).Where(bt => bt.BookTranslators.Any(t => t.TranslatorId == id))
 	];
 
-
-
+	
 	public bool Exists(Expression<Func<Book, bool>> predicate, Guid? excludeId = null)
 	{
 		ArgumentNullException.ThrowIfNull(predicate);

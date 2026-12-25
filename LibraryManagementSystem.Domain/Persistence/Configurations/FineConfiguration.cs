@@ -17,13 +17,7 @@ public class FineConfiguration : IEntityTypeConfiguration<Fine>
 			.HasForeignKey(f => f.LoanId)
 			.OnDelete(DeleteBehavior.Restrict);
 
-		builder.HasOne<User>()
-			.WithMany()
-			.HasForeignKey(f => f.UserId)
-			.OnDelete(DeleteBehavior.Restrict);
-
 		builder.HasIndex(f => f.LoanId).IsUnique();
-		builder.HasIndex(f => f.UserId);
 		builder.Property(f => f.OverdueDays).IsRequired();
 		builder.Property(f => f.Money).HasConversion(money => money.Amount, amount => Money.Create(amount))
 			.HasPrecision(18, 2).IsRequired();
