@@ -21,8 +21,8 @@ public class FineConfiguration : IEntityTypeConfiguration<Fine>
 		builder.Property(f => f.OverdueDays).IsRequired();
 		builder.Property(f => f.Money).HasConversion(money => money.Amount, amount => Money.Create(amount))
 			.HasPrecision(18, 2).IsRequired();
+		builder.Property(f => f.ReasonCode).HasConversion<string>().HasMaxLength(30).IsRequired();
 		builder.Property(f => f.Status).IsRequired();
 		builder.Property(f => f.PaidAt);
-		builder.Property(f => f.Reason).IsRequired().HasMaxLength(500);
 	}
 }

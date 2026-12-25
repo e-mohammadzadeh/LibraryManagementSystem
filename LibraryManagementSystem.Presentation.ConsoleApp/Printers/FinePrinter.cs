@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 
@@ -20,7 +21,7 @@ public sealed class FinePrinter : EntityPrinter<FineDto, DefaultViewMode>
 		new("Overdue Days", f => [f.OverdueDays.ToString()]),
 		new("Amount", f => [f.Money.ToString()]),
 		new("Status", f => [f.Status.ToString()]),
-		new("Reason", f => DisplayFormat.Lines(f.Reason, "N/A")),
+		new("Reason", f => [GetReasonText(f)]),
 		new("Created At", f => DisplayFormat.DateTime(f.CreatedAt)),
 		new("Updated At", f => DisplayFormat.NullableDateTime(f.UpdatedAt)),
 		new("Paid At", f => DisplayFormat.NullableDateTime(f.PaidAt))
@@ -36,4 +37,13 @@ public sealed class FinePrinter : EntityPrinter<FineDto, DefaultViewMode>
 		new("Days", f => [f.OverdueDays.ToString()]),
 		new("Status", f => [f.Status.ToString()])
 	];
+
+
+	private static string GetReasonText(FineDto f) => f.ReasonCode switch
+	{
+		FineReasonCode.OverdueReturn => $"Overdue return for book \"{f.BookName}\".",
+		FineReasonCode.DamagedBook => $"Book \"{f.BookName}\" returned damaged.",
+		FineReasonCode.LostBook => $"Book \"{f.BookName}\" was lost.",
+		_ => f.ReasonCode.ToString()
+	};
 }

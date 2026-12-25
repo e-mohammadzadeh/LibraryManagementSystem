@@ -12,7 +12,7 @@ public class Fine
 	public Money Money { get; set; } = null!;
 	public FineStatus Status { get; set; }
 	public DateOnly? PaidAt { get; set; }
-	public string Reason { get; set; } = string.Empty;
+	public FineReasonCode ReasonCode { get; set; }
 	public DateTime CreatedAt { get; set; }
 	public DateTime? UpdatedAt { get; set; }
 	public Guid? UpdatedByUserId { get; set; }

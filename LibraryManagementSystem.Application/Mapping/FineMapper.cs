@@ -17,7 +17,7 @@ public static class FineMapper
 			OverdueDays = fine.OverdueDays,
 			Money = fine.Money,
 			Status = fine.Status,
-			Reason = fine.Reason,
+			ReasonCode = fine.ReasonCode,
 			CreatedAt = fine.CreatedAt,
 			UpdatedAt = fine.UpdatedAt,
 			PaidAt = fine.PaidAt

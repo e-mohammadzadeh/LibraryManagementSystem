@@ -58,7 +58,7 @@ public class FineManagementService : IFineManagementService
 			Money = Money.Create(CalculateAmount(overdueDays)),
 			Status = FineStatus.Unpaid,
 			PaidAt = null,
-			Reason = $"Fine is created for book \"{loan.Book.Title}\" (ID: {loan.Book.Id}).",
+			ReasonCode = FineReasonCode.OverdueReturn,
 		};
 
 		using var tx = _unitOfWork.Begin();
