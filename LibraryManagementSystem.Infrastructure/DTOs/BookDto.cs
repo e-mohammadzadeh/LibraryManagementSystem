@@ -6,10 +6,10 @@ namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class BookDto
 {
+	[Required]
 	public Guid Id { get; init; }
 
-	[Required(ErrorMessage = "Title is required")]
-	[MaxLength(300, ErrorMessage = "Title cannot be longer than 300 characters")]
+	[Required, MaxLength(300)]
 	public string Title { get; set; } = null!;
 
 	[Required]
@@ -24,14 +24,13 @@ public class BookDto
 	[Required]
 	public BookGenre Genre { get; set; } = null!;
 
-	[Required]
-	[MaxLength(200)]
+	[Required, MaxLength(200)]
 	public string Publisher { get; set; } = null!;
 
 	[Required]
 	public Language OriginalLanguage { get; set; }
 
-	[Range(1, 10, ErrorMessage = "Total copies must be at least 1")]
+	[Range(1, 10)]
 	public int TotalCopies { get; set; }
 
 	public int AvailableCopies { get; init; }

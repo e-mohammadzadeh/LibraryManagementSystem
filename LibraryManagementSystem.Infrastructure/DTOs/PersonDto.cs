@@ -5,21 +5,19 @@ namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class PersonDto
 {
+	[Required]
 	public Guid Id { get; set; }
 
-	[Required]
-	[MaxLength(100)]
+	[Required, MaxLength(100)]
 	public string FirstName { get; set; } = string.Empty;
 
-	[Required]
-	[MaxLength(100)]
+	[Required, MaxLength(100)]
 	public string LastName { get; set; } = string.Empty;
 
-	[Required]
-	[MaxLength(20)]
+	[Required, MaxLength(20)]
 	public string NationalCode { get; set; } = string.Empty;
 
-	[Required]
+	[Required, EmailAddress]
 	public Email Email { get; set; } = null!;
 
 	[Required]

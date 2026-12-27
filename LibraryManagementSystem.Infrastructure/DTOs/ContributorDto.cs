@@ -5,26 +5,35 @@ namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class ContributorDto
 {
+	[Required]
 	public Guid Id { get; init; }
+
+	[Required]
 	public Guid PersonId { get; init; }
-	[Required]
-	[MaxLength(100)]
+
+	[Required, MaxLength(100)]
 	public string FirstName { get; set; } = null!;
-	[Required]
-	[MaxLength(100)]
+
+	[Required, MaxLength(100)]
 	public string LastName { get; set; } = null!;
-	[Required]
-	[MaxLength(20)]
+
+	[Required, MaxLength(20)]
 	public string NationalCode { get; set; } = null!;
-	[Required]
+
+	[Required, EmailAddress]
 	public Email Email { get; set; } = null!;
+
 	[Required]
 	public PhoneNumber PhoneNumber { get; set; } = null!;
+
 	[Required]
 	public DateOnly BirthDate { get; set; }
+
 	public DateOnly? DeathDate { get; set; }
+
 	[MaxLength(2000)]
 	public string? Biography { get; set; }
+
 	public DateTime CreatedAt { get; init; }
 	public DateTime? UpdatedAt { get; init; }
 

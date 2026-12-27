@@ -6,24 +6,24 @@ namespace LibraryManagementSystem.Infrastructure.DTOs;
 
 public class UserDto
 {
+	[Required]
 	public Guid Id { get; init; }
+
+	[Required]
 	public Guid PersonId { get; init; }
 
-	[Required]
-	[MaxLength(100)]
+	[Required, MaxLength(100)]
 	public string FirstName { get; set; } = null!;
 
-	[Required]
-	[MaxLength(100)]
+	[Required, MaxLength(100)]
 	public string LastName { get; set; } = null!;
 
 	public string FullName => $"{FirstName} {LastName}";
 
-	[Required]
-	[MaxLength(20)]
+	[Required, MaxLength(20)]
 	public string NationalCode { get; set; } = null!;
 
-	[Required]
+	[Required, EmailAddress]
 	public Email Email { get; set; } = null!;
 
 	[Required]
