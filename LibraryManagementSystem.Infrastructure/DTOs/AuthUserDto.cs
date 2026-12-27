@@ -22,7 +22,5 @@ public class AuthUserDto
 	public bool IsActive { get; init; }
 	public DateOnly MembershipExpiryDate { get; init; }
 	public bool ShouldRemove { get; init; }
-
-	[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
 	public DateTime? LastLoginDate { get; init; }
 }
