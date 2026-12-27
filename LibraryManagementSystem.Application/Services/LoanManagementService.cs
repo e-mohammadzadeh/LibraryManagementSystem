@@ -1,20 +1,23 @@
-﻿using LibraryManagementSystem.Application.Common;
+﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Exceptions;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Rules;
 using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 using System.Linq.Expressions;
-using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Infrastructure.DTOs;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(ILoanManagementService), ServiceLifetime.Scoped)]
 public class LoanManagementService : ILoanManagementService
 {
 	private readonly ILoanRepository _loanRepository;

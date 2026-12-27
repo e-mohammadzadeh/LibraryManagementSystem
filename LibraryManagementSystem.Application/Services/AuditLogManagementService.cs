@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -7,9 +8,11 @@ using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(IAuditLogManagementService), ServiceLifetime.Scoped)]
 public class AuditLogManagementService : IAuditLogManagementService
 {
 	private readonly IUserRepository _userRepository;

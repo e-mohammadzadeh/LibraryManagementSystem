@@ -1,5 +1,6 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Common;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -12,9 +13,11 @@ using LibraryManagementSystem.Infrastructure.Enums.Search;
 using LibraryManagementSystem.Infrastructure.Enums.Sort;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(IBookManagementService), ServiceLifetime.Scoped)]
 public class BookManagementService : IBookManagementService
 {
 	private readonly IAuthorRepository _authorRepository;

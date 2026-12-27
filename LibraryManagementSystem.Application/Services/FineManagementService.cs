@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -9,9 +10,11 @@ using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(IFineManagementService), ServiceLifetime.Scoped)]
 public class FineManagementService : IFineManagementService
 {
 	private readonly IFineRepository _fineRepository;

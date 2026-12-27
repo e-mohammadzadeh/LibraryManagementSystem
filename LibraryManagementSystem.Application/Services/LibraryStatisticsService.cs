@@ -1,11 +1,14 @@
-﻿using LibraryManagementSystem.Domain.Interfaces;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs.Library;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(ILibraryStatisticsService), ServiceLifetime.Scoped)]
 public class LibraryStatisticsService : ILibraryStatisticsService
 {
 	private readonly IBookRepository _bookRepository;

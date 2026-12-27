@@ -1,10 +1,13 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Menu;
 
+[RegisterService(typeof(IMenuService), ServiceLifetime.Scoped)]
 public sealed class MenuService : IMenuService
 {
 	private readonly MenuDefinition _menu;

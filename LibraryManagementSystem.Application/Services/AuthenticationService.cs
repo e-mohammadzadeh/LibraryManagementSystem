@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Mapping;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -8,9 +9,11 @@ using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(IAuthenticationService), ServiceLifetime.Scoped)]
 public class AuthenticationService : IAuthenticationService
 {
 	private readonly IPersonRepository _personRepository;

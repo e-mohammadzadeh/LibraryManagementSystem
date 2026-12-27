@@ -1,4 +1,5 @@
-﻿using LibraryManagementSystem.Application.Mapping;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Application.Mapping;
 using LibraryManagementSystem.Application.Validators;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
@@ -7,10 +8,12 @@ using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 
 namespace LibraryManagementSystem.Application.Services;
 
+[RegisterService(typeof(IPersonManagementService), ServiceLifetime.Scoped)]
 public class PersonManagementService : IPersonManagementService
 {
 	private readonly IPersonRepository _personRepository;

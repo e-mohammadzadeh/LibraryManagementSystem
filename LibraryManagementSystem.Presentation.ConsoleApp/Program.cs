@@ -135,47 +135,7 @@ public static class Program
 		services.AddScoped<IAuthorizationService, AuthorizationService>();
 
 		// ── Application services — pair every concrete with its interface ──────
-		services.AddScoped<BookManagementService>();
-		services.AddScoped<IBookManagementService>(sp => sp.GetRequiredService<BookManagementService>());
-
-		services.AddScoped<AuthorManagementService>();
-		services.AddScoped<IAuthorManagementService>(sp => sp.GetRequiredService<AuthorManagementService>());
-
-		services.AddScoped<TranslatorManagementService>();
-		services.AddScoped<ITranslatorManagementService>(sp => sp.GetRequiredService<TranslatorManagementService>());
-
-		services.AddScoped<LoanManagementService>();
-		services.AddScoped<ILoanManagementService>(sp => sp.GetRequiredService<LoanManagementService>());
-
-		services.AddScoped<AuthenticationService>();
-		services.AddScoped<IAuthenticationService>(sp => sp.GetRequiredService<AuthenticationService>());
-
-		services.AddScoped<LibraryStatisticsService>();
-		services.AddScoped<ILibraryStatisticsService>(sp => sp.GetRequiredService<LibraryStatisticsService>());
-
-		services.AddScoped<RoleManagementService>();
-		services.AddScoped<IRoleManagementService>(sp => sp.GetRequiredService<RoleManagementService>());
-
 		services.AddScoped<PersonUniquenessChecker>();
-
-		services.AddScoped<PersonManagementService>();
-		services.AddScoped<IPersonManagementService>(sp => sp.GetRequiredService<PersonManagementService>());
-
-		services.AddScoped<AuditLogManagementService>();
-		services.AddScoped<IAuditLogManagementService>(sp => sp.GetRequiredService<AuditLogManagementService>());
-
-		services.AddScoped<UserAutoRemovalService>();
-		services.AddScoped<IUserAutoRemovalService>(sp => sp.GetRequiredService<UserAutoRemovalService>());
-
-		services.AddScoped<FineManagementService>();
-		services.AddScoped<IFineManagementService>(sp => sp.GetRequiredService<FineManagementService>());
-
-		services.AddScoped<UserManagementService>();
-		services.AddScoped<IUserManagementService>(sp => sp.GetRequiredService<UserManagementService>());
-
-		services.AddScoped<MenuService>();
-		services.AddScoped<IMenuService>(sp => sp.GetRequiredService<MenuService>());
-
 		services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
 		// ── Printers ─────────────────────────────────────────────
