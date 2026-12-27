@@ -5,7 +5,6 @@ namespace LibraryManagementSystem.Domain.Entities;
 public class User: IPersonRoleEntity 
 {
 	public Guid Id { get; set; }
-
 	public Guid PersonId { get; set; }
 	public Person Person { get; set; } = null!;
 	public Guid RoleId { get; set; }
