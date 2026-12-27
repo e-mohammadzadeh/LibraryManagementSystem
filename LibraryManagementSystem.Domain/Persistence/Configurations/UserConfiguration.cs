@@ -8,7 +8,13 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 {
 	public void Configure(EntityTypeBuilder<User> builder)
 	{
-		builder.ToTable("Users");
+		builder.ToTable("Users", t =>
+		{
+			t.HasCheckConstraint(
+				"CK_Users_MembershipExpiry_AfterOrEqual_Start",
+				"[MembershipExpiryDate] >= [MembershipStartDate]");
+		});
+
 		builder.HasKey(u => u.Id);
 		builder.Property(u => u.Id).ValueGeneratedNever();
 
@@ -36,6 +42,6 @@ public class UserConfiguration : IEntityTypeConfiguration<User>
 		builder.Property(u => u.PreviousLoginDate).IsRequired(false);
 		builder.Property(u => u.CreatedAt).IsRequired();
 		builder.Property(u => u.UpdatedAt).IsRequired(false);
-		builder.Property(u=> u.UpdatedByUserId).IsRequired(false);
+		builder.Property(u => u.UpdatedByUserId).IsRequired(false);
 	}
 }

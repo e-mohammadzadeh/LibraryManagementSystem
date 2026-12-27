@@ -8,15 +8,19 @@ public class BookAuthorConfiguration :IEntityTypeConfiguration<BookAuthor>
 {
 	public void Configure(EntityTypeBuilder<BookAuthor> builder)
 	{
+		builder.ToTable("BookAuthors");
+
 		builder.HasKey(ba => new { ba.BookId, ba.AuthorId });
 		builder.HasIndex(ba => ba.AuthorId);
 
 		builder.HasOne(ba => ba.Book)
 			.WithMany(b => b.BookAuthors)
-			.HasForeignKey(ba => ba.BookId);
+			.HasForeignKey(ba => ba.BookId)
+			.OnDelete(DeleteBehavior.Restrict);
 
 		builder.HasOne(ba => ba.Author)
 			.WithMany(a => a.BookAuthors)
-			.HasForeignKey(ba => ba.AuthorId);
+			.HasForeignKey(ba => ba.AuthorId)
+			.OnDelete(DeleteBehavior.Restrict);
 	}
 }

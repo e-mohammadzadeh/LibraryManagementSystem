@@ -9,6 +9,7 @@ public class TranslatorConfiguration : IEntityTypeConfiguration<Translator>
 	public void Configure(EntityTypeBuilder<Translator> builder)
 	{
 		builder.ToTable("Translators");
+
 		builder.HasKey(a => a.Id);
 		builder.Property(a => a.Id).ValueGeneratedNever();
 
