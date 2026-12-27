@@ -1,9 +1,12 @@
-﻿using LibraryManagementSystem.Domain.Interfaces;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
+[RegisterService(typeof(IUnitOfWork), ServiceLifetime.Scoped)]
 public sealed class EfUnitOfWork : IUnitOfWork
 {
 	private readonly LibraryDbContext _context;

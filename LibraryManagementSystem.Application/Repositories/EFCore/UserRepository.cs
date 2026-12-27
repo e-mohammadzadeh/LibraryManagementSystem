@@ -1,12 +1,15 @@
-﻿using LibraryManagementSystem.Domain.Entities;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
+[RegisterService(typeof(IUserRepository), ServiceLifetime.Scoped)]
 public class UserRepository : PersonRoleRepository<User>, IUserRepository
 {
 	public UserRepository(LibraryDbContext context) : base(context) { }

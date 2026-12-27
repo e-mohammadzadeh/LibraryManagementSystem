@@ -1,14 +1,17 @@
-﻿using LibraryManagementSystem.Domain.Entities;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
-using LibraryManagementSystem.Infrastructure.Enums.Filters;
-using Microsoft.EntityFrameworkCore;
-using System.Linq.Expressions;
 using LibraryManagementSystem.Infrastructure.Common;
+using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using System.Linq.Expressions;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
+[RegisterService(typeof(IPersonRepository), ServiceLifetime.Scoped)]
 public class PersonRepository : IPersonRepository
 {
 	private readonly LibraryDbContext _context;

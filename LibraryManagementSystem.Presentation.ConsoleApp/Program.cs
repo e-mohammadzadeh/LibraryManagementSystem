@@ -117,26 +117,12 @@ public static class Program
 		services.AddSingleton(MenuLoader.Load());
 		services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
-		// ── Repositories ──────────────────────────────────────────────────────
-		services.AddScoped<IPersonRepository, PersonRepository>();
-		services.AddScoped<IRoleRepository, RoleRepository>();
-		services.AddScoped<IAuthorRepository, AuthorRepository>();
-		services.AddScoped<ITranslatorRepository, TranslatorRepository>();
-		services.AddScoped<IBookRepository, BookRepository>();
-		services.AddScoped<IBookAuthorRepository, BookAuthorRepository>();
-		services.AddScoped<IBookTranslatorRepository, BookTranslatorRepository>();
-		services.AddScoped<IUserRepository, UserRepository>();
-		services.AddScoped<ILoanRepository, LoanRepository>();
-		services.AddScoped<IFineRepository, FineRepository>();
-		services.AddScoped<IAuditLogRepository, AuditLogRepository>();
-
 		// ── Infrastructure services ─────────────────────────────────────────────
 		services.AddScoped<ICurrentUserSession, CurrentUserSession>();
 		services.AddScoped<IAuthorizationService, AuthorizationService>();
 
 		// ── Application services — pair every concrete with its interface ──────
 		services.AddScoped<PersonUniquenessChecker>();
-		services.AddScoped<IUnitOfWork, EfUnitOfWork>();
 
 		// ── Printers ─────────────────────────────────────────────
 		services.AddSingleton<UserPrinter>();

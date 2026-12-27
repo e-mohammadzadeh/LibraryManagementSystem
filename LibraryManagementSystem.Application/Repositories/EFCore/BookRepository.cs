@@ -1,15 +1,18 @@
-﻿using LibraryManagementSystem.Domain.Entities;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Exceptions;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 using System.Linq.Expressions;
-using LibraryManagementSystem.Infrastructure.Common;
 
 namespace LibraryManagementSystem.Application.Repositories.EFCore;
 
+[RegisterService(typeof(IBookRepository), ServiceLifetime.Scoped)]
 public class BookRepository : IBookRepository
 {
 	protected readonly LibraryDbContext Context;
@@ -44,17 +47,17 @@ public class BookRepository : IBookRepository
 	public IReadOnlyList<Book> GetAll(EntityFilter filter = EntityFilter.Active) =>
 		[.. Query(filter).OrderByDescending(b => b.CreatedAt)];
 
-	
+
 	public IReadOnlyList<Book> GetByAuthorId(Guid id, EntityFilter filter = EntityFilter.Active) =>
 		[.. Query(filter).Where(b => b.BookAuthors.Any(a => a.AuthorId == id))];
 
-	
+
 	public IReadOnlyList<Book> GetByTranslatorId(Guid id, EntityFilter filter = EntityFilter.Active) =>
 	[
 		.. Query(filter).Where(bt => bt.BookTranslators.Any(t => t.TranslatorId == id))
 	];
 
-	
+
 	public bool Exists(Expression<Func<Book, bool>> predicate, Guid? excludeId = null)
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
