@@ -8,6 +8,8 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 {
 	public void Configure(EntityTypeBuilder<AuditLog> builder)
 	{
+		builder.ToTable("AuditLogs");
+
 		builder.HasKey(a => a.Id);
 		builder.Property(a => a.Id).ValueGeneratedNever();
 
@@ -15,14 +17,13 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 		builder.Property(a => a.OccurredAt).IsRequired();
 		builder.Property(a => a.Action).IsRequired();
 		builder.Property(a => a.EntityType).IsRequired().HasMaxLength(100);
-		builder.Property(a => a.Details).HasMaxLength(2000);
+		builder.Property(a => a.EntityId).IsRequired();
+		builder.Property(a => a.Details).HasMaxLength(2000).IsRequired(false);
+
 		builder.HasIndex(a => a.OccurredAt);
 		builder.HasIndex(a => a.PerformedByUserId);
-		builder.HasIndex(a => new
-		{
-			a.EntityType,
-			a.EntityId
-		});
+		builder.HasIndex(a => new { a.EntityType, a.EntityId });
+
 		builder.HasOne<User>()
 			.WithMany()
 			.HasForeignKey(a => a.PerformedByUserId)
