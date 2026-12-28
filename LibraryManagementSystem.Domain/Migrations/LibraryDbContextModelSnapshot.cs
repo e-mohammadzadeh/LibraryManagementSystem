@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261207180602_InitialCreate";
+    public override string LastMigrationId => "20261228192620_UpdateDatabaseSchema";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -144,6 +144,10 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<int>("TotalCopies")
                     .HasColumnType("int");
 
+                b.Property<int?>("TranslatedLanguage")
+                    .HasMaxLength(100)
+                    .HasColumnType("int");
+
                 b.Property<DateTime?>("UpdatedAt")
                     .HasColumnType("datetime2");
 
@@ -181,9 +185,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid>("TranslatorId")
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<int?>("TranslationLanguage")
-                    .HasColumnType("int");
-
                 b.HasKey("BookId", "TranslatorId");
 
                 b.HasIndex("TranslatorId");
@@ -212,10 +213,10 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<DateOnly?>("PaidAt")
                     .HasColumnType("date");
 
-                b.Property<string>("Reason")
+                b.Property<string>("ReasonCode")
                     .IsRequired()
-                    .HasMaxLength(500)
-                    .HasColumnType("nvarchar(500)");
+                    .HasMaxLength(30)
+                    .HasColumnType("nvarchar(30)");
 
                 b.Property<int>("Status")
                     .HasColumnType("int");
@@ -226,17 +227,17 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.Property<Guid?>("UpdatedByUserId")
                     .HasColumnType("uniqueidentifier");
 
-                b.Property<Guid>("UserId")
-                    .HasColumnType("uniqueidentifier");
-
                 b.HasKey("Id");
 
                 b.HasIndex("LoanId")
                     .IsUnique();
 
-                b.HasIndex("UserId");
+                b.ToTable("Fines", t =>
+                    {
+                        t.HasCheckConstraint("CK_Fines_Money_NonNegative", "[Money] >= 0");
 
-                b.ToTable("Fines");
+                        t.HasCheckConstraint("CK_Fines_OverdueDays_NonNegative", "[OverdueDays] >= 0");
+                    });
             });
 
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Loan", b =>
@@ -284,7 +285,14 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("UserId");
 
-                b.ToTable("Loans");
+                b.ToTable("Loans", t =>
+                    {
+                        t.HasCheckConstraint("CK_Loans_DueDate_AfterOrEqual_BorrowDate", "[DueDate] >= [BorrowDate]");
+
+                        t.HasCheckConstraint("CK_Loans_RenewalCount_NonNegative", "[RenewalCount] >= 0");
+
+                        t.HasCheckConstraint("CK_Loans_ReturnDate_AfterOrEqual_BorrowDate", "[ReturnDate] IS NULL OR [ReturnDate] >= [BorrowDate]");
+                    });
             });
 
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Person", b =>
@@ -465,7 +473,10 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
 
                 b.HasIndex("RoleId");
 
-                b.ToTable("Users");
+                b.ToTable("Users", t =>
+                    {
+                        t.HasCheckConstraint("CK_Users_MembershipExpiry_AfterOrEqual_Start", "[MembershipExpiryDate] >= [MembershipStartDate]");
+                    });
             });
 
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.AuditLog", b =>
@@ -492,13 +503,13 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Author", "Author")
                     .WithMany("BookAuthors")
                     .HasForeignKey("AuthorId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Book", "Book")
                     .WithMany("BookAuthors")
                     .HasForeignKey("BookId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.Navigation("Author");
@@ -511,7 +522,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Book", "Book")
                     .WithMany("BookTranslators")
                     .HasForeignKey("BookId")
-                    .OnDelete(DeleteBehavior.Cascade)
+                    .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Translator", "Translator")
@@ -530,12 +541,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                 b.HasOne("LibraryManagementSystem.Domain.Entities.Loan", "Loan")
                     .WithMany()
                     .HasForeignKey("LoanId")
-                    .OnDelete(DeleteBehavior.Restrict)
-                    .IsRequired();
-
-                b.HasOne("LibraryManagementSystem.Domain.Entities.User", null)
-                    .WithMany()
-                    .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Restrict)
                     .IsRequired();
 
