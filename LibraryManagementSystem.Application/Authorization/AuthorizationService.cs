@@ -1,12 +1,15 @@
-﻿using LibraryManagementSystem.Domain.Interfaces;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Enums.Filters;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Authorization;
 
+[RegisterService(typeof(IAuthorizationService), ServiceLifetime.Scoped)]
 public class AuthorizationService : IAuthorizationService
 {
 	private readonly ICurrentUserSession _session;

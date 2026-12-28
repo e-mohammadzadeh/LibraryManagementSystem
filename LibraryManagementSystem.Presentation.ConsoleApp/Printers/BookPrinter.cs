@@ -1,7 +1,10 @@
-﻿using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
@@ -12,7 +15,7 @@ public enum BookViewMode {
 }
 
 
-
+[RegisterService(typeof(IEntityPrinter<BookDto, BookViewMode>), ServiceLifetime.Singleton)]
 public sealed class BookPrinter : EntityPrinter<BookDto, BookViewMode> 
 {
 	protected override string EmptyMessage => Messages.NotAvailableBook;

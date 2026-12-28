@@ -1,10 +1,14 @@
-﻿using LibraryManagementSystem.Infrastructure.Common;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
+using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Printers;
 
+[RegisterService(typeof(IEntityPrinter<AuditLogDto, DefaultViewMode>), ServiceLifetime.Singleton)]
 public sealed class AuditLogPrinter : EntityPrinter<AuditLogDto, DefaultViewMode>
 {
 	protected override string EmptyMessage => Messages.NotAvailableAuditLog;

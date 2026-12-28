@@ -1,10 +1,13 @@
-﻿using System.Security.Cryptography;
-using System.Text;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
+using System.Security.Cryptography;
+using System.Text;
 
 namespace LibraryManagementSystem.Application.Security;
 
+[RegisterService(typeof(IPasswordHasher), ServiceLifetime.Singleton)]
 public class PasswordHasher : IPasswordHasher
 {
 	public PasswordHashResult CreatePasswordHash(string password)

@@ -115,33 +115,11 @@ public static class Program
 
 		// ── Singletons (no scoped dependencies) ───────────────────────────────
 		services.AddSingleton(MenuLoader.Load());
-		services.AddSingleton<IPasswordHasher, PasswordHasher>();
 
-		// ── Infrastructure services ─────────────────────────────────────────────
-		services.AddScoped<ICurrentUserSession, CurrentUserSession>();
-		services.AddScoped<IAuthorizationService, AuthorizationService>();
 
 		// ── Application services — pair every concrete with its interface ──────
 		services.AddScoped<PersonUniquenessChecker>();
 
-		// ── Printers ─────────────────────────────────────────────
-		services.AddSingleton<UserPrinter>();
-		services.AddSingleton<IEntityPrinter<UserDto, UserViewMode>>(sp => sp.GetRequiredService<UserPrinter>());
-
-		services.AddSingleton<BookPrinter>();
-		services.AddSingleton<IEntityPrinter<BookDto, BookViewMode>>(sp => sp.GetRequiredService<BookPrinter>());
-
-		services.AddSingleton<ContributorPrinter>();
-		services.AddSingleton<IEntityPrinter<ContributorDto, ContributorViewMode>>(sp => sp.GetRequiredService<ContributorPrinter>());
-
-		services.AddSingleton<LoanPrinter>();
-		services.AddSingleton<IEntityPrinter<LoanDto, DefaultViewMode>>(sp => sp.GetRequiredService<LoanPrinter>());
-
-		services.AddSingleton<FinePrinter>();
-		services.AddSingleton<IEntityPrinter<FineDto, DefaultViewMode>>(sp => sp.GetRequiredService<FinePrinter>());
-
-		services.AddSingleton<AuditLogPrinter>();
-		services.AddSingleton<IEntityPrinter<AuditLogDto, DefaultViewMode>>(sp => sp.GetRequiredService<AuditLogPrinter>());
 
 		services.AddScoped<IInitialDataSeeder, InitialDataSeeder>();
 

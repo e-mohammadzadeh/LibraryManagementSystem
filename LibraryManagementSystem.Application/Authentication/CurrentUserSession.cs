@@ -1,9 +1,12 @@
-﻿using LibraryManagementSystem.Infrastructure.DTOs;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Interfaces;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Authentication;
 
+[RegisterService(typeof(ICurrentUserSession), ServiceLifetime.Scoped)]
 public class CurrentUserSession : ICurrentUserSession
 {
 	public AuthUserDto CurrentUser { get; private set; } = null!;
