@@ -113,13 +113,13 @@ public class BookManagementService : IBookManagementService
 			Genre = dto.Genre,
 			Publisher = dto.Publisher,
 			OriginalLanguage = dto.OriginalLanguage,
-
+			TranslatedLanguage = dto.Translators.Count > 0 ? dto.TranslatedLanguage : null,
 			TotalCopies = dto.TotalCopies,
 			Description = dto.Description
 		};
 
 		foreach (var author in authors) AddAuthor(newBook, author);
-		foreach (var translator in translators) AddTranslator(newBook, translator, dto.TranslatedLanguage);
+		foreach (var translator in translators) AddTranslator(newBook, translator);
 
 		_bookRepository.Add(newBook);
 		_auditLog.Record(AuditAction.BookCreated, "Book", newBook.Id, "Book created.");
@@ -211,7 +211,7 @@ public class BookManagementService : IBookManagementService
 		book.UpdatedByUserId = updatedBy;
 
 		ReplaceAuthors(book, resolvedAuthors);
-		ReplaceTranslators(book, resolvedTranslators, dto.TranslatedLanguage);
+		ReplaceTranslators(book, resolvedTranslators);
 
 		_bookRepository.Update(book);
 		_auditLog.Record(AuditAction.BookUpdated, "Book", dto.Id, auditDetails);
@@ -299,9 +299,7 @@ public class BookManagementService : IBookManagementService
 			BookSearchField.Publisher => b => b.Publisher,
 			BookSearchField.OriginalLanguage => b => b.OriginalLanguage.ToString(),
 			BookSearchField.TranslatedLanguage => b =>
-				b.BookTranslators.Count == 0
-					? null
-					: b.BookTranslators.Select(bt => bt.TranslationLanguage).FirstOrDefault().ToString(),
+				b.BookTranslators.Count == 0 ? null : b.TranslatedLanguage.ToString(),
 			_ => throw new ArgumentOutOfRangeException(nameof(field))
 		};
 
@@ -407,7 +405,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	private static void ReplaceTranslators(Book book, IEnumerable<Translator> translators, Language? language)
+	private static void ReplaceTranslators(Book book, IEnumerable<Translator> translators)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(translators);
@@ -422,11 +420,11 @@ public class BookManagementService : IBookManagementService
 			var existing = book.BookTranslators.FirstOrDefault(bt => bt.TranslatorId == translator.Id);
 			if (existing is not null)
 			{
-				existing.TranslationLanguage = language;
+				//existing.TranslationLanguage = language;
 				continue;
 			}
 
-			AddTranslator(book, translator, language);
+			AddTranslator(book, translator);
 		}
 	}
 
@@ -458,7 +456,7 @@ public class BookManagementService : IBookManagementService
 	}
 
 
-	private static void AddTranslator(Book book, Translator translator, Language? language)
+	private static void AddTranslator(Book book, Translator translator)
 	{
 		ArgumentNullException.ThrowIfNull(book);
 		ArgumentNullException.ThrowIfNull(translator);
@@ -468,7 +466,6 @@ public class BookManagementService : IBookManagementService
 		{
 			BookId = book.Id,
 			TranslatorId = translator.Id,
-			TranslationLanguage = language
 		};
 
 		book.BookTranslators.Add(bt);

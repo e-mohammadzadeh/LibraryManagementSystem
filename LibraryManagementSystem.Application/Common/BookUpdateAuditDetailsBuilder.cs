@@ -28,8 +28,7 @@ public static class BookUpdateAuditDetailsBuilder
 				$"to '{Names(translators.Select(t => t.Person))}'.");
 
 		if (book.BookTranslators.Count > 0 || translators.Count > 0)
-			changes.Field("translated language",
-				book.BookTranslators.Select(bt => bt.TranslationLanguage).FirstOrDefault(), dto.TranslatedLanguage);
+			changes.Field("translated language", book.TranslatedLanguage, dto.TranslatedLanguage);
 
 		return changes.Build();
 	}

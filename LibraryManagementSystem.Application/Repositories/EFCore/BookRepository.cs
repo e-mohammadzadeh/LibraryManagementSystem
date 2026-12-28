@@ -120,7 +120,7 @@ public class BookRepository : IBookRepository
 		tracked.Genre = book.Genre;
 		tracked.Publisher = book.Publisher;
 		tracked.OriginalLanguage = book.OriginalLanguage;
-		tracked.TranslationLanguage = book.TranslationLanguage;
+		tracked.TranslatedLanguage = book.TranslatedLanguage;
 		tracked.TotalCopies = book.TotalCopies;
 		tracked.AvailableCopies = book.AvailableCopies;
 		tracked.Description = book.Description;

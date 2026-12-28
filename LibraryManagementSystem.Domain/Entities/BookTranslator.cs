@@ -1,6 +1,4 @@
-﻿using LibraryManagementSystem.Infrastructure.Enums;
-
-namespace LibraryManagementSystem.Domain.Entities;
+﻿namespace LibraryManagementSystem.Domain.Entities;
 
 public class BookTranslator
 {

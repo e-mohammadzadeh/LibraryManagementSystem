@@ -14,7 +14,7 @@ public class Book
 	public BookGenre Genre { get; set; } = null!;
 	public string Publisher { get; set; } = string.Empty;
 	public Language OriginalLanguage { get; set; }
-	public Language? TranslationLanguage { get; set; }
+	public Language? TranslatedLanguage { get; set; }
 	public int TotalCopies { get; set; }
 	public int AvailableCopies { get; set; }
 	public string? Description { get; set; }

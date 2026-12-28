@@ -23,7 +23,7 @@ public class BookConfiguration : IEntityTypeConfiguration<Book>
 			.IsRequired();
 		builder.Property(b => b.Publisher).IsRequired().HasMaxLength(200);
 		builder.Property(b => b.OriginalLanguage).IsRequired();
-		builder.Property(bt => bt.TranslationLanguage).HasMaxLength(100).IsRequired(false);
+		builder.Property(bt => bt.TranslatedLanguage).HasMaxLength(100).IsRequired(false);
 		builder.Property(b => b.Description).HasMaxLength(2000);
 		builder.Property(b => b.TotalCopies).IsRequired();
 		builder.Property(b => b.AvailableCopies).IsRequired();
