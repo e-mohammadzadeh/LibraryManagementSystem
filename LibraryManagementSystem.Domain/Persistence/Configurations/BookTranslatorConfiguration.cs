@@ -22,7 +22,5 @@ public class BookTranslatorConfiguration : IEntityTypeConfiguration<BookTranslat
 			.WithMany(t => t.BookTranslators)
 			.HasForeignKey(bt => bt.TranslatorId)
 			.OnDelete(DeleteBehavior.Restrict);
-
-		builder.Property(bt => bt.TranslationLanguage).HasMaxLength(100).IsRequired(false);
 	}
 }
