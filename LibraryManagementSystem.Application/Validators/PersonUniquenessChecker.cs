@@ -1,11 +1,14 @@
-﻿using LibraryManagementSystem.Domain.Entities;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
 
 
 namespace LibraryManagementSystem.Application.Validators;
 
+[RegisterService(ServiceLifetime.Scoped)]
 public sealed class PersonUniquenessChecker
 {
 	private readonly IPersonRepository _persons;

@@ -1,11 +1,14 @@
-﻿using LibraryManagementSystem.Application.Seeders.Models;
+﻿using LibraryManagementSystem.Application.Common.DependencyInjection;
+using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Application.Seeders;
 
+[RegisterService(typeof(IInitialDataSeeder), ServiceLifetime.Scoped)]
 public class InitialDataSeeder : IInitialDataSeeder
 {
 	private readonly IAuthorManagementService _authorService;

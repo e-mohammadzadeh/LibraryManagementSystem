@@ -1,26 +1,17 @@
-﻿using LibraryManagementSystem.Application.Authentication;
-using LibraryManagementSystem.Application.Authorization;
-using LibraryManagementSystem.Application.Common;
+﻿using LibraryManagementSystem.Application.Common;
 using LibraryManagementSystem.Application.Menu;
 using LibraryManagementSystem.Application.Repositories.EFCore;
-using LibraryManagementSystem.Application.Security;
 using LibraryManagementSystem.Application.Seeders;
-using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Application.Services;
-using LibraryManagementSystem.Application.Validators;
-using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Domain.Persistence;
 using LibraryManagementSystem.Infrastructure.Common;
-using LibraryManagementSystem.Infrastructure.DTOs;
-using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Menus;
-using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
-using LibraryManagementSystem.Presentation.ConsoleApp.Printers.Core;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using System.Text;
+using LibraryManagementSystem.Presentation.ConsoleApp.DependencyInjection;
 
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp;
@@ -29,7 +20,7 @@ public static class Program
 {
 	private static volatile bool _cancelled;
 
-	
+
 	private static void Main()
 	{
 		Console.OutputEncoding = Encoding.UTF8;
@@ -40,7 +31,8 @@ public static class Program
 			var configuration = LoadConfiguration();
 
 			AppClock.Zone = TimeZoneInfo.FindSystemTimeZoneById(configuration["App:TimeZone"] ?? "UTC");
-			ErrorReporter.ShowDetails = bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
+			ErrorReporter.ShowDetails =
+				bool.TryParse(configuration["Diagnostics:ShowErrorDetails"], out var showDetails) && showDetails;
 
 			using var provider = BuildServiceProvider(configuration);
 			InitializeDatabase(provider, configuration);
@@ -100,16 +92,10 @@ public static class Program
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));
-
-		// ── Singletons (no scoped dependencies) ───────────────────────────────
 		services.AddSingleton(MenuLoader.Load());
 
-
-		// ── Application services — pair every concrete with its interface ──────
-		services.AddScoped<PersonUniquenessChecker>();
-
-
-		services.AddScoped<IInitialDataSeeder, InitialDataSeeder>();
+		services.AddAttributedServices(typeof(MainMenu).Assembly, typeof(BookManagementService).Assembly,
+			typeof(BookRepository).Assembly);
 
 		return services.BuildServiceProvider(new ServiceProviderOptions
 		{
