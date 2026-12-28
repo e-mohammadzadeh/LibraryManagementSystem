@@ -1,12 +1,15 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Seeders.Models;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
+[RegisterService(ServiceLifetime.Scoped)]
 public sealed class SettingMenu
 {
 	private readonly IAuditLogManagementService _auditLogs;

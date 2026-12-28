@@ -1,4 +1,5 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
+using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Infrastructure.Common;
 using LibraryManagementSystem.Infrastructure.DTOs;
 using LibraryManagementSystem.Infrastructure.Enums;
@@ -8,9 +9,11 @@ using LibraryManagementSystem.Infrastructure.Interfaces;
 using LibraryManagementSystem.Infrastructure.ValueObjects;
 using LibraryManagementSystem.Presentation.ConsoleApp.Helpers;
 using LibraryManagementSystem.Presentation.ConsoleApp.Printers;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace LibraryManagementSystem.Presentation.ConsoleApp.Menus;
 
+[RegisterService(ServiceLifetime.Scoped)]
 public sealed class UserMenu
 {
 	private readonly IUserManagementService _users;

@@ -97,18 +97,6 @@ public static class Program
 		var connectionString = configuration.GetConnectionString("LibraryDb") ??
 		                       throw new InvalidOperationException("Connection string 'LibraryDb' was not found.");
 
-		// ── Menus ─────────────────────────────────────────────
-		services.AddScoped<MainMenu>();
-		services.AddScoped<LoginMenu>();
-		services.AddScoped<RegisterMenu>();
-		services.AddScoped<AuthorMenu>();
-		services.AddScoped<TranslatorMenu>();
-		services.AddScoped<BookMenu>();
-		services.AddScoped<UserMenu>();
-		services.AddScoped<LoanMenu>();
-		services.AddScoped<FineMenu>();
-		services.AddScoped<SettingMenu>();
-
 
 		// ── Database ─────────────────────────────────
 		services.AddDbContext<LibraryDbContext>(o => o.UseSqlServer(connectionString));
