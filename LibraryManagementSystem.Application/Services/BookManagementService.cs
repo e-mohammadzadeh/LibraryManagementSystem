@@ -70,9 +70,6 @@ public class BookManagementService : IBookManagementService
 
 		if (dto.TotalCopies <= 0) return ServiceResult<BookDto>.Fail(Messages.WrongTotalCopies);
 
-		if (_bookRepository.Exists(b => b.ISBN == dto.ISBN))
-			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByISBN);
-
 		if (_bookRepository.Exists(b => b.Title == dto.Title))
 			return ServiceResult<BookDto>.Fail(Messages.DuplicateBooksNotAllowedByName);
 
@@ -200,13 +197,13 @@ public class BookManagementService : IBookManagementService
 		var copyDifference = dto.TotalCopies - book.TotalCopies;
 		book.TotalCopies = dto.TotalCopies;
 		book.AvailableCopies += copyDifference;
-
 		book.Title = dto.Title;
 		book.ISBN = dto.ISBN;
 		book.PublishDate = dto.PublishDate;
 		book.Genre = dto.Genre;
 		book.Publisher = dto.Publisher;
 		book.OriginalLanguage = dto.OriginalLanguage;
+		book.TranslatedLanguage = dto.TranslatedLanguage;
 		book.Description = dto.Description;
 		book.UpdatedByUserId = updatedBy;
 
@@ -426,18 +423,8 @@ public class BookManagementService : IBookManagementService
 
 			AddTranslator(book, translator);
 		}
-	}
 
-
-	public void DetachFromTranslators(Book book)
-	{
-		ArgumentNullException.ThrowIfNull(book);
-
-		if (book.BookTranslators.Count == 0) return;
-
-		book.BookTranslators.Clear();
-		book.UpdatedAt = AppClock.Now;
-		_bookRepository.Update(book);
+		if (book.BookTranslators.Count == 0) book.TranslatedLanguage = null;
 	}
 
 

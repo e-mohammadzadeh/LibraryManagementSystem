@@ -215,23 +215,17 @@ public class BookRepository : IBookRepository
 
 		Context.Set<BookTranslator>().RemoveRange(relationshipsToRemove);
 
-		foreach (var existing in tracked.BookTranslators)
-			if (incomingTranslators.TryGetValue(existing.TranslatorId, out var incoming))
-				existing.TranslationLanguage = incoming.TranslationLanguage;
-
 		var existingIds = tracked.BookTranslators
 			.Select(bt => bt.TranslatorId)
 			.ToHashSet();
 
-		foreach (var incoming in incomingTranslators.Values)
+		foreach (var incoming in incomingTranslators.Values.Where(incoming =>
+			         !existingIds.Contains(incoming.TranslatorId)))
 		{
-			if (existingIds.Contains(incoming.TranslatorId)) continue;
-
 			tracked.BookTranslators.Add(new BookTranslator
 			{
 				BookId = tracked.Id,
-				TranslatorId = incoming.TranslatorId,
-				TranslationLanguage = incoming.TranslationLanguage
+				TranslatorId = incoming.TranslatorId
 			});
 		}
 	}
