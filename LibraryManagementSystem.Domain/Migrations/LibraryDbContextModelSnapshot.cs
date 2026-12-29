@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261228192620_UpdateDatabaseSchema";
+    public override string LastMigrationId => "20261229201937_auditlog";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -481,10 +481,12 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.AuditLog", b =>
             {
-                b.HasOne("LibraryManagementSystem.Domain.Entities.User", null)
+                b.HasOne("LibraryManagementSystem.Domain.Entities.User", "PerformedByUser")
                     .WithMany()
                     .HasForeignKey("PerformedByUserId")
-                    .OnDelete(DeleteBehavior.SetNull);
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                b.Navigation("PerformedByUser");
             });
 
         modelBuilder.Entity("LibraryManagementSystem.Domain.Entities.Author", b =>
