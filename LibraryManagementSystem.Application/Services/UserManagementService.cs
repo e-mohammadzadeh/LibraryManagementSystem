@@ -246,11 +246,14 @@ public class UserManagementService : IUserManagementService
 
 
 	public IReadOnlyList<UserDto> GetAllUsers(UserSortField sortField = UserSortField.FullName,
-		SortDirection sortDirection = SortDirection.Ascending)
+		SortDirection sortDirection = SortDirection.Ascending, Guid? excludeUserId = null)
 	{
 		if (!_authorization.HasPermission(Permission.ViewAllUsers)) return [];
 
-		var users = _userRepository.GetAll(EntityFilter.Active).Select(a => a.ToDto());
+		var users = _userRepository
+			.GetAll(EntityFilter.Active)
+			.Where(u => excludeUserId == null || u.Id != excludeUserId)
+			.Select(u => u.ToDto());
 
 		Func<UserDto, object> keySelector = sortField switch
 		{

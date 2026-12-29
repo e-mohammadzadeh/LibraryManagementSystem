@@ -26,6 +26,8 @@ public interface IUserManagementService
 	void UpdateLastLogin(Guid userId);
 	void UpdateLastLoginInLogout(Guid userId);
 	bool CanAssignRole(LibraryUserRole role);
+
+
 	IReadOnlyList<UserDto> GetAllUsers(UserSortField sortField = UserSortField.FullName,
-		SortDirection sortDirection = SortDirection.Ascending);
+		SortDirection sortDirection = SortDirection.Ascending, Guid? excludeUserId = null);
 }

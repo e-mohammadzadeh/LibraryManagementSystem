@@ -314,7 +314,7 @@ public sealed class UserMenu
 	private void RemoveUser()
 	{
 		Console.WriteLine(new string('=', 36) + " REMOVING USER MENU " + new string('=', 36));
-		var desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
+		var desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(excludeUserId: _session.CurrentUser.Id),
 			list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)), Messages.NotAvailableUser);
 		if (desiredUser is null) return;
 
@@ -422,10 +422,16 @@ public sealed class UserMenu
 
 
 	private void SortUsers() =>
-		MenuHelper.SortByMenu<UserSortField, UserDto>(_menu, "users.sort", "SORT USERS", TryMapUserSortField,
-			_users.GetAllUsers,
+		MenuHelper.SortByMenu<UserSortField, UserDto>(
+			_menu,
+			"users.sort",
+			"SORT USERS", 
+			TryMapUserSortField,
+			(sortField, direction) => _users.GetAllUsers(sortField, direction), 
 			(users, description) => _userPrinter.PrintTable(users, UserViewMode.Full, $"Sorted Users - {description}"),
-			Messages.NotAvailableUser, "User", "users.sort.back");
+			Messages.NotAvailableUser,
+			"User", 
+			"users.sort.back");
 
 
 	private static bool TryMapUserSortField(string menuId, out UserSortField field)
@@ -494,7 +500,7 @@ public sealed class UserMenu
 				case "users.view.user-details":
 				{
 					Console.Clear();
-					var userDto = MenuHelper.SelectExisting(_users.GetAllUsers(),
+					var userDto = MenuHelper.SelectExisting(_users.GetAllUsers(excludeUserId: _session.CurrentUser.Id),
 						list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
 						Messages.NotAvailableUser);
 					if (userDto is null) break;
@@ -597,7 +603,7 @@ public sealed class UserMenu
 			case "users.change-password.other":
 			{
 				Console.Clear();
-				var user = MenuHelper.SelectExisting(_users.GetAllUsers(),
+				var user = MenuHelper.SelectExisting(_users.GetAllUsers(excludeUserId: _session.CurrentUser.Id),
 					list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
 					Messages.NotAvailableUser);
 				if (user is null) return;
