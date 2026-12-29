@@ -28,5 +28,11 @@ public class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
 			.WithMany()
 			.HasForeignKey(a => a.PerformedByUserId)
 			.OnDelete(DeleteBehavior.SetNull);
+
+		builder.HasOne(a => a.PerformedByUser)
+			.WithMany()
+			.HasForeignKey(a => a.PerformedByUserId)
+			.IsRequired(false)
+			.OnDelete(DeleteBehavior.Restrict);
 	}
 }

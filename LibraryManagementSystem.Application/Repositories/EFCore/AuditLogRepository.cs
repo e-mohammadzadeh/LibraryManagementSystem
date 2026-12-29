@@ -30,24 +30,23 @@ public class AuditLogRepository : IAuditLogRepository
 	}
 
 
-	public IReadOnlyList<AuditLog> GetAll() =>
-		[.. Context.AuditLogs.AsNoTracking().OrderByDescending(a => a.OccurredAt)];
+	public IReadOnlyList<AuditLog> GetAll() => [.. GetAuditLogsQuery().OrderBy(a => a.OccurredAt)];
 
 
 	public IReadOnlyList<AuditLog> GetByPerformedByUserId(Guid userId) =>
-	[
-		.. Context.AuditLogs
-			.AsNoTracking()
-			.Where(a => a.PerformedByUserId == userId)
-			.OrderByDescending(a => a.OccurredAt)
-	];
+		[.. GetAuditLogsQuery().Where(a => a.PerformedByUserId == userId).OrderBy(a => a.OccurredAt)];
 
 
 	public IReadOnlyList<AuditLog> GetByEntity(string entityType, Guid entityId) =>
 	[
-		.. Context.AuditLogs
-			.AsNoTracking()
-			.Where(a => a.EntityType == entityType && a.EntityId == entityId)
+		.. GetAuditLogsQuery().Where(a => a.EntityType == entityType && a.EntityId == entityId)
 			.OrderByDescending(a => a.OccurredAt)
 	];
+
+
+	private IQueryable<AuditLog> GetAuditLogsQuery() =>
+		Context.AuditLogs
+			.AsNoTracking()
+			.Include(a => a.PerformedByUser)
+			.ThenInclude(u => u!.Person);
 }

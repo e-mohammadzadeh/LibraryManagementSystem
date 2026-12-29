@@ -80,12 +80,9 @@ public class AuditLogManagementService : IAuditLogManagementService
 
 	private IReadOnlyList<AuditLogDto> MapToDto(IReadOnlyList<AuditLog> auditLogs) =>
 	[
-		.. auditLogs.OrderByDescending(a => a.OccurredAt).Select(auditLog =>
+		.. auditLogs.Select(auditLog =>
 		{
-			var user = auditLog.PerformedByUserId.HasValue
-				? _userRepository.GetById(auditLog.PerformedByUserId.Value, EntityFilter.All)
-				: null;
-
+			var user = auditLog.PerformedByUser;
 			var performedByName = user is not null
 				? $"{user.Person.FirstName} {user.Person.LastName}"
 				: "System";

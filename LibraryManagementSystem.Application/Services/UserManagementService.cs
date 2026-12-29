@@ -416,6 +416,7 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(userId, EntityFilter.Active);
 		if (user is null) return;
 		user.LastLoginDate = user.PreviousLoginDate;
+		user.PreviousLoginDate = AppClock.Now;
 		_userRepository.UpdateLoginDates(user);
 	}
 
