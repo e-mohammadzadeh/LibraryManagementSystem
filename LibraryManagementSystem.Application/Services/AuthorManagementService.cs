@@ -18,6 +18,7 @@ namespace LibraryManagementSystem.Application.Services;
 public class AuthorManagementService : ContributorManagementService<Author>, IAuthorManagementService
 {
 	private readonly IBookAuthorRepository _bookAuthorRepository;
+	private readonly IAuthorRepository _authorRepository;
 
 
 	public AuthorManagementService(IAuthorRepository authorRepository, IPersonManagementService personService,
@@ -31,6 +32,7 @@ public class AuthorManagementService : ContributorManagementService<Author>, IAu
 				AuditAction.AuthorRemoved, AuditAction.AuthorRestored), unitOfWork)
 	{
 		_bookAuthorRepository = bookAuthorRepository;
+		_authorRepository = authorRepository;
 	}
 
 
@@ -55,7 +57,7 @@ public class AuthorManagementService : ContributorManagementService<Author>, IAu
 
 
 	public IReadOnlyList<ContributorDto> GetAllAuthors(ContributorSortField sortField, SortDirection sortDirection) =>
-		GetAllContributors(sortField, sortDirection);
+		GetAllContributors(_authorRepository.GetBookCounts(), sortField, sortDirection);
 
 
 	public IReadOnlyList<BookDto> GetBooksByAuthor(Guid authorId) => GetBooksOf(authorId);

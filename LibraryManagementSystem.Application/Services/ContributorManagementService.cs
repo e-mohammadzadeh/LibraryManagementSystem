@@ -45,7 +45,8 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 
 	public ContributorManagementService(IContributorRepository<TEntity> repository,
-		IPersonManagementService personService, IAuthorizationService authorization, IAuditLogManagementService auditLog,
+		IPersonManagementService personService, IAuthorizationService authorization,
+		IAuditLogManagementService auditLog,
 		ContributorMessages messages, ContributorAudit audit, IUnitOfWork unitOfWork)
 	{
 		_repository = repository;
@@ -224,11 +225,17 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 	}
 
 
-	protected IReadOnlyList<ContributorDto> GetAllContributors(
+	protected IReadOnlyList<ContributorDto> GetAllContributors(IReadOnlyDictionary<Guid, int> bookCounts,
 		ContributorSortField sortField = ContributorSortField.FullName,
 		SortDirection sortDirection = SortDirection.Ascending)
 	{
-		var items = _repository.GetAll(EntityFilter.Active).Select(c => c.ToDto());
+		var items = _repository.GetAll(EntityFilter.Active)
+			.Select(c =>
+			{
+				var dto = c.ToDto();
+				dto.BookCount = bookCounts.GetValueOrDefault(c.Id);
+				return dto;
+			});
 
 		Func<ContributorDto, object> keySelector = sortField switch
 		{
@@ -238,7 +245,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 			ContributorSortField.NationalCode => dto => dto.NationalCode,
 			ContributorSortField.Email => dto => dto.Email.Value,
 			ContributorSortField.BirthDate => dto => dto.BirthDate,
-			ContributorSortField.BookCount => dto => GetBooks(dto.Id).Count(),
+			ContributorSortField.BookCount => dto => dto.BookCount,
 			_ => throw new ArgumentOutOfRangeException(nameof(sortField))
 		};
 

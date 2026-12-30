@@ -1,6 +1,7 @@
 ﻿using LibraryManagementSystem.Application.Authorization;
 using LibraryManagementSystem.Application.Common.DependencyInjection;
 using LibraryManagementSystem.Application.Mapping;
+using LibraryManagementSystem.Application.Repositories.EFCore;
 using LibraryManagementSystem.Domain.Entities;
 using LibraryManagementSystem.Domain.Interfaces;
 using LibraryManagementSystem.Infrastructure.Common;
@@ -18,6 +19,7 @@ namespace LibraryManagementSystem.Application.Services;
 public class TranslatorManagementService : ContributorManagementService<Translator>, ITranslatorManagementService
 {
 	private readonly IBookTranslatorRepository _bookTranslatorRepository;
+	private readonly ITranslatorRepository _translatorRepository;
 
 
 	public TranslatorManagementService(ITranslatorRepository translatorRepository,
@@ -32,6 +34,7 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 				AuditAction.TranslatorRemoved, AuditAction.TranslatorRestored), unitOfWork)
 	{
 		_bookTranslatorRepository = bookTranslatorRepository;
+		_translatorRepository = translatorRepository;
 	}
 
 
@@ -58,7 +61,7 @@ public class TranslatorManagementService : ContributorManagementService<Translat
 	public IReadOnlyList<ContributorDto> GetAllTranslators(
 		ContributorSortField sortField = ContributorSortField.FullName,
 		SortDirection sortDirection = SortDirection.Ascending) =>
-		GetAllContributors(sortField, sortDirection);
+		GetAllContributors(_translatorRepository.GetBookCounts(), sortField, sortDirection);
 
 
 	public IReadOnlyList<BookDto> GetBooksByTranslator(Guid translatorId) => GetBooksOf(translatorId);
