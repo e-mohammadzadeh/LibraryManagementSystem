@@ -30,6 +30,7 @@ public class ContributorDto
 	public DateOnly BirthDate { get; set; }
 
 	public DateOnly? DeathDate { get; set; }
+	public int BookCount { get; set; }
 
 	[MaxLength(2000)]
 	public string? Biography { get; set; }

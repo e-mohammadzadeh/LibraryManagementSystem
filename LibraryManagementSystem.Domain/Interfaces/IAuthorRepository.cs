@@ -2,5 +2,8 @@
 
 namespace LibraryManagementSystem.Domain.Interfaces;
 
-public interface IAuthorRepository : IContributorRepository<Author> { }
+public interface IAuthorRepository : IContributorRepository<Author>
+{
+	IReadOnlyDictionary<Guid, int> GetBookCounts();
+}
 

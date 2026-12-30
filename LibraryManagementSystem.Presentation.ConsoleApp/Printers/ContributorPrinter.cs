@@ -54,7 +54,7 @@ public sealed class ContributorPrinter : EntityPrinter<ContributorDto, Contribut
 				new TableColumn<ContributorDto>("Phone Number", c => [c.PhoneNumber]),
 				new TableColumn<ContributorDto>("Birth Date", c => DisplayFormat.Date(c.BirthDate)),
 				new TableColumn<ContributorDto>("Biography", c => [c.Biography ?? "N/A"]),
-				new TableColumn<ContributorDto>("Books (ISBN)", _ => ["—"])
+				new TableColumn<ContributorDto>("Books (ISBN)", c => [])
 			],
 			_ => throw new ArgumentOutOfRangeException(nameof(mode))
 		};
