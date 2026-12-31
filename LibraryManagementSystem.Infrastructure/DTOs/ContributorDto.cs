@@ -36,7 +36,7 @@ public class ContributorDto
 	public string? Biography { get; set; }
 
 	public DateTime CreatedAt { get; init; }
-	public DateTime? UpdatedAt { get; init; }
+	public DateTime? UpdatedAt { get; set; }
 
 
 	public ContributorDto Clone()
