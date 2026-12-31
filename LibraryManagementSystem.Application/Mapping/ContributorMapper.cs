@@ -25,7 +25,7 @@ public static class ContributorMapper
 			DeathDate = entity.DeathDate,
 			Biography = entity.Biography,
 			CreatedAt = entity.CreatedAt,
-			UpdatedAt = entity.UpdatedAt
+			UpdatedAt = entity.Person.UpdatedAt
 		};
 	}
 }

@@ -57,8 +57,8 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 		if (tracked.IsRemoved) return;
 
 		tracked.IsRemoved = true;
-		tracked.UpdatedAt = AppClock.Now;
-		tracked.UpdatedByUserId = entity.UpdatedByUserId;
+		tracked.Person.UpdatedAt = AppClock.Now;
+		tracked.Person.UpdatedByUserId = entity.Person.UpdatedByUserId;
 
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();
@@ -73,8 +73,8 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 		if (!tracked.IsRemoved) return;
 
 		tracked.IsRemoved = false;
-		tracked.UpdatedAt = AppClock.Now;
-		tracked.UpdatedByUserId = updatedByUserId;
+		tracked.Person.UpdatedAt = AppClock.Now;
+		tracked.Person.UpdatedByUserId = updatedByUserId;
 
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();
@@ -125,8 +125,8 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 	protected void SaveRoleChanges(IPersonRoleEntity tracked, IPersonRoleEntity updated)
 	{
-		tracked.UpdatedAt = AppClock.Now;
-		tracked.UpdatedByUserId = updated.UpdatedByUserId;
+		tracked.Person.UpdatedAt = AppClock.Now;
+		tracked.Person.UpdatedByUserId = updated.Person.UpdatedByUserId;
 
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();

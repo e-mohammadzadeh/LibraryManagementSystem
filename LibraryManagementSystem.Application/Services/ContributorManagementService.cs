@@ -135,7 +135,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 		{
 			entity.DeathDate = dto.DeathDate;
 			entity.Biography = dto.Biography;
-			entity.UpdatedByUserId = updatedBy;
+			entity.Person.UpdatedByUserId = updatedBy;
 			_repository.Update(entity);
 		}
 
@@ -159,7 +159,7 @@ public abstract class ContributorManagementService<TEntity> where TEntity : Cont
 
 		using var tx = _unitOfWork.Begin();
 
-		entity.UpdatedByUserId = removedBy;
+		entity.Person.UpdatedByUserId = removedBy;
 		_repository.Remove(entity);
 
 		var removed = _repository.GetById(id, EntityFilter.Removed);
