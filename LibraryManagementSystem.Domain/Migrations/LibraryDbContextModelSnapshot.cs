@@ -16,7 +16,7 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261229201937_auditlog";
+    public override string LastMigrationId => "20261231200018_fixproperty";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -83,12 +83,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit");
 
                 b.Property<Guid>("PersonId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("datetime2");
-
-                b.Property<Guid?>("UpdatedByUserId")
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");
@@ -403,12 +397,6 @@ partial class LibraryDbContextModelSnapshot : ModelSnapshot
                     .HasColumnType("bit");
 
                 b.Property<Guid>("PersonId")
-                    .HasColumnType("uniqueidentifier");
-
-                b.Property<DateTime?>("UpdatedAt")
-                    .HasColumnType("datetime2");
-
-                b.Property<Guid?>("UpdatedByUserId")
                     .HasColumnType("uniqueidentifier");
 
                 b.HasKey("Id");

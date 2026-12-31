@@ -81,7 +81,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 	}
 
 
-	public bool Exists(Expression<Func<T, bool>> predicate, Guid? excludeId = null) 
+	public bool Exists(Expression<Func<T, bool>> predicate, Guid? excludeId = null)
 	{
 		ArgumentNullException.ThrowIfNull(predicate);
 
@@ -90,11 +90,11 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 			.Where(e => !e.IsRemoved)
 			.Where(predicate);
 
-		if (excludeId.HasValue)
-			query = query.Where(e => e.Id != excludeId.Value);
+		if (excludeId.HasValue) query = query.Where(e => e.Id != excludeId.Value);
 
 		return query.Any();
 	}
+
 
 	public bool ExistsIncludingRemoved(Expression<Func<T, bool>> predicate, Guid? excludeId = null)
 	{
@@ -104,8 +104,7 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 			.AsNoTracking()
 			.Where(predicate);
 
-		if (excludeId.HasValue)
-			query = query.Where(e => e.Id != excludeId.Value);
+		if (excludeId.HasValue) query = query.Where(e => e.Id != excludeId.Value);
 
 		return query.Any();
 	}
@@ -119,14 +118,16 @@ public abstract class PersonRoleRepository<T> : IPersonRoleRepository<T> where T
 
 
 	protected T GetTrackedById(Guid id) =>
-		Context.Set<T>().FirstOrDefault(e => e.Id == id) ?? throw new NotFoundException(typeof(T).Name, id);
-	
+		Context.Set<T>()
+			.Include(x => x.Person)
+			.FirstOrDefault(e => e.Id == id)
+		?? throw new NotFoundException(typeof(T).Name, id);
+
 
 
 	protected void SaveRoleChanges(IPersonRoleEntity tracked, IPersonRoleEntity updated)
 	{
 		tracked.Person.UpdatedAt = AppClock.Now;
-		tracked.Person.UpdatedByUserId = updated.Person.UpdatedByUserId;
 
 		Context.SaveChanges();
 		Context.ChangeTracker.Clear();

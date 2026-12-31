@@ -26,12 +26,16 @@ public sealed class AuditChangeList
 
 	public AuditChangeList Text(string name, string? oldValue, string? newValue, bool showValues = true)
 	{
+		if (string.Equals(oldValue, newValue, StringComparison.Ordinal)) return this;
+
 		var oldText = string.IsNullOrWhiteSpace(oldValue) ? "" : oldValue;
+		if (oldText == null) throw new ArgumentNullException(nameof(oldText));
 		var newText = string.IsNullOrWhiteSpace(newValue) ? "" : newValue;
 
 		_changes.Add(showValues
-			? $"Changed {name} from '{Shorten(oldText)}' to {Shorten(newText)}'."
+			? $"Changed {name} from '{Shorten(oldText)}' to '{Shorten(newText)}'."
 			: $"Changed {name}.");
+
 		return this;
 	}
 
