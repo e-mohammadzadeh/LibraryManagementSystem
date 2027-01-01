@@ -183,7 +183,7 @@ public sealed class UserMenu
 		if (canEditOthers)
 		{
 			var selectedItem = MenuHelper.DisplayMenu("EDIT USER MENU", _menu.GetChildren("users.edit.target"),
-				"Whose profile do you want to edit?");
+				Messages.EditMenuQuestion);
 
 			switch (selectedItem)
 			{
@@ -235,12 +235,13 @@ public sealed class UserMenu
 				new string[][] { ["2"], ["Last Name"], [desiredUser.LastName] },
 				new string[][] { ["3"], ["National Code"], [desiredUser.NationalCode] },
 			};
-			if (!isSelfServiceEdit) rows.Add([["4"], ["Email"], [desiredUser.Email]]);
+			if (_authorization.HasPermission(Permission.EditUserPrivates))
+				rows.Add([["4"], ["Email"], [desiredUser.Email]]);
 
 			rows.Add([[(rows.Count + 1).ToString()], ["Phone Number"], [desiredUser.PhoneNumber]]);
 			rows.Add([[(rows.Count + 1).ToString()], ["Birth Date"], [desiredUser.BirthDate.ToString("yyyy-MM-dd")]]);
 
-			var canChangeRole = !isSelfServiceEdit && _authorization.HasPermission(Permission.EditUserRoles);
+			var canChangeRole = !isSelfServiceEdit && _authorization.HasPermission(Permission.EditUserPrivates);
 			if (canChangeRole) rows.Add([[(rows.Count + 1).ToString()], ["Role"], [desiredUser.RoleName.ToString()]]);
 
 			rows.Add([[(rows.Count + 1).ToString()], ["Back"], ["-"]]);

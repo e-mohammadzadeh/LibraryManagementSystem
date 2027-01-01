@@ -75,7 +75,7 @@ public class AuthorizationService : IAuthorizationService
 
 
 	public bool CanAccessUserManagement() =>
-		HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.EditOwnProfile, Permission.EditUserRoles,
+		HasAnyPermission(Permission.AddUser, Permission.EditUser, Permission.EditOwnProfile, Permission.EditUserPrivates,
 			Permission.RemoveUser, Permission.SearchUser, Permission.SortUser, Permission.AssignMemberRole,
 			Permission.AssignLibrarianRole, Permission.AssignAdminRole, Permission.ViewUserDetails,
 			Permission.ViewAllUsers, Permission.ViewRemovedUsers, Permission.ChangePassword,

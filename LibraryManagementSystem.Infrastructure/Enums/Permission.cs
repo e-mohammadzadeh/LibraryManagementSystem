@@ -34,7 +34,7 @@ public enum Permission
 	AddUser,
 	EditUser,
 	EditOwnProfile,
-	EditUserRoles,
+	EditUserPrivates,
 	RemoveUser,
 	SearchUser,
 	SortUser,

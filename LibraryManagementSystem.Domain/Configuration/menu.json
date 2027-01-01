@@ -618,7 +618,8 @@
 										},
 										{
 											"id": "users.edit.fields.email",
-											"label": "Email"
+											"label": "Email",
+											"permissions": [ "EditUserPrivates " ]
 										},
 										{
 											"id": "users.edit.fields.phone-number",
@@ -631,7 +632,7 @@
 										{
 											"id": "users.edit.fields.role",
 											"label": "Role",
-											"permissions": [ "EditUserRoles" ]
+											"permissions": [ "EditUserPrivates" ]
 										},
 										{
 											"id": "users.edit.fields.back",
