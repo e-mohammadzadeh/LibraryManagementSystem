@@ -255,7 +255,7 @@ public sealed class BookMenu
 			ConsoleHelper.ClearConsole();
 			_bookPrinter.PrintDetails(desiredBook);
 			var selectedItem = MenuHelper.DisplayMenu("EDIT BOOK MENU", _menu.GetChildren("books.edit"),
-				Messages.EditMenuQuestion);
+				Messages.EditFieldMenuQuestion);
 			switch (selectedItem)
 			{
 				case null:
@@ -449,7 +449,7 @@ public sealed class BookMenu
 		var currentAuthors = currentBook.Authors;
 
 		var items = _menu.GetChildren("books.edit.authors");
-		var selectedItem = MenuHelper.DisplayMenu("EDIT AUTHOR MENU", items, Messages.EditMenuQuestion);
+		var selectedItem = MenuHelper.DisplayMenu("EDIT AUTHOR MENU", items, Messages.EditFieldMenuQuestion);
 		if (selectedItem is null) return null;
 
 		switch (selectedItem)
@@ -528,7 +528,7 @@ public sealed class BookMenu
 		var currentTranslators = currentBook.Translators;
 
 		var items = _menu.GetChildren("books.edit.translator");
-		var selectedItem = MenuHelper.DisplayMenu("EDIT TRANSLATOR MENU", items, Messages.EditMenuQuestion);
+		var selectedItem = MenuHelper.DisplayMenu("EDIT TRANSLATOR MENU", items, Messages.EditFieldMenuQuestion);
 		if (selectedItem is null) return null;
 
 		switch (selectedItem)

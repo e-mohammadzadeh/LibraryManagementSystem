@@ -4,7 +4,7 @@ public static class Messages
 {
 	// 1. GENERAL MESSAGES (Cross‑cutting) ────────────────────────────────────────────────────────────
 	public const string PressToContinue = "\nPress any key to continue...";
-	public const string NoChangesDetected = "No changes detected. The new value is identical to the current one.";			
+	public const string NoChangesDetected = "No changes detected. The new value is identical to the current one.";
 	public const string EmptyInput = "Input cannot be empty. Please try again.";
 	public const string InvalidInput = "Invalid input. Please try again.";
 	public const string InvalidNumber = "Invalid number. Please try again.";
@@ -13,15 +13,22 @@ public static class Messages
 	public const string InvalidDateRange = "Invalid date. Please enter a date on or before today.";
 	public const string InvalidDateFormat = "Invalid date format. Please use ISO format (e.g., 2026-12-27).";
 	public const string DuplicateRemoved = "Duplicate items were removed.";
-	public const string NotAllowedMultiSelections = "Multiple selections are not allowed. Please enter a single number.";
+
+	public const string NotAllowedMultiSelections =
+		"Multiple selections are not allowed. Please enter a single number.";
 
 
 
 	// 2. VALIDATION MESSAGES (Format‑specific) ────────────────────────────────────────────────────────────
-	public const string InvalidNationalCode = "Invalid national code. Please enter exactly 10 digits without dashes or spaces.";
+	public const string InvalidNationalCode =
+		"Invalid national code. Please enter exactly 10 digits without dashes or spaces.";
+
 	public const string InvalidEmail = "Invalid email address. Please enter a valid email (e.g., name@domain.com).";
 	public const string InvalidPhoneNumber = "Invalid phone number. Please enter exactly 11 digits.";
-	public const string InvalidCharacters = "The name can only contain letters, numbers, spaces, and basic punctuation.";
+
+	public const string InvalidCharacters =
+		"The name can only contain letters, numbers, spaces, and basic punctuation.";
+
 	public const string ConsecutiveSpacesNotAllowed = "The name cannot contain consecutive spaces.";
 	public const string InvalidOptionSelection = "Please select at least one option.";
 	public const string InvalidUserBirthDate = "User's age must be between 2 and 130 years.";
@@ -34,7 +41,9 @@ public static class Messages
 
 
 	// 3. Password Validation ────────────────────────────────────────────────────────────
-	public static readonly string MinimumPasswordLength = $"Password must contain at least {ValidationConstants.MinPasswordLength} characters.";
+	public static readonly string MinimumPasswordLength =
+		$"Password must contain at least {ValidationConstants.MinPasswordLength} characters.";
+
 	public const string MaximumPasswordLength = "Password cannot contain more than 64 characters.";
 	public const string OneUppercaseLetter = "Password must contain at least one uppercase letter.";
 	public const string OneLowercaseLetter = "Password must contain at least one lowercase letter.";
@@ -42,7 +51,10 @@ public static class Messages
 	public const string PasswordContainSpecialCharacter = "Password must contain at least one special character.";
 	public const string NotEmptyPassword = "Password cannot be empty.";
 	public const string PasswordChangedSuccessfully = "\nPassword changed successfully.";
-	public const string PasswordChangeFailed = "Failed to change password. Please check your current password and try again.";
+
+	public const string PasswordChangeFailed =
+		"Failed to change password. Please check your current password and try again.";
+
 	public const string PasswordMatchedFailed = "\nNew password and confirmation do not match.";
 	public const string SelectDifferentNewPassword = "New password must be different from the current password.";
 	public const string PasswordResetSuccessfully = "Password was reset successfully.";
@@ -73,8 +85,8 @@ public static class Messages
 	public const string NotAvailableRemovedAuthor = "No removed authors found.";
 
 	// Duplicate
-	public const string DuplicateAuthorsNotAllowed = "Duplicate authors are not allowed. Please enter each author only once.";
-
+	public const string DuplicateAuthorsNotAllowed =
+		"Duplicate authors are not allowed. Please enter each author only once.";
 
 
 
@@ -82,9 +94,14 @@ public static class Messages
 	// Add
 	public const string TranslatorAddedSuccessfully = "Translator added successfully.";
 	public const string AllTranslatorsAssigned = "All available translators are already assigned to this book.";
-	public const string AddTranslatorInAdd = "\nNo translators found. Do you want to create a new translator now (Optional)";
+
+	public const string AddTranslatorInAdd =
+		"\nNo translators found. Do you want to create a new translator now (Optional)";
+
 	public const string TranslatorRestoredSuccessfully = "Translator restored successfully.";
-	public const string TranslatorRestoreFailed = "Translator restore failed. No removed translator was found with the given ID.";
+
+	public const string TranslatorRestoreFailed =
+		"Translator restore failed. No removed translator was found with the given ID.";
 
 	// Update
 	public const string TranslatorUpdatedSuccessfully = "Translator updated successfully.";
@@ -95,7 +112,9 @@ public static class Messages
 	public const string TranslatorRemoveFailed = "Failed to remove translator.";
 	public const string NoTranslatorToRemove = "This book has no translators to remove.";
 	public const string RemoveAllTranslators = "Are you sure you want to remove ALL translators from this book";
-	public const string TranslatorHasAssociatedBooks = "This translator cannot be removed because they have associated books.";
+
+	public const string TranslatorHasAssociatedBooks =
+		"This translator cannot be removed because they have associated books.";
 
 	// Search
 	public const string NotAvailableTranslator = "No translators found. Please add a new translator first.";
@@ -104,7 +123,8 @@ public static class Messages
 	public const string NotAvailableRemovedTranslator = "No removed translators found.";
 
 	// Duplicate
-	public const string DuplicateTranslatorsNotAllowed = "Duplicate translators are not allowed. Please enter each translator only once.";
+	public const string DuplicateTranslatorsNotAllowed =
+		"Duplicate translators are not allowed. Please enter each translator only once.";
 
 
 
@@ -114,17 +134,26 @@ public static class Messages
 	public const string NotEnoughAuthors = "All available authors are already assigned to this book.";
 	public const string AuthorCreationFailed = "Failed to retrieve the newly created author.";
 	public const string BookRequiresAtLeastOneAuthor = "A book must have at least one author.";
-	public const string NoRemovedBookWithISBN = "No removed book was found with this ISBN. Use Add Book to create a new record.";
+
+	public const string NoRemovedBookWithISBN =
+		"No removed book was found with this ISBN. Use Add Book to create a new record.";
 
 	// Update
 	public const string BookUpdatedSuccessfully = "Book updated successfully.";
-	public const string TotalCopiesUpdateInvalid = "Cannot update total copies because it would result in negative available copies.";
-	public const string BookHasRemovedContributors = "Cannot restore: this book has removed authors or translators. Restore them first.";
+
+	public const string TotalCopiesUpdateInvalid =
+		"Cannot update total copies because it would result in negative available copies.";
+
+	public const string BookHasRemovedContributors =
+		"Cannot restore: this book has removed authors or translators. Restore them first.";
 
 	// Remove
 	public const string BookRemovedSuccessfully = "Book removed successfully.";
 	public const string BookRemoveFailed = "Failed to remove book.";
-	public const string BookRemoveFailedBorrowed = "Failed to remove book. It is currently borrowed by user(s) with ID: {0}";
+
+	public const string BookRemoveFailedBorrowed =
+		"Failed to remove book. It is currently borrowed by user(s) with ID: {0}";
+
 	public const string BookRemoveConfirmation = "\nAre you sure you want to remove '{0}'";
 
 	// Search
@@ -149,17 +178,22 @@ public static class Messages
 	//Restore
 	public const string BookRestoredSuccessfully = "Book restored successfully.";
 	public const string AlreadyActiveBook = "This ISBN already has an active book.";
-	public const string OnlyAdminCanRestoreBook = "A removed book with this ISBN exists. Only an administrator can restore it.";
-	public const string RemovedBookRestored = "A previously removed book with this ISBN was found and restored. The existing information has been retained. The newly submitted information was not applied.";
 
+	public const string OnlyAdminCanRestoreBook =
+		"A removed book with this ISBN exists. Only an administrator can restore it.";
 
+	public const string RemovedBookRestored =
+		"A previously removed book with this ISBN was found and restored. The existing information has been retained. The newly submitted information was not applied.";
 
 
 
 	// 7. PERSON (Member/Admin/Manager/Author/Translator) MESSAGES ────────────────────────────────────────────────────────────
 	// Restore
-	public const string RemovedPersonRestored = "A previously removed person with this national code was found and restored. The existing personal information has been retained. The newly submitted personal information was not applied.";
-	public const string OnlyAdminCanRestoreRole = "This role was removed earlier and only an administrator can restore it.";
+	public const string RemovedPersonRestored =
+		"A previously removed person with this national code was found and restored. The existing personal information has been retained. The newly submitted personal information was not applied.";
+
+	public const string OnlyAdminCanRestoreRole =
+		"This role was removed earlier and only an administrator can restore it.";
 
 	// Search
 	public const string NotAvailableContributor = "No contributor found. Please add a new contributor first.";
@@ -176,7 +210,7 @@ public static class Messages
 	public const string UserAddedSuccessfully = "User added successfully.";
 	public const string UserAddFailed = "User added faild.";
 	public const string UserRegistrationSuccessfully = "Registration successful.";
-	public const string UserRegistrationFailed =  "Registration failed. Please try again.";
+	public const string UserRegistrationFailed = "Registration failed. Please try again.";
 	public const string DeathDateRequired = "This contributor is older than 130 years. Please provide a death date.";
 
 	// Update
@@ -189,11 +223,18 @@ public static class Messages
 	public const string CannotRemoveYourself = "You cannot remove your own account.";
 	public const string UserRemovalFailedByActiveLoans = "This user cannot be removed because they have active loans.";
 	public const string UserRemovalFailedByUnpaidFines = "This user cannot be removed because they have unpaid fines.";
-	public const string UserAutoRemovedSuccessfully = "User has been automatically removed from the system after settling all obligations.";
-	public const string UserEligibleForRemoval = "User {0} {1} has been flagged for removal. They must pay all fines and return all books before their account is deleted.";
+
+	public const string UserAutoRemovedSuccessfully =
+		"User has been automatically removed from the system after settling all obligations.";
+
+	public const string UserEligibleForRemoval =
+		"User {0} {1} has been flagged for removal. They must pay all fines and return all books before their account is deleted.";
+
 	public const string UserAutoRemoveNotEligible = "User does not meet auto-removal conditions.";
 	public const string UserMarkedForRemoval = "User {0} has been flagged for removal. You can't renew membership.";
-	public const string AccountScheduledForRemoval = "Your account is scheduled for removal because your unpaid fines have reached the maximum allowed limit. Please settle your outstanding fines and return all borrowed books to avoid removal.";
+
+	public const string AccountScheduledForRemoval =
+		"Your account is scheduled for removal because your unpaid fines have reached the maximum allowed limit. Please settle your outstanding fines and return all borrowed books to avoid removal.";
 
 	// Search
 	public const string NotAvailableUser = "No users found. Please add a new user first.";
@@ -205,7 +246,10 @@ public static class Messages
 	// Membership
 	public const string MembershipExpired = "Membership expired. Please renew your membership.";
 	public const string InactiveAccount = "This account is inactive. Please contact an administrator.";
-	public const string InvalidMembershipRenewalPeriod = "Invalid membership renewal period. Please enter a valid period.";
+
+	public const string InvalidMembershipRenewalPeriod =
+		"Invalid membership renewal period. Please enter a valid period.";
+
 	public const string LibrarianCanRenewMembersOnly = "Librarians can Only renew member accounts.";
 	public const string MembershipRenewedSuccessfully = "Membership renewed successfully.";
 	public const string NoRenewableUser = "No renewable users found";
@@ -230,10 +274,15 @@ public static class Messages
 	public const string RenewedSuccessfully = "Loan renewed successfully.";
 	public const string LoanNotYetReturned = "Loan has not been returned yet.";
 	public const string InactiveAccountFor = "Cannot {0}: your account is inactive.";
-	public const string FlaggedForRemoval = "Cannot {0}: your account is flagged for removal due to reaching the maximum fine limit.";
+
+	public const string FlaggedForRemoval =
+		"Cannot {0}: your account is flagged for removal due to reaching the maximum fine limit.";
+
 	public const string OverdueBlockedFor = "Cannot {0}: you have overdue loans.";
 	public const string EligibilityOk = "Eligible to {0}.";
-	public const string BorrowFailedForFine = "You cannot borrow books while you have unpaid fines. Please pay your fines first.";
+
+	public const string BorrowFailedForFine =
+		"You cannot borrow books while you have unpaid fines. Please pay your fines first.";
 
 	// Search / Availability
 	public const string NotAvailableLoan = "No loans found.";
@@ -246,19 +295,24 @@ public static class Messages
 	public const string NotAvailableLoanHistory = "No loan history records found.";
 
 	// User‑specific Loan Errors
-	public const string MaximumLoansReached = "Borrowing failed. This user has reached the maximum number of active loans.";
-	public const string BookAlreadyBorrowed = "This user has already borrowed this book. Please return it before borrowing another copy.";
+	public const string MaximumLoansReached =
+		"Borrowing failed. This user has reached the maximum number of active loans.";
+
+	public const string BookAlreadyBorrowed =
+		"This user has already borrowed this book. Please return it before borrowing another copy.";
+
 	public const string ActiveLoanNotFound = "No active loan found for the selected user and book.";
 	public const string UserHasNoBorrowedBooks = "This user has no borrowed books.";
 	public const string NoLoanHistoryForBook = "\nThis book has no loan history.";
-	public const string UserHasUnpaidFines = "You cannot renew a loan while you have unpaid fines. Please pay your fines first.";
-	public const string BorrowBlockedDueToOverdue = "You have overdue loans. Please return all overdue books before borrowing more.";
+
+	public const string UserHasUnpaidFines =
+		"You cannot renew a loan while you have unpaid fines. Please pay your fines first.";
+
+	public const string BorrowBlockedDueToOverdue =
+		"You have overdue loans. Please return all overdue books before borrowing more.";
 
 	// Copy Availability
 	public const string NotEnoughCopiesAvailable = "Not enough copies available for this book.";
-
-
-
 
 
 
@@ -276,7 +330,6 @@ public static class Messages
 
 
 
-
 	// 10. Authentication & Authorization ────────────────────────────────────────────────────────────
 	public const string LoginSuccess = "Login successful.";
 	public const string LoginFailed = "Login failed.";
@@ -289,12 +342,17 @@ public static class Messages
 	public const string AdminRoleRequired = "Access denied. Admin role required.";
 	public const string LibrarianRoleRequired = "Access denied. Librarian role required.";
 	public const string AdminOrLibrarianRoleRequired = "Access denied. Admin or Librarian role required.";
-	public const string LibraryStatisticsAccessDenied = "Access denied. Only Admin or Librarian can view library statistics.";
+
+	public const string LibraryStatisticsAccessDenied =
+		"Access denied. Only Admin or Librarian can view library statistics.";
+
 	public const string NoUserLoggedIn = "No user is currently logged in.";
 	public const string BorrowBookForYourself = "You can only borrow books for yourself.";
 	public const string ReturnOwnLoans = "You can only return your own loans.";
 	public const string RenewOwnLoans = "You can only renew your own loans.";
-	public const string RegistrationSuccessLoginPrompt = "\nWelcome, {0}! Account created successfully! You can now log in.";
+
+	public const string RegistrationSuccessLoginPrompt =
+		"\nWelcome, {0}! Account created successfully! You can now log in.";
 
 
 
@@ -306,7 +364,8 @@ public static class Messages
 	// 13. UI Prompts & Questions ────────────────────────────────────────────────────────────
 	public const string MainMenuQuestion = "Please enter a number";
 	public const string AuthorSelectionForRemove = "Select the author you want to remove";
-	public const string EditMenuQuestion = "Enter the number of the field you wish to edit";
+	public const string EditFieldMenuQuestion = "Enter the number of the field you wish to edit";
+	public const string EditMenuQuestion = "Whose profile do you want to edit";
 	public const string SelectTranslatorQuestion = "Enter the number of the translator you wish";
 	public const string SelectBookQuestion = "Enter the number of the book you wish";
 	public const string SelectMemberQuestion = "Enter the number of the member you wish";
@@ -351,5 +410,4 @@ public static class Messages
 	public const string SortCancelled = "{0} sorting cancelled.";
 	public const string EditCancelled = "\n\nEdit cancelled. Returning to {0} Menu...";
 	public const string RegistrationCancelled = "\nRegistration cancelled";
-
 }

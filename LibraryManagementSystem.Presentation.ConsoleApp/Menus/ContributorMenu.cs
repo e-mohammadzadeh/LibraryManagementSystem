@@ -87,7 +87,7 @@ public abstract class ContributorMenu
 			contributorPrinter.PrintDetails(contributor, menuTitle);
 
 			var selectedItem = MenuHelper.DisplayMenu(menuTitle, menuService.GetChildren($"{menuIdPrefix}.edit"),
-				Messages.EditMenuQuestion);
+				Messages.EditFieldMenuQuestion);
 			switch (selectedItem)
 			{
 				case null:

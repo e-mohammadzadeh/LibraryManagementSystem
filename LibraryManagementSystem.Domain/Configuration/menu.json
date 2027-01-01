@@ -273,7 +273,7 @@
 									"permissions": [ "FullSortContributor" ]
 								},
 								{
-									"id": "translators.sort.bookcount",
+									"id": "translators.sort.book-count",
 									"label": "Book Count",
 									"permissions": [ "FullSortContributor" ]
 								},
@@ -581,38 +581,63 @@
 							"label": "Edit User",
 							"children": [
 								{
-									"id": "users.edit.firstname",
-									"label": "First Name"
+									"id": "users.edit.target",
+									"label": "Select Profile",
+									"children": [
+										{
+											"id": "users.edit.target.my-profile",
+											"label": "Edit My Profile",
+											"permissions": [ "EditOwnProfile" ]
+										},
+										{
+											"id": "users.edit.target.other-user",
+											"label": "Edit Another User",
+											"permissions": [ "EditUser" ]
+										},
+										{
+											"id": "users.edit.target.back",
+											"label": "Back"
+										}
+									]
 								},
 								{
-									"id": "users.edit.lastname",
-									"label": "Last Name"
-								},
-								{
-									"id": "users.edit.national-code",
-									"label": "National Code"
-								},
-								{
-									"id": "users.edit.email",
-									"label": "Email",
-									"permissions": [ "EditUser" ]
-								},
-								{
-									"id": "users.edit.phone-number",
-									"label": "Phone Number"
-								},
-								{
-									"id": "users.edit.birthdate",
-									"label": "Birth Date"
-								},
-								{
-									"id": "users.edit.role",
-									"label": "Role",
-									"permissions": [ "EditUserRole" ]
-								},
-								{
-									"id": "users.edit.back",
-									"label": "Back"
+									"id": "users.edit.fields",
+									"label": "Edit Profile Fields",
+									"children": [
+										{
+											"id": "users.edit.fields.firstname",
+											"label": "First Name"
+										},
+										{
+											"id": "users.edit.fields.lastname",
+											"label": "Last Name"
+										},
+										{
+											"id": "users.edit.fields.national-code",
+											"label": "National Code"
+										},
+										{
+											"id": "users.edit.fields.email",
+											"label": "Email"
+										},
+										{
+											"id": "users.edit.fields.phone-number",
+											"label": "Phone Number"
+										},
+										{
+											"id": "users.edit.fields.birthdate",
+											"label": "Birth Date"
+										},
+										{
+											"id": "users.edit.fields.role",
+											"label": "Role",
+											"permissions": [ "EditUserRoles" ]
+										},
+										{
+											"id": "users.edit.fields.back",
+											"label": "Back"
+										}
+									]
 								}
 							]
 						},

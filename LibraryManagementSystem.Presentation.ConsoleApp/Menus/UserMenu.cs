@@ -168,27 +168,55 @@ public sealed class UserMenu
 
 	private void EditUser()
 	{
-		UserDto? desiredUser;
-		var isSelfServiceEdit = false;
+		var canEditOthers = _authorization.HasPermission(Permission.EditUser);
+		var canEditOwn = _authorization.HasPermission(Permission.EditOwnProfile);
 
-		if (_authorization.HasPermission(Permission.EditOwnProfile))
+		if (!canEditOthers && !canEditOwn)
 		{
-			desiredUser = _users.GetUserById(_session.CurrentUser.Id);
-			if (desiredUser is null)
-			{
-				ConsoleHelper.ShowError(Messages.NotAvailableUser);
-				return;
-			}
+			ConsoleHelper.ShowError(Messages.AccessDenied);
+			return;
+		}
 
-			isSelfServiceEdit = true;
+		UserDto? desiredUser;
+		bool isSelfServiceEdit;
+
+		if (canEditOthers)
+		{
+			var selectedItem = MenuHelper.DisplayMenu("EDIT USER MENU", _menu.GetChildren("users.edit.target"),
+				"Whose profile do you want to edit?");
+
+			switch (selectedItem)
+			{
+				case "users.edit.target.my-profile":
+				{
+					desiredUser = _users.GetUserById(_session.CurrentUser.Id);
+					isSelfServiceEdit = true;
+					break;
+				}
+				case "users.edit.target.other-user":
+				{
+					desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(excludeUserId: _session.CurrentUser.Id),
+						list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
+						Messages.NotAvailableUser);
+					isSelfServiceEdit = false;
+					break;
+				}
+				default:
+				{
+					return;
+				}
+			}
 		}
 		else
 		{
-			Console.WriteLine(new string('=', 36) + " EDITING USER MENU " + new string('=', 36));
-			desiredUser = MenuHelper.SelectExisting(_users.GetAllUsers(),
-				list => MenuHelper.SelectUser(list, users => _userPrinter.PrintTable(users)),
-				Messages.NotAvailableUser);
-			if (desiredUser is null) return;
+			desiredUser = _users.GetUserById(_session.CurrentUser.Id);
+			isSelfServiceEdit = true;
+		}
+
+		if (desiredUser is null)
+		{
+			ConsoleHelper.ShowError(Messages.NotAvailableUser);
+			return;
 		}
 
 		EditUserLoop(desiredUser, isSelfServiceEdit);
@@ -220,13 +248,13 @@ public sealed class UserMenu
 			ConsoleTable.PrintTable(isSelfServiceEdit ? "Edit My Profile" : "Edit User",
 				["#", "Field", "Current Value"], rows);
 
-			var selectedItem = MenuHelper.DisplayMenu("EDIT USER", _menu.GetChildren("users.edit"),
-				Messages.EditMenuQuestion);
+			var selectedItem = MenuHelper.DisplayMenu("EDIT USER", _menu.GetChildren("users.edit.fields"),
+				Messages.EditFieldMenuQuestion);
 			switch (selectedItem)
 			{
 				case null:
 					return;
-				case "users.edit.back":
+				case "users.edit.fields.back":
 					ConsoleHelper.ShowInfo(string.Format(Messages.EditCancelled, "User"));
 					return;
 			}
@@ -249,7 +277,7 @@ public sealed class UserMenu
 	{
 		switch (selectedItem)
 		{
-			case "users.edit.firstname":
+			case "users.edit.fields.firstname":
 			{
 				var value = ConsoleHelper.GetValidName("\nEnter new first name",
 					ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
@@ -257,7 +285,7 @@ public sealed class UserMenu
 				user.FirstName = value;
 				break;
 			}
-			case "users.edit.lastname":
+			case "users.edit.fields.lastname":
 			{
 				var value = ConsoleHelper.GetValidName("\nEnter new last name",
 					ValidationConstants.MinNameLength, ValidationConstants.MaxNameLength);
@@ -265,35 +293,35 @@ public sealed class UserMenu
 				user.LastName = value;
 				break;
 			}
-			case "users.edit.national-code":
+			case "users.edit.fields.national-code":
 			{
 				var value = ConsoleHelper.GetValidNationalCode("\nEnter new national code");
 				if (value is null) return false;
 				user.NationalCode = value;
 				break;
 			}
-			case "users.edit.email":
+			case "users.edit.fields.email":
 			{
 				var value = ConsoleHelper.GetValidEmail("\nEnter new email");
 				if (value is null) return false;
 				user.Email = Email.Create(value);
 				break;
 			}
-			case "users.edit.phone-number":
+			case "users.edit.fields.phone-number":
 			{
 				var value = ConsoleHelper.GetValidPhoneNumber("\nEnter new phone number");
 				if (value is null) return false;
 				user.PhoneNumber = PhoneNumber.Create(value);
 				break;
 			}
-			case "users.edit.birthdate":
+			case "users.edit.fields.birthdate":
 			{
 				var value = ConsoleHelper.GetValidUserBirthDate("\nEnter new birth date");
 				if (value is null) return false;
 				user.BirthDate = value.Value;
 				break;
 			}
-			case "users.edit.role":
+			case "users.edit.fields.role":
 			{
 				var newRole = ConsoleHelper.ReadRoles("\nSelect role for this user", [.. _roles.GetAllRoles()],
 					allowMultiple: false);
@@ -425,12 +453,12 @@ public sealed class UserMenu
 		MenuHelper.SortByMenu<UserSortField, UserDto>(
 			_menu,
 			"users.sort",
-			"SORT USERS", 
+			"SORT USERS",
 			TryMapUserSortField,
-			(sortField, direction) => _users.GetAllUsers(sortField, direction), 
+			(sortField, direction) => _users.GetAllUsers(sortField, direction),
 			(users, description) => _userPrinter.PrintTable(users, UserViewMode.Full, $"Sorted Users - {description}"),
 			Messages.NotAvailableUser,
-			"User", 
+			"User",
 			"users.sort.back");
 
 
