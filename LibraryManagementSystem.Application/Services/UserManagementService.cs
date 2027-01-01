@@ -119,18 +119,39 @@ public class UserManagementService : IUserManagementService
 		var user = _userRepository.GetById(dto.Id, EntityFilter.Active);
 		if (user is null) return ServiceResult<UserDto>.Fail(Messages.UserUpdateFailed);
 
+		var isSelf = session.CurrentUser.Id == dto.Id;
+		if (isSelf)
+		{
+			if (!_authorization.HasPermission(Permission.EditOwnProfile))
+				return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+		}
+		else
+		{
+			if (!_authorization.HasPermission(Permission.EditUser))
+				return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+		}
+
 		var personChanged = PersonUpdateAuditDetailsBuilder.Build(user.Person, ToContributorDto(dto)) is not null;
 		var roleChanged = user.Role.Name != dto.RoleName;
+		var emailChanged = !Equals(user.Person.Email, dto.Email);
 		if (!personChanged && !roleChanged)
 			return ServiceResult<UserDto>.Warning(user.ToDto(), Messages.NoChangesDetected);
 
-		Role? requestedRole = null;
+		if (emailChanged && !isSelf && !_authorization.HasPermission(Permission.EditUserRoles))
+			return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+
 		if (roleChanged)
 		{
+			if (!_authorization.HasPermission(Permission.EditUserRoles))
+				return ServiceResult<UserDto>.Fail(Messages.AccessDenied);
+
 			if (!CanAssignRole(dto.RoleName)) return ServiceResult<UserDto>.Fail(Messages.CanOnlyAssignAllowedRoles);
 
-			requestedRole = _roleRepository.GetByName(dto.RoleName);
+			var requestedRole = _roleRepository.GetByName(dto.RoleName);
 			if (requestedRole is null) return ServiceResult<UserDto>.Fail(Messages.CanOnlyAssignAllowedRoles);
+
+			user.RoleId = requestedRole.Id;
+			user.Role = requestedRole;
 		}
 
 		var auditDetails = UserUpdateAuditDetailsBuilder.Build(user, dto) ?? "User updated.";
@@ -143,11 +164,6 @@ public class UserManagementService : IUserManagementService
 			if (personResult.IsFailure) return ServiceResult<UserDto>.Fail(personResult.Message!);
 		}
 
-		if (roleChanged)
-		{
-			user.RoleId = requestedRole!.Id;
-			user.Role = requestedRole;
-		}
 
 		user.UpdatedByUserId = updatedBy;
 		_userRepository.Update(user);
@@ -157,7 +173,7 @@ public class UserManagementService : IUserManagementService
 		_auditLog.Record(AuditAction.UserUpdated, "User", dto.Id, auditDetails);
 		tx.Commit();
 
-		if (session.CurrentUser.Id == dto.Id) session.UpdateCurrentUser(updatedUser.ToAuthUserDto());
+		if (isSelf) session.UpdateCurrentUser(updatedUser.ToAuthUserDto());
 		return ServiceResult<UserDto>.Ok(updatedUser.ToDto(), Messages.UserUpdatedSuccessfully);
 	}
 
