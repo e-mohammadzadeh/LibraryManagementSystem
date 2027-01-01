@@ -581,64 +581,83 @@
 							"label": "Edit User",
 							"children": [
 								{
-									"id": "users.edit.target",
-									"label": "Select Profile",
+									"id": "users.edit.my-profile",
+									"label": "Edit My Profile",
+									"permissions": [ "EditOwnProfile" ],
 									"children": [
 										{
-											"id": "users.edit.target.my-profile",
-											"label": "Edit My Profile",
-											"permissions": [ "EditOwnProfile" ]
+											"id": "users.edit.my-profile.firstname",
+											"label": "First Name"
 										},
 										{
-											"id": "users.edit.target.other-user",
-											"label": "Edit Another User",
-											"permissions": [ "EditUser" ]
+											"id": "users.edit.my-profile.lastname",
+											"label": "Last Name"
 										},
 										{
-											"id": "users.edit.target.back",
+											"id": "users.edit.my-profile.national-code",
+											"label": "National Code"
+										},
+										{
+											"id": "users.edit.my-profile.email",
+											"label": "Email"
+										},
+										{
+											"id": "users.edit.my-profile.phone-number",
+											"label": "Phone Number"
+										},
+										{
+											"id": "users.edit.my-profile.birthdate",
+											"label": "Birth Date"
+										},
+										{
+											"id": "users.edit.my-profile.back",
 											"label": "Back"
 										}
 									]
 								},
 								{
-									"id": "users.edit.fields",
-									"label": "Edit Profile Fields",
+									"id": "users.edit.other-user",
+									"label": "Edit Another User",
+									"permissions": [ "EditUser" ],
 									"children": [
 										{
-											"id": "users.edit.fields.firstname",
+											"id": "users.edit.other-user.firstname",
 											"label": "First Name"
 										},
 										{
-											"id": "users.edit.fields.lastname",
+											"id": "users.edit.other-user.lastname",
 											"label": "Last Name"
 										},
 										{
-											"id": "users.edit.fields.national-code",
+											"id": "users.edit.other-user.national-code",
 											"label": "National Code"
 										},
 										{
-											"id": "users.edit.fields.email",
-											"label": "Email",
-											"permissions": [ "EditUserPrivates " ]
+											"id": "users.edit.other-user.email",
+											"label": "Email"
 										},
 										{
-											"id": "users.edit.fields.phone-number",
+											"id": "users.edit.other-user.phone-number",
 											"label": "Phone Number"
 										},
 										{
-											"id": "users.edit.fields.birthdate",
+											"id": "users.edit.other-user.birthdate",
 											"label": "Birth Date"
 										},
 										{
-											"id": "users.edit.fields.role",
+											"id": "users.edit.other-user.role",
 											"label": "Role",
-											"permissions": [ "EditUserPrivates" ]
+											"permissions": [ "EditUserRoles" ]
 										},
 										{
-											"id": "users.edit.fields.back",
+											"id": "users.edit.other-user.back",
 											"label": "Back"
 										}
 									]
+								},
+								{
+									"id": "users.edit.back",
+									"label": "Back"
 								}
 							]
 						},

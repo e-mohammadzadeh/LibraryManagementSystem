@@ -47,4 +47,30 @@ public class UserDto
 	public DateTime CreatedAt { get; init; }
 	public DateTime? UpdatedAt { get; init; }
 	public DateTime? LastLoginDate { get; init; }
+
+
+
+	public UserDto Clone()
+	{
+		return new UserDto
+		{
+			Id = Id,
+			PersonId = PersonId,
+			FirstName = FirstName,
+			LastName = LastName,
+			NationalCode = NationalCode,
+			Email = Email,
+			PhoneNumber = PhoneNumber,
+			BirthDate = BirthDate,
+			RoleName = RoleName,
+			MembershipStartDate = MembershipStartDate,
+			MembershipExpiryDate = MembershipExpiryDate,
+			ShouldRemove = ShouldRemove,
+			IsActive = IsActive,
+			IsRemoved = IsRemoved,
+			CreatedAt = CreatedAt,
+			UpdatedAt = UpdatedAt,
+			LastLoginDate = LastLoginDate
+		};
+	}
 }
